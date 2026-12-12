@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player · Football Biomechanics · Meridian</title>
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=5">
+<script src="design-system/format.js"></script>
+<script src="design-system/overlay.js"></script>
+<script src="design-system/toast.js"></script>
+<script src="data.js?v=5"></script>
+<script src="common.js?v=5"></script>
+<script src="charts.js?v=5"></script>
+<script src="design-system/clip-player.js"></script>
+<script src="skeleton.js?v=5"></script>
+<script src="clips.js?v=5"></script>
+<script src="replayer.js?v=5"></script>
+<script src="kinogram.js?v=5"></script>
+<script src="findings.js?v=5"></script>
+<script src="attention.js?v=5"></script>
+<script src="profile.js?v=5"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="design-system/assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav">
+      <a class="nav-item active" href="index.html" id="navSessions"><i class="ph ph-calendar-dots"></i>Sessions</a>
+      <a class="nav-item" href="players.html" id="navPlayers"><i class="ph ph-user"></i>Players</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar">C</span>Coaching staff</div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <header class="app-header">
+      <span class="ctx" id="ctx"></span>
+      <div class="field"><i class="ph ph-magnifying-glass"></i><input class="input filled" id="q" placeholder="Go to a player" aria-label="Go to a player" data-tip="Type a name and press Enter" data-tip-pos="bottom"></div>
+    </header>
+
+    <div class="page-head">
+      <a class="back" href="index.html" id="backLink"><i class="ph ph-caret-left"></i>Sessions</a>
+      <div class="ph-row">
+        <h1 class="ph-title" id="title"></h1>
+        <div class="ph-actions">
+          <a class="icon-btn" id="prevBtn" href="#" aria-label="Previous player" data-tip="Previous player"><i class="ph ph-caret-left"></i></a>
+          <span class="soft num" id="pos"></span>
+          <a class="icon-btn" id="nextBtn" href="#" aria-label="Next player" data-tip="Next player"><i class="ph ph-caret-right"></i></a>
+        </div>
+      </div>
+      <span class="ph-sub" id="sub"></span>
+    </div>
+
+    <div class="view-bar">
+      <div class="segment" id="viewSeg" role="tablist" aria-label="View">
+        <button class="tab" type="button" role="tab" data-view="session" data-group="running"><i class="ph ph-person-simple-run"></i> Movement &amp; load</button>
+        <button class="tab" type="button" role="tab" data-view="session" data-group="drills"><i class="ph ph-soccer-ball"></i> Drills</button>
+        <button class="tab" type="button" role="tab" data-view="session" data-group="biomech"><i class="ph ph-person-arms-spread"></i> Biomechanics</button>
+        <button class="tab" type="button" role="tab" data-view="profile"><i class="ph ph-identification-card"></i> Profile</button>
+      </div>
+    </div>
+
+        <div id="focus" class="pl-focus"></div>
+
+        <div id="viewProfile" hidden></div>
+
+        <div id="viewSession" hidden>
+        <section class="page-section" id="heroSec">
+      <div class="grid">
+        <div class="span-8 hero-col"><div id="hero"></div><div class="card" id="kino"></div></div>
+        <div class="card span-4 stack" id="deliv">
+          <div class="deliv-head">
+            <div class="stack tight">
+              <span class="eyebrow" id="dEyebrow"></span>
+              <h2 class="deliv-title" id="dTitle"></h2>
+              <span class="row-sub" id="dSub"></span>
+            </div>
+            <div class="cluster deliv-nav">
+              <button class="icon-btn" id="dPrev" type="button" aria-label="Previous rep" data-tip="Previous rep"><i class="ph ph-caret-left"></i></button>
+              <button class="icon-btn" id="dNext" type="button" aria-label="Next rep" data-tip="Next rep"><i class="ph ph-caret-right"></i></button>
+            </div>
+          </div>
+          <div class="ball-ctx" id="dCtx"></div>
+          <p class="row-sub" id="dWhat"></p>
+          <div class="divider"></div>
+          <div class="chart-head"><span class="eyebrow" id="sumHead">This rep</span></div>
+          <dl class="pf-facts" id="sumFacts"></dl>
+          <div class="mrows" id="momRows"></div>
+          <p class="chart-note">Grey band: the range over the first reps today, not a target. Red marks an angle outside it: a prompt to watch the clip, not a verdict.</p>
+        </div>
+      </div>
+    </section>
+
+        <section class="page-section" id="groupSec" hidden>
+      <div class="sec-head"><h2 class="sec-title" id="groupTitle"></h2><span class="soft" id="groupNote"></span></div>
+      <div class="card" id="groupCard"></div>
+    </section>
+
+        <section class="page-section" id="detail">
+      <div class="area-bar"><div class="tabs" role="tablist" id="tabs"></div></div>
+      <div id="section"></div>
+    </section>
+    </div>
+  </main>
+</div>
+<dialog class="dialog xl" id="clipDlg" aria-labelledby="clipDlgTitle">
+  <div class="dlg-head"><h2 class="dlg-title" id="clipDlgTitle">Clip</h2><button class="icon-btn dlg-close" type="button" data-close aria-label="Close"><i class="ph ph-x"></i></button></div>
+  <div class="dlg-body"><div id="clipHost"></div></div>
+</dialog>
+<script src="player.js?v=5"></script>
+</body>
+</html>

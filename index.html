@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sessions · Football Biomechanics · Meridian</title>
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css?v=5">
+<script src="design-system/format.js"></script>
+<script src="design-system/overlay.js"></script>
+<script src="design-system/table.js"></script>
+<script src="design-system/toast.js"></script>
+<script src="data.js?v=5"></script>
+<script src="common.js?v=5"></script>
+<script src="skeleton.js?v=5"></script>
+<script src="clips.js?v=5"></script>
+<script src="charts.js?v=5"></script>
+<script src="findings.js?v=5"></script>
+<script src="attention.js?v=5"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-logo"><img class="logo" src="design-system/assets/meridian-logo-white.svg" alt="Meridian"></div>
+    <nav class="side-nav">
+      <a class="nav-item active" href="index.html" id="navSessions" aria-current="page"><i class="ph ph-calendar-dots"></i>Sessions</a>
+      <a class="nav-item" href="players.html"><i class="ph ph-user"></i>Players</a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar">C</span>Coaching staff</div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <header class="app-header">
+      <span class="ctx" id="ctx"></span>
+    </header>
+
+    <div class="page-head">
+      <div class="ph-row"><h1 class="ph-title">Sessions</h1></div>
+      <span class="ph-sub" id="pageSub"></span>
+    </div>
+
+    <section class="page-section">
+      <div class="sec-head"><h2 class="sec-title">What the squad did</h2><span class="soft">Four drills, squad averages. Select one to see only that drill</span></div>
+      <div class="grid" id="drillCards"></div>
+    </section>
+
+    <section class="page-section">
+      <div class="area-bar"><div class="segment" id="drillSeg" role="group" aria-label="Drill"></div></div>
+      <div class="sec-head"><h2 class="sec-title" id="sumTitle"></h2><span class="soft" id="sumNote"></span></div>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section class="page-section">
+      <div class="sec-head"><h2 class="sec-title">Highs and lows</h2><span class="soft" id="highsNote"></span></div>
+      <div class="grid" id="highs"></div>
+    </section>
+
+    <section class="page-section">
+      <div class="sec-head"><h2 class="sec-title">Squad</h2><span class="soft" id="squadNote"></span></div>
+      <div class="filter-bar"><div class="fchips" role="group" aria-label="Position" id="roleChips"></div></div>
+      <div class="table-wrap squad-wrap">
+        <table class="dtable" data-sortable>
+          <thead><tr>
+            <th class="sortable">Player</th>
+            <th class="sortable num">Minutes</th>
+            <th class="sortable num">Distance, m</th>
+            <th class="sortable num">19.8+ km/h, m</th>
+            <th class="sortable num">Top speed, km/h</th>
+            <th class="sortable num">Acc / dec</th>
+            <th class="sortable num">Braking, m/s²</th>
+            <th class="sortable num">Direction changes</th>
+            <th class="sortable num">Load</th>
+          </tr></thead>
+          <tbody id="squadBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+<script src="sessions.js?v=5"></script>
+</body>
+</html>
