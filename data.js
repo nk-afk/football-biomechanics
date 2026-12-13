@@ -207,8 +207,9 @@ window.BIO = (function () {
 
   /* ---- Named moments: these reps are as given, everything around them is fitted ------------ */
   var MOMENTS = {
-    'P17|cut|D3': [{ at: 4.59, what: 'Recovery run', foot: 'L', cin: 19.9, cout: 16.7, angle: 81, inward: 26, star: true }],
-    'P05|cut|D3': [{ at: 20.9, what: 'Build-up support', foot: 'L', cin: 22.3, cout: 17.3, angle: 51, hi: true, star: true }],
+    'P17|cut|D3': [{ at: 4.59, what: 'Recovery run', foot: 'L', cin: 19.9, cout: 16.7, angle: 81, inward: 26, star: true },
+                  { at: 11.77, what: 'Recovery run', foot: 'R', angle: 81 }],                // the cut to compare it with: the same turn, off the other leg
+    'P05|cut|D3': [{ at: 20.91, what: 'Build-up support', foot: 'L', cin: 22.3, cout: 17.3, angle: 51, hi: true, star: true }],
     'U01|cut|D3': [{ at: 8.54, what: 'Recovery run', foot: 'R', cin: 14.4, cout: 5.4, angle: 150, star: true }],
     'P13|decel|D3': [{ at: 8.82, what: 'Recovery run', star: true }]
   };

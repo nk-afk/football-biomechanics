@@ -2,10 +2,10 @@
    drill behind each, and every player. The drill switch (?drill=D1…D4) changes the numbers and the
    squad table; the table itself switches between load, movement and biomechanics (?show=). */
 (function () {
-  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, Fd = window.BioFindings, val = U.val, has = B.has, $ = function (id) { return document.getElementById(id); };
+  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, Fd = window.BioFindings, A = window.BioAttention, val = U.val, has = B.has, $ = function (id) { return document.getElementById(id); };
   U.setNav();
   var Q = new URLSearchParams(location.search), cur = Q.get('drill'); if (!B.DRILL[cur]) cur = 'all';
-  var show = ['load', 'movement', 'biomech'].indexOf(Q.get('show')) > -1 ? Q.get('show') : 'load', role = 'all', sort = null;
+  var show = ['load', 'movement', 'biomech'].indexOf(Q.get('show')) > -1 ? Q.get('show') : 'load', place = U.placeBack(), was = (place && place.state) || {}, role = was.role || 'all', sort = was.sort || null;
   $('ctx').textContent = F.join(S.type, S.title);
   $('pageSub').textContent = F.join(S.title, B.players.length + ' players', S.minutes + ' min of drills in a ' + S.elapsed + ' min session', S.venue);
   function n0(v) { return has(v) ? F.num(v) : F.MISSING; }
@@ -27,7 +27,7 @@
   function renderKpis() {
     var L = data(), all = cur === 'all', t = best(L, function (r) { return r.m.topSpeed; }), dr = function (m, k) { return all ? U.drill(m[k + 'In']) : U.drill(B.DRILL[cur]); };
     $('sumTitle').textContent = all ? 'Whole session' : B.DRILL[cur].name;
-    $('sumNote').textContent = all ? 'Squad averages, with the drill that added the most' : F.join('Squad averages', B.DRILL[cur].format, L.length < B.players.length ? L.length + ' of ' + B.players.length + ' players' : null);
+    $('sumNote').textContent = all ? 'Squad averages, with the drill that added the most' : F.join(St.has(cur) ? B.DRILL[cur].key : F.join('Squad averages', B.DRILL[cur].format), L.length < B.players.length ? L.length + ' of ' + B.players.length + ' players' : null);
     var most = function (k) { return all ? 'Most in ' + U.drill(B.drills.reduce(function (m, d) { var f = function (x) { return B.mean(B.players.map(function (p) { var y = B.movement(p, x.id); return y ? y[k] : null; })); }; return f(d) > f(m) ? d : m; })) : 'per player'; };
     $('kpis').innerHTML = [
       { n: F.num(Math.round(avg(L, 'distance'))), label: 'Distance, m', sub: most('distance') },
@@ -37,6 +37,24 @@
       { n: n1(avg(L, 'hi')), label: 'High-intensity cuts', sub: most('hi') },
       { n: n1(t.m.topSpeed), label: 'Top speed, km/h', sub: t.p.name + ' ' + dr(t.m, 'topSpeed') }
     ].map(function (k) { return '<div class="kpi"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div><div class="kpi-sub">' + k.sub + '</div></div>'; }).join('');
+  }
+
+  /* ---- whole session only: the players who moved from their own normal, and how hard each drill was ---- */
+  function renderLook() {
+    var on = cur === 'all'; $('lookSec').hidden = !on; $('matchSec').hidden = !on; if (!on) return;
+    var L = B.players.map(A.of).filter(function (x) { return x.status !== 'normal'; }).sort(function (a, b) { return B.RANK[b.status] - B.RANK[a.status]; });
+    var fact = function (k, was, now, hot) { return '<div class="lk-fact"><span class="soft">' + k + '</span><span class="lk-num">' + (was ? '<span class="soft">' + was + ' →</span> ' : '') + '<b' + (hot ? ' class="mr-out"' : '') + '>' + now + '</b></span></div>'; };
+    $('look').innerHTML = L.map(function (x) {
+      var p = x.p, rest = B.changesOf(p).filter(function (c) { return c !== x.lead; }), W = B.weeksOf(p), facts = [x.lead].concat(rest.slice(0, 1)).map(function (c) {
+        return fact(c.t.label + (c.side ? ', ' + U.legWord(c.side) : ''), U.norm(c.normal, c.t.unit === 'km/h' ? '' : c.t.unit, c.t.dp).trim(), val(c.now, c.t.unit, c.t.dp), x.status === 'outside'); });
+      if (p.rtp) facts.push(fact('Rehab stage', '', W[W.length - 1].stage.replace(/ \(.*/, '').replace(' · ', ', ')));
+      return '<a class="card span-4 stack look-card" href="' + U.playerUrl(p.id) + '&s=' + x.open + '"><div class="lk-top"><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.pos + '</span></div></div>' + U.tag(x.status) + '</div>' + facts.join('') + '</a>';
+    }).join('');
+    $('lookNote').textContent = 'Moved from their own normal, in training or the gym. The other ' + (B.players.length - L.length) + ' are within theirs';
+    var M = [['distance', 'refMpm', 'Distance'], ['above', 'refHs', 'High-speed running'], ['ad', 'refAd', 'Accelerations and decelerations']].map(function (m) { return { label: m[2], rows: B.drills.map(function (d) { return { drill: d, v: St.matchOf(d.id)(m[0], m[1]) }; }) }; });
+    var short = M.filter(function (m) { return m.rows.every(function (r) { return r.v < 95; }); }).map(function (m) { return m.label.toLowerCase(); });
+    $('match').innerHTML = M.map(function (m) { return '<div class="card span-4 stack"><span class="eyebrow">' + m.label + '</span>' + window.BioCharts.drillRows({ unit: '%', dp: 0, max: 120, mark: 100, rows: m.rows }) + '</div>'; }).join('');
+    $('matchNote').textContent = 'Per minute, the line is match level (100%)' + (short.length ? '. No drill got there for ' + short.join(' or ') : '');
   }
 
   /* ---- highs and lows: each row opens the player, or the rep itself ---- */
@@ -60,7 +78,8 @@
         return line(low ? 'Lowest' : 'Highest', val(r.v, '°', 0) + (r.leg ? ' ' + U.legWord(r.leg) : ''), r.p, e ? e.drill : null, has(r.n) ? (r.p.rtp ? 'before injury ' : 'normal ') + U.norm(r.n, '°', 0) : null, rep(r.p, areaOf(q), e, key));
       }));
     }
-    html += angles('Knee inward at foot plant', 'cut_in_knee') + angles('Knee inward on landing', 'lan_in') + angles('Knee bend when braking', 'dec_knee') + (all ? '' : angles('Support-knee bend at ball contact', 'str_knee'));
+    /* only inside a drill: across a session the highest angle is often just that player's normal, and Who needs a look shows the real changes */
+    if (!all) html += angles('Knee inward at foot plant', 'cut_in_knee') + angles('Knee inward on landing', 'lan_in') + angles('Knee bend when braking', 'dec_knee') + angles('Support-knee bend at ball contact', 'str_knee');
     $('highs').innerHTML = html;
     $('highsNote').textContent = (all ? 'Whole session' : B.DRILL[cur].name) + ' · the tag is the drill it happened in · select one to open it';
   }
@@ -74,11 +93,10 @@
     if (show === 'movement') return [NUM('Changes of direction', function (r) { return r.m.cod; }, { k: 'cod' }), NUM('Planted left', function (r) { return r.m.plantL; }, { text: function (v) { return has(v) ? v + '%' : F.MISSING; }, hot: all ? 'plantL' : null }), NUM('High-intensity cuts', function (r) { return r.m.hi; }, { k: 'hi' }),
       NUM('Into cuts, km/h', function (r) { return r.m.cin; }, { text: n1 }), NUM('Out of cuts, km/h', function (r) { return r.m.cout; }, { text: n1 }), NUM('Top speed, km/h', function (r) { return r.m.topSpeed; }, { k: 'topSpeed', text: n1 }), NUM('Braking, m/s²', function (r) { return r.m.maxDecel; }, { k: 'maxDecel', text: function (v) { return has(v) ? '−' + n1(v) : F.MISSING; } })];
     var HEAD = { cut_in_knee: 'Knee inward at plant', cut_knee: 'Knee bend at plant', cut_trunk: 'Trunk lean at plant', dec_knee: 'Knee bend, braking', lan_in: 'Knee inward, landing', lan_knee: 'Knee bend, landing', str_knee: 'Support knee, ball contact', str_trunk: 'Trunk lean, ball contact', run_trunk: 'Trunk lean, top speed', run_step: 'Step length, L − R' };
-    var TW = { cut_in_knee: 'pi', cut_knee: 'pk', lan_in: 'li' };
     return Fd.QUALITY.filter(function (q) { return B.players.some(function (p) { var x = Fd.quality(p, q, all ? null : cur); return x.pair ? has(x.l) || has(x.r) : has(x.v); }) && !(all && (q === 'str_trunk' || q === 'cut_trunk' || q === 'lan_knee')); }).map(function (q) {
       var x0 = Fd.quality(B.players[0], q);
       return { head: HEAD[q] + ', ' + x0.unit + (x0.pair ? ', left / right' : ''), pair: x0.pair, q: q, get: function (r) { var x = Fd.quality(r.p, q, all ? null : cur); return x.pair ? Math.max(has(x.l) ? x.l : -1, has(x.r) ? x.r : -1) : x.v; },
-        html: function (r) { var x = Fd.quality(r.p, q, all ? null : cur), c = B.changesOf(r.p), hot = function (s) { return !r.p.rtp && c.some(function (y) { return y.key === TW[q] + s; }); }; return x.pair ? U.pair(x.l, x.r, 0, hot('L'), hot('R')) : has(x.v) ? (q === 'run_step' ? U.signed(x.v, '', 0).trim() : n0(x.v)) : F.MISSING; } };
+        html: function (r) { var x = Fd.quality(r.p, q, all ? null : cur); return x.pair ? U.heatPair(x.l, x.r, x.nL, x.nR) : has(x.v) ? (q === 'run_step' ? U.signed(x.v, '', 0).trim() : U.heat(x.v, x.n)) : F.MISSING; } };
     });
   }
   function renderTable() {
@@ -92,12 +110,19 @@
         C.map(function (c) { var v = c.get(r), hot = c.hot && !p.rtp && B.changesOf(p).some(function (x) { return x.key === c.hot; }); return '<td class="num">' + (c.html ? c.html(r) : hot ? '<b class="mr-out">' + c.text(v) + '</b>' : c.text(v)) + (all && c.k && has(v) && r.m[c.k + 'In'] ? '<div class="pc-sub">' + U.drill(r.m[c.k + 'In']) + '</div>' : '') + '</td>'; }).join('') + '</tr>';
     }).join('') + '<tr class="squad-foot"><td>' + (role === 'all' ? 'Squad' : B.roles[role] + 's') + ', median</td>' + C.map(function (c) {
       var md = function (f) { return B.median(L.map(f)); }; return '<td class="num">' + (c.pair ? U.pair(md(function (r) { return Fd.quality(r.p, c.q, all ? null : cur).l; }), md(function (r) { return Fd.quality(r.p, c.q, all ? null : cur).r; })) : c.q === 'run_step' ? U.signed(md(c.get), '', 0).trim() : c.text ? c.text(md(c.get)) : n0(md(c.get))) + '</td>'; }).join('') + '</tr>';
-    $('squadNote').textContent = show === 'biomech' ? (all ? 'Session averages' : 'In ' + B.DRILL[cur].name + ' · key action: ' + B.DRILL[cur].key.toLowerCase()) + '. A dash means too far from the camera to measure, never zero' + (all ? '. Red has changed from the player’s normal' : '')
+    $('squadNote').textContent = show === 'biomech' ? (all ? 'Session averages' : 'In ' + B.DRILL[cur].name + ' · key action: ' + B.DRILL[cur].key.toLowerCase()) + '. A dash means too far from the camera to measure, never zero'
       : all ? 'The tag under each number is the drill where most of it happened' : 'In ' + B.DRILL[cur].name + ' only';
+    $('heatKey').hidden = show !== 'biomech';
     $('showSeg').innerHTML = [['load', 'Load'], ['movement', 'Movement'], ['biomech', 'Biomechanics']].map(function (c) { return '<button class="tab' + (show === c[0] ? ' active' : '') + '" type="button" data-show="' + c[0] + '" aria-pressed="' + (show === c[0]) + '">' + c[1] + '</button>'; }).join('');
     $('roleChips').innerHTML = [['all', 'All', B.players.length]].concat(Object.keys(B.roles).map(function (k) { return [k, B.roles[k] + 's', B.players.filter(function (p) { return p.role === k; }).length]; })).map(function (c) { return '<button class="fchip' + (role === c[0] ? ' active' : '') + '" type="button" data-role="' + c[0] + '" aria-pressed="' + (role === c[0]) + '">' + c[1] + ' · ' + c[2] + '</button>'; }).join('');
   }
-  function render() { renderDrills(); renderKpis(); renderHighs(); renderTable(); }
+  /* ---- what happened in the drill: setup, video and moments, tempo, against a match (drills that have a story) ---- */
+  var St = window.BioStory, story = St.bind($('storyVideo'));
+  function renderStory() {
+    var on = St.has(cur); ['storySetup', 'storyVideo', 'storyEffort'].forEach(function (id) { $(id).hidden = !on; });
+    $('storySetup').innerHTML = on ? St.setup(cur) : ''; $('storyVideo').innerHTML = on ? St.video(cur) : ''; $('storyEffort').innerHTML = on ? St.effort(cur) : ''; $('storyChange').hidden = !on; $('storyChange').innerHTML = on ? St.change(cur) : ''; if (on) story.reset();
+  }
+  function render() { renderDrills(); renderLook(); renderStory(); renderKpis(); renderHighs(); renderTable(); }
   function keep() { var q = (cur === 'all' ? '' : '&drill=' + cur) + (show === 'load' ? '' : '&show=' + show); history.replaceState(null, '', 'index.html' + (q ? '?' + q.slice(1) : '')); }
   function pick(id) { cur = id; sort = null; keep(); render(); }
   $('drillCards').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b) pick(b.dataset.drill === cur ? 'all' : b.dataset.drill); });
@@ -111,4 +136,7 @@
   $('squadBody').addEventListener('click', go);
   $('squadBody').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); });
   render();
+  if (St.has(cur) && was.moment !== null && was.moment !== undefined) story.show(was.moment);
+  U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null }; });
+  U.settle(place);
 })();

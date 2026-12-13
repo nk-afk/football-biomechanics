@@ -43,6 +43,10 @@ window.BioUI = (function () {
   function outside(v, range) { return !!range && B.has(v) && (v < range[0] || v > range[1]); }
 
   function legWord(f) { return f === 'L' ? 'left' : 'right'; }
+  /* a number shaded by how far it is from the player's normal (angles only). 3° and under stays plain */
+  function heatOf(v, n) { var d = B.has(v) && B.has(n) ? Math.abs(v - n) : 0; return d >= B.NOISE ? 3 : d >= 5 ? 2 : d > 3 ? 1 : 0; }
+  function heat(v, n, dp) { if (!B.has(v)) return '<span class="heat">' + F.MISSING + '</span>'; var h = heatOf(v, n); return '<span class="heat h' + h + '"' + (h ? ' data-tip="' + signed(Math.round(v - n), '°', 0) + ' from normal, ' + norm(n, '°', 0) + '"' : '') + '>' + F.num(v, { dp: dp || 0 }) + '</span>'; }
+  function heatPair(l, r, nl, nr) { return B.has(l) || B.has(r) ? heat(l, nl) + '<span class="soft heat-sep">/</span>' + heat(r, nr) : F.MISSING; }
   /* a left / right pair in one cell, the changed side in red: "23 / 15" */
   function pair(l, r, dp, outL, outR) { var c = function (v, o) { return !B.has(v) ? F.MISSING : o ? '<b class="mr-out">' + F.num(v, { dp: dp || 0 }) + '</b>' : F.num(v, { dp: dp || 0 }); }; return B.has(l) || B.has(r) ? c(l, outL) + ' <span class="soft">/</span> ' + c(r, outR) : F.MISSING; }
 
@@ -55,6 +59,28 @@ window.BioUI = (function () {
     if (sq) { sq.classList.remove('active'); sq.removeAttribute('aria-current'); }
     if (pl) pl.classList.add('active');
   }
+  /* ---- Going back to the exact place: a list page saves itself when it is left (address, scroll, filters),
+     and the player page's Back, or the browser's own, brings it back as it was. Kept per tab.
+     keepPlace(get)    call once on a list page; get() → anything to bring back besides address and scroll
+     placeBack()       what was saved, when this load IS a return; else null. Call before the first render
+     settle(place)     scroll there, after the first render
+     backUrl(fallback) the list page the player was opened from · goingBack() marks the next load as a return  ---- */
+  function here() { return (location.pathname.split('/').pop() || 'index.html') + location.search; }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  function keepPlace(get) { window.addEventListener('pagehide', function () { store('bio-place:' + here(), { y: window.scrollY, state: get() }); store('bio-last', here()); }); }
+  function placeBack() {
+    var nav = performance.getEntriesByType('navigation')[0], back = store('bio-return') || (nav && nav.type === 'back_forward'); store('bio-return', null);
+    return back ? store('bio-place:' + here()) : null;
+  }
+  function settle(place) {
+    if (!place) return; var moved = false, go = function () { if (!moved) window.scrollTo({ top: place.y, behavior: 'instant' }); };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (n) { window.addEventListener(n, function () { moved = true; }, { once: true, passive: true }); });
+    history.scrollRestoration = 'manual'; go();
+    if (document.fonts) document.fonts.ready.then(go);                                  // the page can grow a little once fonts and images are in
+    window.addEventListener('load', function () { go(); history.scrollRestoration = 'auto'; });
+  }
+  function backUrl(fallback) { return store('bio-last') || fallback; }
+  function goingBack() { store('bio-return', true); }
   function playerUrl(id) { return 'player.html?id=' + id + FROM_Q; }
   function repUrl(id, area, i, key) { return playerUrl(id) + '&g=biomech&area=' + area + '&i=' + i + (key ? '&m=' + key : ''); }   // one rep, in the video
 
@@ -65,6 +91,6 @@ window.BioUI = (function () {
       '<span class="rb-dot ' + (level || 'normal') + '" style="left:' + pos(value) + '%"></span></div>';
   }
 
-  return { LEVEL: LEVEL, tag: tag, dot: dot, drill: drill, val: val, read: read, norm: norm, normWord: normWord, pair: pair, legWord: legWord, signed: signed, rangeText: rangeText, scale: scale, outside: outside,
-           playerUrl: playerUrl, repUrl: repUrl, FROM: FROM, FROM_Q: FROM_Q, setNav: setNav, rangeBar: rangeBar };
+  return { LEVEL: LEVEL, tag: tag, dot: dot, drill: drill, val: val, read: read, heat: heat, heatPair: heatPair, norm: norm, normWord: normWord, pair: pair, legWord: legWord, signed: signed, rangeText: rangeText, scale: scale, outside: outside,
+           playerUrl: playerUrl, repUrl: repUrl, keepPlace: keepPlace, placeBack: placeBack, settle: settle, backUrl: backUrl, goingBack: goingBack, FROM: FROM, FROM_Q: FROM_Q, setNav: setNav, rangeBar: rangeBar };
 })();

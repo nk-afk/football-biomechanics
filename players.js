@@ -20,7 +20,7 @@
   ].map(function (k) { return '<div class="kpi ' + (k.cls || '') + '"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div></div>'; }).join('');
 
   /* ---- Filters ---------------------------------------------------------------------- */
-  var state = { group: 'all', norm: 'all', q: '' };
+  var place = U.placeBack(), was = (place && place.state) || {}, state = { group: was.group || 'all', norm: was.norm || 'all', q: was.q || '' };
   var roster = document.getElementById('roster'), chipBox = document.getElementById('roleChips'), normDd = document.getElementById('normDd');
   chipBox.innerHTML = [{ v: 'all', label: 'All', n: players.length }].concat(GROUPS.map(function (g) { return { v: g.v, label: g.label, n: count(function (p) { return p.group === g.v; }) }; }))
     .map(function (c) { return '<button class="fchip" type="button" data-group="' + c.v + '">' + c.label + ' · ' + c.n + '</button>'; }).join('');
@@ -72,5 +72,12 @@
   }
   roster.addEventListener('click', openRow);
   roster.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(e); });
+  normDd.dataset.value = state.norm; document.getElementById('q').value = state.q;
   render();
+  (was.sorted || []).forEach(function (s) { var t = roster.querySelectorAll('table')[s.t], th = t && t.rows[0].cells[s.c]; if (th) { th.click(); if (s.d === 'desc') th.click(); } });
+  U.keepPlace(function () {
+    var sorted = []; [].forEach.call(roster.querySelectorAll('table'), function (t, i) { var th = t.querySelector('th.sorted'); if (th) sorted.push({ t: i, c: th.cellIndex, d: th.dataset.dir }); });
+    return { group: state.group, norm: state.norm, q: state.q, sorted: sorted };
+  });
+  U.settle(place);
 })();

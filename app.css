@@ -786,3 +786,95 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .squad-wrap .dtable th:first-child{min-width:170px}
 .trend{height:100%}
 .tr-head{flex:1}
+
+/* ---- One drill's story on Sessions: the recording, its timeline and key moments. NEW COMPONENT (.story-*, .st-*) ---- */
+#storySetup,#storyVideo,#storyEffort{margin-bottom:var(--space-5)}
+#kpis + #storyEffort{margin-top:var(--space-6);margin-bottom:0}
+#storySetup[hidden],#storyVideo[hidden],#storyEffort[hidden]{display:none}
+.story-video{display:flex;flex-direction:column;gap:var(--space-4)}
+.st-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.st-line{position:relative;margin:var(--space-2) 44px 0 0;height:30px}
+.st-blocks{display:flex;gap:3px}
+.st-block{flex:1;height:6px;border-radius:3px;background:var(--track);position:relative}
+.st-block em,.st-end{position:absolute;top:12px;left:0;font-style:normal;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.st-end{left:auto;right:-44px;top:-6px}
+.st-mark{appearance:none;border:0;padding:0;cursor:pointer;position:absolute;top:3px;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:var(--series-blue);box-shadow:0 0 0 2px var(--bg-surface)}
+.st-mark::after{content:"";position:absolute;inset:-8px -1px}
+.st-mark:hover,.st-mark.active{box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--series-blue)}
+.st-mark:focus-visible,.st-row:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.st-cap{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);min-height:38px}
+.st-cap .row-title,.st-cap .row-sub,.st-body .row-title,.st-body .row-sub{display:block}
+.st-cap .btn{white-space:nowrap}
+.st-cap a.btn{text-decoration:none}
+.st-list{display:flex;flex-direction:column;gap:var(--space-2);margin:0 calc(-1 * var(--space-2))}
+.st-row{appearance:none;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;gap:var(--space-3);align-items:center;padding:var(--space-2);border-radius:var(--radius-md)}
+.st-row:hover{background:var(--state-hover)}
+.st-row.active{background:var(--state-selected)}
+.st-row img{flex:none;width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-sm)}
+.st-body{min-width:0}
+.st-body .row-sub{margin-top:2px;line-height:var(--leading-snug)}
+
+/* ---- Two cuts side by side (.cmp) ---- */
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
+.cmp-side{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
+.cmp-stage{appearance:none;font:inherit;border:0;padding:0;cursor:pointer;position:relative;display:block;width:100%;aspect-ratio:4/3;max-height:340px;background:#000;border-radius:var(--radius-md);overflow:hidden}
+.cmp-stage:hover{box-shadow:inset 0 0 0 1px var(--border)}
+.cmp-stage:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.cmp-stage svg{width:100%;height:100%;display:block}
+.cmp-tag{position:absolute;left:var(--space-3);top:var(--space-3);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text-muted)}
+.cmp-cap>div{display:flex;align-items:baseline;gap:var(--space-2)}
+.cmp-cap .row-sub{display:block;margin-top:2px}
+.cmp-num{font-size:var(--text-2xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.cmp-num.mr-out{color:var(--status-review)}
+.cmp-bar{margin-top:var(--space-3)}
+/* ---- Change from normal, one line per player (.dv-*) ---- */
+#storyChange[hidden]{display:none}
+.dv-say{margin:0;font-size:var(--text-md);color:var(--text)}
+.dv-plot{position:relative;height:200px;margin-right:52px}
+.dv-band{position:absolute;left:0;right:0;border-radius:4px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.dv-zero{position:absolute;left:0;right:0;bottom:50%;border-top:1px solid var(--text-faint)}
+.dv-hit{position:absolute;top:0;bottom:0;border-radius:4px}
+.dv-hit:hover{background:var(--state-hover)}
+.dv-hit:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dv-stem{position:absolute;left:50%;width:2px;margin-left:-1px;background:var(--text-faint)}
+.dv-dot{position:absolute;left:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,50%);background:var(--text-muted);box-shadow:0 0 0 2px var(--bg-surface)}
+.dv-hit.out .dv-stem,.dv-hit.out .dv-dot{background:var(--status-review)}
+.dv-num{position:absolute;left:50%;transform:translateX(-50%);margin-bottom:10px;font-size:var(--text-base);font-weight:var(--weight-bold);color:var(--text-strong);white-space:nowrap}
+.dv-none{position:absolute;bottom:50%;transform:translate(-50%,-4px);font-size:var(--text-xs);color:var(--text-faint)}
+.dv-x{display:flex;margin:0 52px 0 0;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.dv-x span{flex:1;text-align:center}
+.dv-x .out{color:var(--text-strong);font-weight:var(--weight-semibold)}
+/* ---- Shaded squad table: one hue, stronger the further from normal ---- */
+.heat{display:inline-block;min-width:30px;padding:3px 6px;border-radius:5px;text-align:center}
+.heat.h1{background:color-mix(in srgb,var(--status-review) 13%,transparent)}
+.heat.h2{background:color-mix(in srgb,var(--status-review) 30%,transparent)}
+.heat.h3{background:var(--status-review);color:#0A0A0A;font-weight:var(--weight-bold)}
+.heat-sep{margin:0 1px}
+.heat-key{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3);font-size:var(--text-xs)}
+.heat-key[hidden]{display:none}
+.heat-key .soft{margin-right:var(--space-2)}
+.heat-key .heat{padding:3px 8px}
+/* ---- Return-to-play steps ---- */
+.steps{list-style:none;display:flex;margin:var(--space-2) 0 0;padding:0}
+.step{flex:1;min-width:0;position:relative;padding:24px var(--space-2) 0 0;font-size:var(--text-xs);color:var(--text-soft)}
+.step::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--track)}
+.step.done::before{background:var(--series-blue)}
+.step:last-child::before{display:none}
+.step-dot{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--bg-surface);box-shadow:inset 0 0 0 2px var(--text-faint)}
+.step.done .step-dot{background:var(--series-blue);box-shadow:none}
+.step.now .step-dot{background:var(--bg-surface);box-shadow:inset 0 0 0 4px var(--series-blue),0 0 0 3px color-mix(in srgb,var(--series-blue) 30%,transparent)}
+.step b{display:block;font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-muted)}
+.step.now b{color:var(--text-strong)}
+.step.done b{color:var(--text)}
+
+/* ---- Whole session: who needs a look ---- */
+#lookSec[hidden],#matchSec[hidden]{display:none}
+.look-card{text-decoration:none;color:inherit}
+.look-card:hover{background:var(--state-hover)}
+.look-card:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.lk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3)}
+.lk-top .badge{flex:none}
+.lk-fact{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4);font-size:var(--text-sm);padding-top:var(--space-3);border-top:1px solid var(--separator)}
+.lk-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lk-num b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text-strong)}
+.lk-num b.mr-out{color:var(--status-review)}

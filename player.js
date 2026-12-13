@@ -21,7 +21,8 @@
   document.getElementById('sub').textContent = F.join(pl.pos, S.title, B.drillsOf(pl).length + ' of ' + B.drills.length + ' drills', B.movement(pl).min + ' min', pl.gps ? null : 'video only, no GPS');
   var idx = order.indexOf(pl);
   U.setNav();
-  if (U.FROM === 'players') { var bk = document.getElementById('backLink'); bk.href = 'players.html'; bk.lastChild.textContent = 'Players'; }
+  var bk = document.getElementById('backLink'); bk.href = U.backUrl(U.FROM === 'players' ? 'players.html' : 'index.html');      // the list the player was opened from, as it was left
+  bk.addEventListener('click', function (e) { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) U.goingBack(); });
   document.getElementById('prevBtn').href = U.playerUrl(order[(idx - 1 + order.length) % order.length].id) + '&g=' + group;
   document.getElementById('nextBtn').href = U.playerUrl(order[(idx + 1) % order.length].id) + '&g=' + group;
   document.getElementById('pos').textContent = (idx + 1) + ' of ' + order.length;
@@ -129,7 +130,7 @@
         s.tab + (s.level !== 'normal' ? ' <span class="tab-dot ' + s.level + '"></span>' : '') + '</button>';
     }).join('');
     sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span });
-    C.mount(sectionEl);
+    C.mount(sectionEl); window.BioCompare.mount(sectionEl);
   }
 
   function renderAll() {

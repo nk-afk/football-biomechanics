@@ -6,3 +6,5 @@ All data is demo data. Recorded numbers live in `demo-data.js`, generated from t
     python3 -I build_data.py path/to/workbook.xlsx
 
 Single reps (one cut, one stop) are simulated in `data.js` so there is something to replay. They average to the workbook's numbers for each drill. A blank in the workbook means not measured and shows as a dash.
+
+The 11v11 drill on Sessions opens with its recording, key moments, live play against stoppages, and a comparison with a match (`drillstory.js`). The images in `media/` are stand-ins: set `src` on the drill there to play a real recording.

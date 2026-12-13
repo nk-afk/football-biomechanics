@@ -197,7 +197,8 @@ window.BioFindings = (function () {
       limits: 'Joint angles are measured only when the player is close to the sideline camera: ' + done.length + (area === 'cut' ? ' of ' + ev.length : '') + ' ' + A.events + ' here. A change of 8° or more is bigger than measurement noise.',
       body: function (ctx) {
         var ang = rows.filter(function (r) { return r.def.unit === '°'; }), ds = B.drillsOf(p).filter(function (x) { return rows.some(function (r) { return r.by.some(function (b) { return b.drill === x && (has(b.v) || has(b.L) || has(b.R)); }); }); });
-        return block(d.label + ', every ' + A.event + ' measured', C.reps({ row: lead, events: ev, current: ctx.i }), (has(n) ? 'Grey band: ' + (p.rtp ? 'before the injury' : 'the player’s normal') + ', 8° either side. ' : '') + 'Select a dot to watch that ' + A.event + '. ' + SIM) +
+        var pair = area === 'cut' ? window.BioCompare.html(p) : '';
+        return (pair ? block('Left leg and right leg, side by side', pair, 'Two cuts with the closest turn, at the moment the foot plants. Select one to open it. ' + SIM) : '') + block(d.label + ', every ' + A.event + ' measured', C.reps({ row: lead, events: ev, current: ctx.i }), (has(n) ? 'Grey band: ' + (p.rtp ? 'before the injury' : 'the player’s normal') + ', 8° either side. ' : '') + 'Select a dot to watch that ' + A.event + '. ' + SIM) +
           block('Today against ' + (p.rtp ? 'before the injury' : 'the player’s normal'), C.normalRows({ rows: ang, normWord: U.normWord(p), teamLabel: 'Other ' + B.KIND_LABEL[p.role] + ', median', team: function (key, g) { return B.median(B.groupOf(p, area, key, g).filter(function (o) { return o.p !== p; }).map(function (o) { return o.v; })); } })) +
           (T.length ? block('Over ' + (p.rtp ? 'the rehab' : '8 weeks'), '<div class="grid">' + T.map(function (t) { return '<div class="span-6">' + C.trend({ p: p, t: t, span: 8 }) + '</div>'; }).join('') + '</div>', two(T) ? LEGS : '') : '') +
           block('In each drill', table(['Measure'].concat(ds.map(function (x) { return x.name; })), rows.filter(function (r) { return r.by.some(function (b) { return has(b.v) || has(b.L) || has(b.R); }); }).map(function (r) {
@@ -273,6 +274,15 @@ window.BioFindings = (function () {
           ['Biomechanics', 'Movement', 'Load', 'Gym'].map(function (g) { var L = T.filter(function (t) { return t.group === g && moved.indexOf(t) < 0; }); return L.length ? block(g, '<div class="grid">' + L.map(card).join('') + '</div>') : ''; }).join('');
       } };
   }
+  /* the rehab as steps: what is done, where the player is now, what is still to come */
+  function steps(p) {
+    var W = B.weeksOf(p), ago = function (i) { return i === 0 ? 'This week' : -i + (i === -1 ? ' week ago' : ' weeks ago'); };
+    var S = [['Gym only', /^Rehab gym$/], ['Straight-line running', /straight-line|· running/], ['Planned cuts', /planned cuts/], ['Match moments', /match moments/], ['Team, no contact', /non-contact/], ['Team, modified', /modified/], ['Full training', null], ['Match', null]].map(function (s) {
+      var w = s[1] ? W.filter(function (x) { return s[1].test(x.stage); }) : []; return { name: s[0], w: w, now: w.some(function (x) { return x.i === 0; }) };
+    });
+    return '<ol class="steps">' + S.map(function (s) { var st = s.now ? 'now' : s.w.length ? 'done' : 'next';
+      return '<li class="step ' + st + '"' + (s.now ? ' aria-current="step"' : '') + '><span class="step-dot"></span><b>' + s.name + '</b><span>' + (s.w.length > 1 ? -s.w[s.w.length - 1].i + '–' + ago(s.w[0].i) : s.w.length ? ago(s.w[0].i) : 'To come') + '</span></li>'; }).join('') + '</ol>';
+  }
   function comeback(p) {
     if (!p.rtp) return null;
     var G = B.rtp.game, cut = cutRep(p), hi = G.filter(function (g) { return /^High-intensity/.test(g.label); })[0];
@@ -282,7 +292,8 @@ window.BioFindings = (function () {
       clip: cut ? { area: 'cut', i: cut.i, key: cutKey(cut) } : null, clipTitle: cut ? 'Cut · ' + cut.what : '',
       limits: 'A prompt for the conversation with the medical staff, not a clearance.',
       body: function () {
-        return block('What a match asks for, against today', table(['Measure', 'Before injury, matches', 'Today', 'Today against a match'], G.map(function (g) { return { cells: [g.label.replace(' · ', ', '), g.before, String(g.now).replace('-', '−'), g.pct === null ? null : '<b class="cell-top">' + g.pct + '%</b>'] }; }))) +
+        return block('Where the player is now', steps(p), 'The medical staff decide when the player moves on.') +
+          block('What a match asks for, against today', table(['Measure', 'Before injury, matches', 'Today', 'Today against a match'], G.map(function (g) { return { cells: [g.label.replace(' · ', ', '), g.before, String(g.now).replace('-', '−'), g.pct === null ? null : '<b class="cell-top">' + g.pct + '%</b>'] }; }))) +
           block('Each leg, against before the injury', table(['Measure', 'Operated left, today', 'Before', 'Difference', 'Right, today', 'Before', 'Difference'], B.rtp.sides.map(function (s) { return { cells: [clean(s.label), val(s.L, '°', 0), val(s.preL, '°', 0), U.signed(s.L - s.preL, '°', 0), val(s.R, '°', 0), val(s.preR, '°', 0), U.signed(s.R - s.preR, '°', 0)] }; })), 'Less than 8° is within measurement noise.');
       } };
   }

@@ -45,10 +45,10 @@ window.BioCharts = (function () {
 
   /* ---- one bar per drill (design-system .progress-row) ----------------------------- */
   function drillRows(o) {
-    var max = Math.max.apply(null, o.rows.map(function (r) { return r.v || 0; })) || 1;
+    var max = o.max || Math.max.apply(null, o.rows.map(function (r) { return r.v || 0; })) || 1;      // o.mark: a reference tick, in the same unit
     return '<div class="drill-rows">' + o.rows.map(function (r) {
       return '<div class="progress-row"' + (r.tip ? ' data-tip="' + esc(r.tip) + '"' : '') + '><span class="p-label">' + (r.drill ? r.drill.name : r.label) + '</span><span class="p-val">' + f(r.v, o.unit, o.dp) + (r.sub ? ' <span class="soft">· ' + r.sub + '</span>' : '') + '</span>' +
-        '<span class="progress"><span class="p-fill c-blue" style="width:' + (100 * (r.v || 0) / max).toFixed(1) + '%"></span></span></div>';
+        '<span class="progress"><span class="p-fill c-blue" style="width:' + (100 * (r.v || 0) / max).toFixed(1) + '%"></span>' + (o.mark ? '<span class="p-target" style="left:' + (100 * o.mark / max).toFixed(1) + '%"></span>' : '') + '</span></div>';
     }).join('') + '</div>';
   }
 
@@ -113,9 +113,9 @@ window.BioCharts = (function () {
   function bands(o) {
     var total = o.parts.reduce(function (a, p) { return a + p.v; }, 0) || 1;
     return '<div class="bands">' + o.parts.map(function (p, k) {
-      return '<span class="band b' + (k + 1) + '" style="width:' + (100 * p.v / total) + '%" data-tip="' + esc(p.label + ' · ' + f(p.v, o.unit, 0) + ' · ' + Math.round(100 * p.v / total) + '%') + '"></span>';
+      return '<span class="band b' + (k + 1) + '" style="width:' + (100 * p.v / total) + '%" data-tip="' + esc(p.label + ' · ' + f(p.v, o.unit, o.dp || 0) + ' · ' + Math.round(100 * p.v / total) + '%') + '"></span>';
     }).join('') + '</div><div class="bands-legend">' + o.parts.map(function (p, k) {
-      return '<span class="bl-item"><i class="band b' + (k + 1) + '"></i><span class="bl-label">' + p.label + (p.sub ? '<em>' + p.sub + '</em>' : '') + '</span><b>' + f(p.v, o.unit, 0) + '</b>' + (p.tag || '') + '</span>';
+      return '<span class="bl-item"><i class="band b' + (k + 1) + '"></i><span class="bl-label">' + p.label + (p.sub ? '<em>' + p.sub + '</em>' : '') + '</span><b>' + f(p.v, o.unit, o.dp || 0) + '</b>' + (p.tag || '') + '</span>';
     }).join('') + '</div>';
   }
 
