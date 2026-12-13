@@ -730,3 +730,59 @@ a.icon-btn{text-decoration:none}
 .squad-wrap{overflow-x:auto}
 .squad-wrap .dtable :is(th,td){padding-left:var(--space-3);padding-right:var(--space-3)}
 .squad-wrap .pc-sub{white-space:nowrap}
+
+/* ---- Week-by-week line (.trend): NEW COMPONENT. Left leg blue, right leg amber; the dashed line is the player's normal ---- */
+.trend{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
+.tr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);min-height:52px}
+.tr-head .row-title,.tr-head .row-sub{display:block}
+.tr-head .row-sub{margin-top:2px}
+.tr-now{display:flex;gap:var(--space-4);flex:none}
+.tr-now span{display:inline-flex;align-items:baseline;gap:5px;font-size:var(--text-xs);color:var(--text-soft);white-space:nowrap}
+.tr-now em{font-style:normal}
+.tr-now b{font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.tr-now b.mr-out{color:var(--status-review)}
+.tr-key{width:10px;height:3px;border-radius:2px;align-self:center}
+.tr-key.s1{background:var(--series-blue)}.tr-key.s2{background:var(--series-amber)}
+.tr-nkey{display:inline-block;width:14px;border-top:1.5px dashed var(--text-muted);vertical-align:4px;margin-right:6px}
+.tr-plot{position:relative;height:112px;margin-right:34px}
+.tr-grid{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--separator)}
+.tr-y{position:absolute;left:100%;margin-left:8px;transform:translateY(50%);font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.tr-norm{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed var(--text-muted);opacity:.75}
+.tr-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.tr-lines polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.tr-lines .s1{stroke:var(--series-blue)}.tr-lines .s2{stroke:var(--series-amber)}
+.tr-dot{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,50%);box-shadow:0 0 0 2px var(--bg-surface);pointer-events:none}
+.tr-dot.s1{background:var(--series-blue)}.tr-dot.s2{background:var(--series-amber)}
+.tr-dot.out{width:11px;height:11px;box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--status-review)}
+.tr-hit{position:absolute;top:0;bottom:0}
+.tr-hit:hover{background:linear-gradient(90deg,transparent calc(50% - .5px),var(--text-faint) calc(50% - .5px),var(--text-faint) calc(50% + .5px),transparent calc(50% + .5px))}
+.tr-hit:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:4px}
+.tr-x{display:flex;justify-content:space-between;margin-right:34px;font-size:var(--text-xs);color:var(--text-soft)}
+.trend-card{cursor:pointer}
+.trend-card:hover{background:var(--state-hover-subtle)}
+.trend-card:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.rpt .trend-card{background:var(--bg-subtle)}
+.rpt .trend-card:hover{background:var(--state-hover)}
+.rpt .span-6>.trend{background:var(--bg-subtle);border-radius:var(--radius-md);padding:var(--space-4)}
+.rpt .tr-dot{box-shadow:0 0 0 2px var(--bg-subtle)}
+.rpt .tr-dot.out{box-shadow:0 0 0 2px var(--bg-subtle),0 0 0 4px var(--status-review)}
+.time-bar{align-items:center}
+.time-more{margin-top:var(--space-4)}
+/* one leg's plot in the rep chart */
+.rc-leg{font-size:var(--text-sm);margin-bottom:var(--space-2)}
+.rc-leg b{font-weight:var(--weight-semibold);color:var(--text-strong)}
+.rc-radar .rc-ball.cod-other{fill:color-mix(in srgb,var(--series-blue) 45%,var(--bg-surface))}
+.rp-ball{fill:var(--text-strong)}
+/* gym: the open exercise */
+.rpt-table tbody tr[data-ex]{cursor:pointer}
+.rpt-table tbody tr[data-ex]:hover{background:var(--state-hover-subtle)}
+.rpt-table tbody tr.is-open{background:var(--state-selected)}
+.rpt-table tr[data-ex]:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
+.ph-title .badge{vertical-align:middle;margin-left:var(--space-2)}
+.squad-foot td{color:var(--text-soft);border-top:1px solid var(--separator)}
+.cell-player .badge{margin-left:var(--space-2)}
+.squad-wrap .dtable th{white-space:normal;vertical-align:bottom;line-height:1.35}
+.squad-wrap .dtable th:first-child{min-width:170px}
+.trend{height:100%}
+.tr-head{flex:1}

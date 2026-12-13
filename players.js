@@ -1,5 +1,5 @@
-/* Players · everyone in the session, grouped by position. Status compares each player's last
-   reps with their own first reps today; the drill it showed up in sits next to it. */
+/* Players · everyone in the session, grouped by position. Status compares this week with the
+   player's own normal, gym and pitch together. */
 (function () {
   var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, A = window.BioAttention;
   U.setNav();
@@ -9,13 +9,14 @@
   document.getElementById('ctx').textContent = F.join(S.type, S.title);
   document.getElementById('pageSub').textContent = F.join(players.length + ' players in ' + S.title, 'select a player to open their session');
   document.getElementById('sumUnit').textContent = S.type;
-  document.getElementById('sumNote').textContent = 'One session so far: each player is compared with their own first reps today';
+  document.getElementById('sumNote').textContent = 'Each player against their own normal: the average from 7 to 4 weeks ago';
   var count = function (f) { return players.filter(f).length; };
   document.getElementById('kpis').innerHTML = [
     { n: players.length, label: 'Players' },
-    { n: count(function (p) { return p.status === 'outside'; }), label: 'Changed late in the session', cls: 'bad' },
-    { n: count(function (p) { return p.status === 'watch'; }), label: 'To watch', cls: 'warn' },
-    { n: count(function (p) { return p.status === 'normal'; }), label: 'Steady' }
+    { n: count(function (p) { return p.status === 'outside'; }), label: 'Changed from normal', cls: 'bad' },
+    { n: count(function (p) { return p.status === 'rtp'; }), label: 'Return to play', cls: 'warn' },
+    { n: count(function (p) { return p.status === 'better'; }), label: 'Improving', cls: 'ok' },
+    { n: count(function (p) { return p.status === 'normal'; }), label: 'Within normal' }
   ].map(function (k) { return '<div class="kpi ' + (k.cls || '') + '"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div></div>'; }).join('');
 
   /* ---- Filters ---------------------------------------------------------------------- */
@@ -32,11 +33,11 @@
 
   /* ---- One table per role ------------------------------------------------------------------ */
   function row(p) {
-    var m = p.m, num = function (v, sort, d) { return '<td class="num" data-sort="' + sort + '">' + v + '<div class="pc-sub">' + U.drill(d) + '</div></td>'; };
-    return '<tr class="clickable" data-player="' + p.id + '" tabindex="0">' +
+    var m = p.m, num = function (v, sort, d) { return '<td class="num" data-sort="' + (B.has(sort) ? sort : -1) + '">' + (B.has(sort) ? v : F.MISSING) + '<div class="pc-sub">' + U.drill(d) + '</div></td>'; };
+    return '<tr class="clickable" data-player="' + p.id + '"' + (p.look.open ? ' data-s="' + p.look.open + '"' : '') + ' tabindex="0">' +
       '<td data-sort="' + p.code + '"><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.pos + '</span></div></div></td>' +
-      '<td data-sort="' + RANKS[p.status] + '">' + A.mark(p.status) + (p.look.lead ? '<div class="pc-sub pl-why">' + A.what(p.look) + ' ' + U.drill(p.look.drill) + (p.look.more ? ' +' + p.look.more + ' more' : '') + '</div>' : '') + '</td>' +
-      num(F.num(m.distance), m.distance, m.distanceIn) + num(val(m.topSpeed, '', 1).trim(), m.topSpeed, m.topSpeedIn) + num('−' + val(m.maxDecel, '', 1).trim(), m.maxDecel, m.maxDecelIn) + num(F.num(m.load), m.load, m.loadIn) +
+      '<td data-sort="' + RANKS[p.status] + '">' + A.mark(p.status) + (p.look.lead ? '<div class="pc-sub pl-why">' + A.what(p.look) + (p.look.more ? ' +' + p.look.more + ' more' : '') + '</div>' : '') + '</td>' +
+      num(F.num(m.distance), m.distance, m.distanceIn) + num(val(m.topSpeed, '', 1).trim(), m.topSpeed, m.topSpeedIn) + num('−' + val(m.maxDecel, '', 1).trim(), m.maxDecel, m.maxDecelIn) + num(m.accels + ' / ' + m.decels, m.ad, m.adIn) +
       '<td class="col-act"><i class="ph ph-caret-right soft"></i></td></tr>';
   }
   function render() {
@@ -48,7 +49,7 @@
       if (!list.length) return '';
       return '<div class="role-sec"><div class="sec-head"><h2 class="sec-title">' + g.label + '</h2><span class="soft">' + list.length + '</span></div>' +
         '<div class="table-wrap"><table class="dtable" data-sortable><thead><tr>' +
-          '<th class="sortable">Player</th><th class="sortable">Movement today</th><th class="sortable num">Distance, m</th><th class="sortable num">Top speed, km/h</th><th class="sortable num">Hardest braking, m/s²</th><th class="sortable num">Load</th><th class="col-act"></th>' +
+          '<th class="sortable">Player</th><th class="sortable">Against normal</th><th class="sortable num">Distance, m</th><th class="sortable num">Top speed, km/h</th><th class="sortable num">Hardest braking, m/s²</th><th class="sortable num">Acc / dec</th><th class="col-act"></th>' +
         '</tr></thead><tbody>' + list.map(row).join('') + '</tbody></table></div></div>';
     }).join('');
     if (!shown) roster.innerHTML = '<div class="card"><div class="empty"><span class="empty-ic"><i class="ph ph-magnifying-glass"></i></span><span class="empty-title">No players match</span>' +
@@ -67,7 +68,7 @@
   document.getElementById('clearBtn').addEventListener('click', clearFilters);
   function openRow(e) {
     if (e.target.closest('[data-clear]')) { clearFilters(); return; }
-    var r = e.target.closest('[data-player]'); if (r) location.href = U.playerUrl(r.dataset.player) + '&from=players';
+    var r = e.target.closest('[data-player]'); if (r) location.href = U.playerUrl(r.dataset.player) + '&from=players' + (r.dataset.s ? '&s=' + r.dataset.s : '');
   }
   roster.addEventListener('click', openRow);
   roster.addEventListener('keydown', function (e) { if (e.key === 'Enter') openRow(e); });

@@ -13,11 +13,10 @@
    ============================================================================ */
 window.BioKino = (function () {
   var K = window.Skeleton, U = window.BioUI;
-  var AREAS = { cut: 1, decel: 1, landing: 1 };
+  var AREAS = { cut: 1, decel: 1, landing: 1, strike: 1 };
   var SKIP = {};
   /* how each measure is drawn on its frame */
-  var DRAW = { cut_knee0: 'knee', cut_knee1: 'knee', cut_hip: 'hip', cut_trunk: 'sidebend', dec_knee0: 'knee', dec_knee1: 'knee', dec_hip: 'hip', dec_trunk: 'sidebend',
-               lan_knee0: 'knee', lan_knee1: 'knee', lan_hip: 'hip', lan_trunk: 'sidebend' };
+  var DRAW = { cut_knee: 'knee', cut_trunk: 'sidebend', dec_knee: 'knee', lan_kneeL: 'knee', lan_kneeR: 'knee', str_knee: 'knee', str_trunk: 'sidebend' };
   var sel = {};                                  // the measure each phase draws (one at a time)
   var lastHero = null, lastKey = null;
   var BOX = { w: 340, h: 255 };                  // figure crop, in skeleton units (4:3)
@@ -42,7 +41,7 @@ window.BioKino = (function () {
         var d = r.def, lv = hero.levelOf(r), can = drawable.indexOf(r) > -1;
         return '<li class="kino-m' + (lv === 'outside' ? ' outside' : '') + (on === r ? ' on' : '') + (can ? ' pick' : '') + '"' +
           (can ? ' role="button" tabindex="0" data-pick="' + m.key + '" data-key="' + d.key + '" aria-pressed="' + (on === r) + '"' : '') + '>' +
-          '<span class="kino-mn">' + (can ? '<i class="kino-radio"></i>' : '') + d.label + '</span><span class="kino-mv">' + U.val(r.events[st.i], d.unit, d.dp) + '</span></li>';
+          '<span class="kino-mn">' + (can ? '<i class="kino-radio"></i>' : '') + d.label + '</span><span class="kino-mv">' + U.read(d, r.events[st.i]) + '</span></li>';
       }).join('');
       var src = clip ? (clip.frames && clip.frames[m.key]) || 'clips/kino/' + clip.id + '_' + m.key + '.jpg' : '';
       var ov = ok ? '<svg class="kino-ov" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' +
@@ -56,7 +55,7 @@ window.BioKino = (function () {
         '</button>' +
         '<span class="kino-cap"><span class="kino-top"><span class="kino-name">' + m.label + '</span>' +
           '<span class="kino-t num">' + hero.momentSec(m.key).toFixed(2) + ' s</span></span>' +
-          (meas ? '<ul class="kino-ms">' + meas + '</ul>' : '<span class="kino-none">Nothing measured here</span>') + '</span></div>';
+          (meas ? '<ul class="kino-ms">' + meas + '</ul>' : '<span class="kino-none">—</span>') + '</span></div>';
     }).join('');
     lastKey = st.key;
 

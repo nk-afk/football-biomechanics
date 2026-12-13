@@ -8,19 +8,20 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 <script src="design-system/format.js"></script>
 <script src="design-system/dropdown.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=5"></script>
-<script src="common.js?v=5"></script>
-<script src="skeleton.js?v=5"></script>
-<script src="clips.js?v=5"></script>
-<script src="charts.js?v=5"></script>
-<script src="findings.js?v=5"></script>
-<script src="attention.js?v=5"></script>
+<script src="demo-data.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="common.js?v=6"></script>
+<script src="skeleton.js?v=6"></script>
+<script src="clips.js?v=6"></script>
+<script src="charts.js?v=6"></script>
+<script src="findings.js?v=6"></script>
+<script src="attention.js?v=6"></script>
 </head>
 <body>
 <div class="app">
@@ -64,9 +65,10 @@
           <button class="dd-btn" type="button"><i class="ph ph-chart-line-up"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
           <div class="dd-menu">
             <button class="dd-opt" data-value="all">Any status</button>
-            <button class="dd-opt" data-value="outside">Changed late in the session</button>
-            <button class="dd-opt" data-value="watch">To watch</button>
-            <button class="dd-opt" data-value="normal">Steady</button>
+            <button class="dd-opt" data-value="outside">Changed from normal</button>
+            <button class="dd-opt" data-value="rtp">Return to play</button>
+            <button class="dd-opt" data-value="better">Improving</button>
+            <button class="dd-opt" data-value="normal">Within normal</button>
           </div>
         </div>
         <div class="fb-end"><span id="resultCount"></span><button class="fb-clear" type="button" id="clearBtn" hidden>Clear filters</button></div>
@@ -75,6 +77,6 @@
     </section>
   </main>
 </div>
-<script src="players.js?v=5"></script>
+<script src="players.js?v=6"></script>
 </body>
 </html>

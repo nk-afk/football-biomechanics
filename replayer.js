@@ -21,12 +21,12 @@ window.BioReplay = (function () {
   function create(host, ctx) {
     var C = window.BioClip, FOOT = C && C.FOOT && C.FOOT();          // real clips per player (clips/footage.js, local only)
     var st = { pl: ctx.pl, area: null, vs: ctx.vs || 'pace', i: 0, key: null, view: 'side', ghost: true, t: 0, footage: true };
-    var rows = [], byKey = {}, usual = {}, act = null, dur = 0, el = null, video = null, svg = null, hint = null, tag = null, lastMoment = null;
+    var rows = [], byKey = {}, act = null, dur = 0, el = null, video = null, svg = null, hint = null, tag = null, lastMoment = null;
     var built = '', clip = null;
 
     host.innerHTML =
       '<div class="replay-bar"><div class="segment rp-views"></div>' +
-      '<label class="switch rp-ghost"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show early pose</label></div>' +
+      '<label class="switch rp-ghost"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show normal pose</label></div>' +
       '<div class="rp-slot"></div><p class="rp-note" hidden></p>';
     var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot'), note = host.querySelector('.rp-note'), ghostSw = host.querySelector('.rp-ghost');
     var VIEW_LABEL = function (v) { return v === 'side' ? 'Side-on' : 'Front-on'; };
@@ -34,8 +34,11 @@ window.BioReplay = (function () {
     function hasFootage() { return !!FOOT && C.footList(st.pl.id, st.area).length > 0; }
     function mode() { return hasFootage() && st.footage ? 'footage' : 'figure'; }
     function n() { return rows.length ? rows[0].events.length : 0; }
-    function levelOf(r, i) { return r.def.unit === '°' && U.outside(r.events[i === undefined ? st.i : i], r.range) ? 'outside' : 'normal'; }   // speeds follow the drill: only movement is judged
-    function vals() { var o = {}; rows.forEach(function (r) { o[r.def.key] = r.events[st.i]; }); o._foot = rows.meta[st.i].foot; return o; }
+    function foot() { return rows.meta[st.i].foot; }
+    function levelOf(r, i) { i = i === undefined ? st.i : i; return r.def.unit === '°' && U.outside(r.events[i], r.rangeFor(rows.meta[i].foot)) ? 'outside' : 'normal'; }   // speeds follow the drill: only movement is judged
+    function vals() { var o = {}; rows.forEach(function (r) { o[r.def.key] = r.events[st.i]; }); o._foot = foot(); return o; }
+    /* the same rep, with the player's normal angles where there is one; null when nothing here has a normal */
+    function normalPose() { var o = vals(), any = false; rows.forEach(function (r) { var n = r.def.unit === '°' ? r.normalFor(foot()) : null; if (B.has(n) && B.has(o[r.def.key])) { o[r.def.key] = n; any = true; } }); return any ? o : null; }
     function momentAt(t) { var cur = act.moments[0]; act.moments.forEach(function (m) { if (t >= m.t - 0.02) cur = m; }); return cur; }
     function momentOf(key) { return momentAt(K.overlayTime(st.area, key)); }
     /* footage: each clip carries its own moment times (seconds into the clip) */
@@ -43,8 +46,8 @@ window.BioReplay = (function () {
     function footMomentAt(sec) { var cur = act.moments[0]; act.moments.forEach(function (m) { if (sec >= footSec(m.key) - 0.02) cur = m; }); return cur; }
 
     function data() {
-      rows = B.profile(st.pl, st.area, st.vs); byKey = {}; usual = {};
-      rows.forEach(function (r) { byKey[r.def.key] = r; usual[r.def.key] = r.usual; });
+      rows = B.profile(st.pl, st.area, st.vs); byKey = {};
+      rows.forEach(function (r) { byKey[r.def.key] = r; });
       if (!byKey[st.key]) st.key = (rows.filter(function (r) { return r.flag; })[0] || rows.filter(function (r) { return r.def.head; })[0] || rows[0]).def.key;
       st.i = Math.max(0, Math.min(n() - 1, st.i | 0));
     }
@@ -89,11 +92,12 @@ window.BioReplay = (function () {
       st.t = sec / dur;
       var r = byKey[st.key], d = r.def, v = r.events[st.i], at = K.overlayTime(st.area, st.key);
       var near = Math.abs(st.t - at) < 0.035;
+      var e = rows.meta[st.i], norm = r.normalFor(e.foot), side = d.sided ? ', ' + U.legWord(e.foot) + ' leg' : '';
       K.draw(svg, st.area, st.view, st.t, vals(), {
-        selected: st.key, showOverlay: near, value: v, level: levelOf(r),
-        text: d.label + ' ' + U.val(v, d.unit, d.dp),
-        sub: rows.meta[st.i].drill.name + ' · ' + r.earlyLabel + ' ' + U.rangeText(r.range, d.unit, d.dp),
-        usual: st.ghost ? Object.assign({ _foot: rows.meta[st.i].foot }, usual) : null
+        selected: st.key, showOverlay: near && B.has(v), value: v, level: levelOf(r),
+        text: d.label + side + ' ' + U.read(d, v),
+        sub: e.drill.name + (B.has(norm) ? ' · ' + (st.pl.rtp ? 'before injury ' : 'normal ') + U.norm(norm, d.unit, d.dp) : ''),
+        usual: st.ghost ? normalPose() : null
       });
       showHint(near);
       announce(momentAt(st.t));
@@ -106,7 +110,7 @@ window.BioReplay = (function () {
     }
     function showHint(near) {
       var d = byKey[st.key].def, m = momentOf(st.key);
-      hint.hidden = near;
+      hint.hidden = near || !B.has(byKey[st.key].events[st.i]);
       hint.innerHTML = '<i class="ph ph-crosshair"></i>Go to ' + m.label.toLowerCase() + ' to see ' + d.label.toLowerCase();
     }
     function announce(cur) { if (cur.key !== lastMoment) { lastMoment = cur.key; if (ctx.onMoment) ctx.onMoment(cur); } }
@@ -118,7 +122,7 @@ window.BioReplay = (function () {
     }
 
     function renderViews() {
-      var foot = mode() === 'footage';
+      var real = mode() === 'footage';
       // where a player has real footage it replaces the figure entirely; otherwise the figure views as before
       var opts = hasFootage() ? [{ v: 'footage', label: 'Real footage', on: true }]
         : act.views.map(function (v) { return { v: v, label: VIEW_LABEL(v), on: v === st.view }; });
@@ -126,10 +130,10 @@ window.BioReplay = (function () {
       seg.innerHTML = opts.map(function (o) {
         return '<button class="tab' + (o.on ? ' active' : '') + '" type="button" data-view="' + o.v + '">' + o.label + '</button>';
       }).join('');
-      ghostSw.style.display = foot ? 'none' : '';
-      tag.textContent = foot ? 'Real footage · ' + clip.view.toLowerCase() : rows.meta[st.i].drill.name + ' · ' + VIEW_LABEL(st.view).toLowerCase();
-      note.hidden = !foot;
-      if (foot) note.innerHTML = '<i class="ph ph-video-camera"></i><span>Real footage from a ' + FOOT.kind.toLowerCase() + ' on ' + MeridianFormat.date(FOOT.recorded) +
+      ghostSw.style.display = real || !normalPose() ? 'none' : '';
+      tag.textContent = real ? 'Real footage · ' + clip.view.toLowerCase() : rows.meta[st.i].drill.name + ' · ' + VIEW_LABEL(st.view).toLowerCase();
+      note.hidden = !real;
+      if (real) note.innerHTML = '<i class="ph ph-video-camera"></i><span>Real footage from a ' + FOOT.kind.toLowerCase() + ' on ' + MeridianFormat.date(FOOT.recorded) +
         ' (' + clip.who + ', ' + clip.at + ' into the video), standing in for this rep. The numbers are still sample data until ' +
         st.pl.name + '’s own sessions are filmed, and the moments are estimated from the footage.</span>';
     }

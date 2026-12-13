@@ -8,18 +8,19 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="data.js?v=5"></script>
-<script src="common.js?v=5"></script>
-<script src="skeleton.js?v=5"></script>
-<script src="clips.js?v=5"></script>
-<script src="charts.js?v=5"></script>
-<script src="findings.js?v=5"></script>
-<script src="attention.js?v=5"></script>
+<script src="demo-data.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="common.js?v=6"></script>
+<script src="skeleton.js?v=6"></script>
+<script src="clips.js?v=6"></script>
+<script src="charts.js?v=6"></script>
+<script src="findings.js?v=6"></script>
+<script src="attention.js?v=6"></script>
 </head>
 <body>
 <div class="app">
@@ -62,20 +63,10 @@
 
     <section class="page-section">
       <div class="sec-head"><h2 class="sec-title">Squad</h2><span class="soft" id="squadNote"></span></div>
-      <div class="filter-bar"><div class="fchips" role="group" aria-label="Position" id="roleChips"></div></div>
+      <div class="filter-bar"><div class="segment" role="group" aria-label="What to show" id="showSeg"></div><span class="fb-sep"></span><div class="fchips" role="group" aria-label="Position" id="roleChips"></div></div>
       <div class="table-wrap squad-wrap">
-        <table class="dtable" data-sortable>
-          <thead><tr>
-            <th class="sortable">Player</th>
-            <th class="sortable num">Minutes</th>
-            <th class="sortable num">Distance, m</th>
-            <th class="sortable num">19.8+ km/h, m</th>
-            <th class="sortable num">Top speed, km/h</th>
-            <th class="sortable num">Acc / dec</th>
-            <th class="sortable num">Braking, m/s²</th>
-            <th class="sortable num">Direction changes</th>
-            <th class="sortable num">Load</th>
-          </tr></thead>
+        <table class="dtable">
+          <thead id="squadHead"></thead>
           <tbody id="squadBody"></tbody>
         </table>
       </div>
@@ -84,6 +75,6 @@
 </div>
 
 
-<script src="sessions.js?v=5"></script>
+<script src="sessions.js?v=6"></script>
 </body>
 </html>

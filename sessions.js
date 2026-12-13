@@ -1,24 +1,25 @@
 /* Sessions · one practice session: what the squad did (the drills), the highs and lows with the
-   drill behind each, and every player. The drill switch (?drill=D1…D4) changes the numbers and
-   the squad table; a drill card does the same. */
+   drill behind each, and every player. The drill switch (?drill=D1…D4) changes the numbers and the
+   squad table; the table itself switches between load, movement and biomechanics (?show=). */
 (function () {
-  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, val = U.val, $ = function (id) { return document.getElementById(id); };
+  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, Fd = window.BioFindings, val = U.val, has = B.has, $ = function (id) { return document.getElementById(id); };
   U.setNav();
-  var cur = new URLSearchParams(location.search).get('drill'); if (!B.DRILL[cur]) cur = 'all';
-  var role = 'all';
+  var Q = new URLSearchParams(location.search), cur = Q.get('drill'); if (!B.DRILL[cur]) cur = 'all';
+  var show = ['load', 'movement', 'biomech'].indexOf(Q.get('show')) > -1 ? Q.get('show') : 'load', role = 'all', sort = null;
   $('ctx').textContent = F.join(S.type, S.title);
   $('pageSub').textContent = F.join(S.title, B.players.length + ' players', S.minutes + ' min of drills in a ' + S.elapsed + ' min session', S.venue);
-  function n1(v) { return val(v, '', 1).trim(); }
+  function n0(v) { return has(v) ? F.num(v) : F.MISSING; }
+  function n1(v) { return has(v) ? F.num(v, { dp: 1 }) : F.MISSING; }
   function data() { return B.players.map(function (p) { var m = B.movement(p, cur); return m ? { p: p, m: m } : null; }).filter(Boolean); }
   function avg(list, k) { return B.mean(list.map(function (r) { return r.m[k]; })); }
-  function best(list, f, low) { return list.reduce(function (a, b) { return (low ? f(b) < f(a) : f(b) > f(a)) ? b : a; }); }
+  function best(list, f, low) { var R = list.filter(function (x) { return has(f(x)); }); return R.length ? R.reduce(function (a, b) { return (low ? f(b) < f(a) : f(b) > f(a)) ? b : a; }) : null; }
 
   /* ---- the drills, in order, with what the squad averaged in each ---- */
   function renderDrills() {
     $('drillCards').innerHTML = B.drills.map(function (d) {
       var L = B.players.map(function (p) { return B.movement(p, d.id); }).filter(Boolean), a = function (k) { return B.mean(L.map(function (x) { return x[k]; })); };
       return '<button class="card span-3 stack drill-card' + (cur === d.id ? ' active' : '') + '" type="button" data-drill="' + d.id + '" aria-pressed="' + (cur === d.id) + '"><span class="toolbar"><span class="row-title">' + d.name + '</span><span class="soft">' + d.min + ' min</span></span>' +
-        '<span class="row-sub">' + d.goal + '</span><span class="drill-nums"><span><b>' + Math.round(a('load')) + '</b> load</span><span><b>' + Math.round(a('mpm')) + '</b> m per min</span><span><b>' + Math.round(a('cod')) + '</b> changes of direction</span><span><b>' + Math.round(a('decels')) + '</b> decelerations</span></span></button>';
+        '<span class="row-sub">' + d.goal + '</span><span class="drill-nums"><span><b>' + Math.round(a('mpm')) + '</b> m per min</span><span><b>' + a('adMin').toFixed(1) + '</b> acc + dec per min</span><span><b>' + Math.round(a('above')) + '</b> m above 19.8 km/h</span><span><b>' + Math.round(a('cod')) + '</b> changes of direction</span></span></button>';
     }).join('');
     $('drillSeg').innerHTML = [{ id: 'all', name: 'Whole session' }].concat(B.drills).map(function (d) { return '<button class="tab' + (d.id === cur ? ' active' : '') + '" type="button" data-drill="' + d.id + '" aria-pressed="' + (d.id === cur) + '">' + d.name + '</button>'; }).join('');
   }
@@ -30,50 +31,82 @@
     var most = function (k) { return all ? 'Most in ' + U.drill(B.drills.reduce(function (m, d) { var f = function (x) { return B.mean(B.players.map(function (p) { var y = B.movement(p, x.id); return y ? y[k] : null; })); }; return f(d) > f(m) ? d : m; })) : 'per player'; };
     $('kpis').innerHTML = [
       { n: F.num(Math.round(avg(L, 'distance'))), label: 'Distance, m', sub: most('distance') },
-      { n: Math.round(B.mean(L.map(function (r) { return r.m.hir + r.m.sprint; }))), label: 'Above 19.8 km/h, m', sub: most('hir') },
-      { n: Math.round(avg(L, 'decels')), label: 'Decelerations', sub: most('decels') },
+      { n: Math.round(avg(L, 'above')), label: 'Above 19.8 km/h, m', sub: most('above') },
+      { n: Math.round(avg(L, 'ad')), label: 'Accelerations + decelerations', sub: most('ad') },
       { n: Math.round(avg(L, 'cod')), label: 'Changes of direction', sub: most('cod') },
-      { n: F.num(Math.round(avg(L, 'load'))), label: 'Load', sub: most('load') },
+      { n: n1(avg(L, 'hi')), label: 'High-intensity cuts', sub: most('hi') },
       { n: n1(t.m.topSpeed), label: 'Top speed, km/h', sub: t.p.name + ' ' + dr(t.m, 'topSpeed') }
     ].map(function (k) { return '<div class="kpi"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div><div class="kpi-sub">' + k.sub + '</div></div>'; }).join('');
   }
 
   /* ---- highs and lows: each row opens the player, or the rep itself ---- */
   function renderHighs() {
-    var L = data(), all = cur === 'all', inDrill = function (e) { return all || e.drill.id === cur; };
-    function card(label, rows) { return '<div class="card span-4 stack"><span class="eyebrow">' + label + '</span><div class="watch-list">' + rows.join('') + '</div></div>'; }
+    var L = data(), all = cur === 'all';
+    function card(label, rows) { rows = rows.filter(Boolean); return rows.length ? '<div class="card span-4 stack"><span class="eyebrow">' + label + '</span><div class="watch-list">' + rows.join('') + '</div></div>' : ''; }
     function line(word, v, p, d, what, href) { return '<a class="watch-row stacked" href="' + href + '"><span class="row-title">' + word + ' · ' + v + ' ' + U.drill(d) + '</span><span class="row-sub">' + F.join(p.name, p.pos, what) + '</span></a>'; }
-    function perPlayer(label, k, unit, dp, g) {
-      return card(label, [false, true].map(function (low) { var r = best(L, function (x) { return x.m[k]; }, low); return line(low ? 'Lowest' : 'Highest', val(r.m[k], unit, dp), r.p, r.m[k + 'In'] || B.DRILL[cur], null, U.playerUrl(r.p.id) + '&g=running&s=' + g); }));
+    function two(label, f, row) { return card(label, [false, true].map(function (low) { var r = best(L, f, low); return r && row(r, low ? 'Lowest' : 'Highest'); })); }
+    function rep(p, area, e, key) { return e ? U.repUrl(p.id, area, e.i, key) : U.playerUrl(p.id); }
+    var here = function (r, k) { return r.m[k + 'In'] || B.DRILL[cur]; };
+    var html = two('Top speed', function (r) { return r.m.topSpeed; }, function (r, w) { var d = here(r, 'topSpeed'), e = Fd.runRep(r.p, d); return line(w, val(r.m.topSpeed, 'km/h', 1), r.p, d, e.what.toLowerCase(), rep(r.p, 'running', e, 'top_speed')); }) +
+      two('Hardest braking', function (r) { return r.m.maxDecel; }, function (r, w) { var d = here(r, 'maxDecel'), e = Fd.stopRep(r.p, d); return line(w, '−' + val(r.m.maxDecel, 'm/s²', 1), r.p, d, e.what.toLowerCase(), rep(r.p, 'decel', e, 'dec_peak')); }) +
+      two('Metres per minute', function (r) { return all ? r.m.avgMpm : r.m.mpm; }, function (r, w) { return line(w, all ? r.m.avgMpm : r.m.mpm, r.p, all ? null : B.DRILL[cur], all ? 'whole session' : null, U.playerUrl(r.p.id) + (all ? '&g=running&s=load' : '&g=drills&s=drill-' + cur)); });
+    /* joint angles: the sheet's number for this drill (or the session), and the clip behind it */
+    var areaOf = function (q) { return B.DEF[q] ? B.DEF[q].area : 'landing'; };
+    function angles(label, q) {
+      var R = []; L.forEach(function (r) { var x = Fd.quality(r.p, q, all ? null : cur); if (x.pair) { if (has(x.l)) R.push({ p: r.p, v: x.l, leg: 'L', n: x.nL }); if (has(x.r)) R.push({ p: r.p, v: x.r, leg: 'R', n: x.nR }); } else if (has(x.v)) R.push({ p: r.p, v: x.v, n: x.n }); });
+      if (R.length < 2) return '';
+      return card(label, [false, true].map(function (low) {
+        var r = best(R, function (x) { return x.v; }, low), key = B.DEF[q] ? q : q + r.leg, e = Fd.furthest(r.p, key, { drill: all ? null : B.DRILL[cur], leg: B.DEF[q] && r.leg });
+        return line(low ? 'Lowest' : 'Highest', val(r.v, '°', 0) + (r.leg ? ' ' + U.legWord(r.leg) : ''), r.p, e ? e.drill : null, has(r.n) ? (r.p.rtp ? 'before injury ' : 'normal ') + U.norm(r.n, '°', 0) : null, rep(r.p, areaOf(q), e, key));
+      }));
     }
-    function perRep(label, area, f, fmt, key) {
-      var R = []; B.players.forEach(function (p) { B.eventsOf(p, area).forEach(function (e) { if (inDrill(e)) R.push({ p: p, e: e }); }); });
-      return card(label, [false, true].map(function (low) { var r = best(R, function (x) { return f(x.e); }, low); return line(low ? 'Lowest' : 'Highest', fmt(r.e), r.p, r.e.drill, r.e.what.toLowerCase(), U.repUrl(r.p.id, area, r.e.i, key)); }));
-    }
-    $('highs').innerHTML = perPlayer('Top speed', 'topSpeed', 'km/h', 1, 'movement') + perPlayer('Load per minute', 'loadMin', '', 1, 'load') + perPlayer('Distance', 'distance', 'm', 0, 'movement') +
-      perRep('Hardest braking in one stop', 'decel', function (e) { return e.vals.dec_peak; }, function (e) { return '−' + val(e.vals.dec_peak, 'm/s²', 1); }, 'dec_knee0') +
-      perRep('Change of direction, speed kept', 'cut', function (e) { return e.vals.cut_out / e.vals.cut_in; }, function (e) { return Math.round(100 * e.vals.cut_out / e.vals.cut_in) + '%'; }, 'cut_out') +
-      perRep('Jump height', 'landing', function (e) { return e.vals.lan_height; }, function (e) { return val(e.vals.lan_height, 'cm', 0); }, 'lan_height');
+    html += angles('Knee inward at foot plant', 'cut_in_knee') + angles('Knee inward on landing', 'lan_in') + angles('Knee bend when braking', 'dec_knee') + (all ? '' : angles('Support-knee bend at ball contact', 'str_knee'));
+    $('highs').innerHTML = html;
     $('highsNote').textContent = (all ? 'Whole session' : B.DRILL[cur].name) + ' · the tag is the drill it happened in · select one to open it';
   }
 
-  /* ---- every player ---- */
+  /* ---- every player: load, movement or biomechanics, for the session or one drill ---- */
+  var NUM = function (head, f, o) { return Object.assign({ head: head, get: f, text: n0 }, o || {}); };
+  function columns() {
+    var all = cur === 'all';
+    if (show === 'load') return [NUM('Minutes', function (r) { return r.m.min; }), NUM('Distance, m', function (r) { return r.m.distance; }, { k: 'distance' }), NUM('m per min', function (r) { return all ? r.m.avgMpm : r.m.mpm; }), NUM('Above 19.8 km/h, m', function (r) { return r.m.above; }, { k: 'above' }), NUM('Sprint, m', function (r) { return r.m.sprint; }, { k: 'sprint' }),
+      NUM('Accelerations', function (r) { return r.m.accels; }, { k: 'accels' }), NUM('Decelerations', function (r) { return r.m.decels; }, { k: 'decels' }), NUM('Acc + dec per min', function (r) { return all ? r.m.avgAdMin : r.m.adMin; }, { text: function (v) { return has(v) ? v.toFixed(2) : F.MISSING; } })];
+    if (show === 'movement') return [NUM('Changes of direction', function (r) { return r.m.cod; }, { k: 'cod' }), NUM('Planted left', function (r) { return r.m.plantL; }, { text: function (v) { return has(v) ? v + '%' : F.MISSING; }, hot: all ? 'plantL' : null }), NUM('High-intensity cuts', function (r) { return r.m.hi; }, { k: 'hi' }),
+      NUM('Into cuts, km/h', function (r) { return r.m.cin; }, { text: n1 }), NUM('Out of cuts, km/h', function (r) { return r.m.cout; }, { text: n1 }), NUM('Top speed, km/h', function (r) { return r.m.topSpeed; }, { k: 'topSpeed', text: n1 }), NUM('Braking, m/s²', function (r) { return r.m.maxDecel; }, { k: 'maxDecel', text: function (v) { return has(v) ? '−' + n1(v) : F.MISSING; } })];
+    var HEAD = { cut_in_knee: 'Knee inward at plant', cut_knee: 'Knee bend at plant', cut_trunk: 'Trunk lean at plant', dec_knee: 'Knee bend, braking', lan_in: 'Knee inward, landing', lan_knee: 'Knee bend, landing', str_knee: 'Support knee, ball contact', str_trunk: 'Trunk lean, ball contact', run_trunk: 'Trunk lean, top speed', run_step: 'Step length, L − R' };
+    var TW = { cut_in_knee: 'pi', cut_knee: 'pk', lan_in: 'li' };
+    return Fd.QUALITY.filter(function (q) { return B.players.some(function (p) { var x = Fd.quality(p, q, all ? null : cur); return x.pair ? has(x.l) || has(x.r) : has(x.v); }) && !(all && (q === 'str_trunk' || q === 'cut_trunk' || q === 'lan_knee')); }).map(function (q) {
+      var x0 = Fd.quality(B.players[0], q);
+      return { head: HEAD[q] + ', ' + x0.unit + (x0.pair ? ', left / right' : ''), pair: x0.pair, q: q, get: function (r) { var x = Fd.quality(r.p, q, all ? null : cur); return x.pair ? Math.max(has(x.l) ? x.l : -1, has(x.r) ? x.r : -1) : x.v; },
+        html: function (r) { var x = Fd.quality(r.p, q, all ? null : cur), c = B.changesOf(r.p), hot = function (s) { return !r.p.rtp && c.some(function (y) { return y.key === TW[q] + s; }); }; return x.pair ? U.pair(x.l, x.r, 0, hot('L'), hot('R')) : has(x.v) ? (q === 'run_step' ? U.signed(x.v, '', 0).trim() : n0(x.v)) : F.MISSING; } };
+    });
+  }
   function renderTable() {
-    var all = cur === 'all', L = data().filter(function (r) { return role === 'all' || r.p.role === role; });
-    var tag = function (m, k) { return all ? '<div class="pc-sub">' + U.drill(m[k + 'In']) + '</div>' : ''; };
+    var all = cur === 'all', L = data().filter(function (r) { return role === 'all' || r.p.role === role; }), C = columns();
+    if (sort) { var c = C[sort.c]; L = L.slice().sort(function (a, b) { var x = c ? c.get(a) : a.p.code, y = c ? c.get(b) : b.p.code; if (c) { x = has(x) ? x : -Infinity; y = has(y) ? y : -Infinity; return (x - y) * sort.d; } return x.localeCompare(y) * sort.d; }); }
+    var link = function (p) { return U.playerUrl(p.id) + (!all ? '&g=drills&s=drill-' + cur : show === 'biomech' ? '&g=biomech' + (Fd.forPlayer(p).some(function (s) { return s.id === 'cut'; }) ? '&s=cut' : '') : '&g=running&s=' + (show === 'load' && p.gps ? 'load' : 'movement')); };
+    $('squadHead').innerHTML = '<tr>' + [{ head: 'Player' }].concat(C).map(function (c, i) { var on = sort && sort.c === i - 1; return '<th class="sortable' + (i ? ' num' : '') + (on ? ' sorted' : '') + '" data-c="' + (i - 1) + '" tabindex="0" aria-sort="' + (on ? (sort.d > 0 ? 'ascending' : 'descending') : 'none') + '">' + c.head + '<span class="sort-ic"><i class="ph ' + (on ? (sort.d > 0 ? 'ph-caret-up' : 'ph-caret-down') : 'ph-caret-up-down') + '"></i></span></th>'; }).join('') + '</tr>';
     $('squadBody').innerHTML = L.map(function (r) {
-      var m = r.m, td = function (v, s, k) { return '<td class="num" data-sort="' + s + '">' + v + (k ? tag(m, k) : '') + '</td>'; };
-      return '<tr class="clickable" data-href="' + U.playerUrl(r.p.id) + (all ? '&g=running&s=movement' : '&g=drills&s=drill-' + cur) + '" tabindex="0"><td data-sort="' + r.p.code + '"><div class="cell-player"><span class="pc-ava">' + r.p.short + '</span><div><span class="pc-name">' + r.p.name + '</span><span class="pc-sub">' + r.p.pos + '</span></div></div></td>' +
-        td(m.min, m.min) + td(F.num(m.distance), m.distance, 'distance') + td(F.num(m.hir + m.sprint), m.hir + m.sprint, 'hir') + td(n1(m.topSpeed), m.topSpeed, 'topSpeed') + td(m.accels + ' / ' + m.decels, m.decels, 'decels') + td('−' + n1(m.maxDecel), m.maxDecel, 'maxDecel') + td(m.cod, m.cod, 'cod') + td(F.num(m.load), m.load, 'load') + '</tr>';
-    }).join('');
-    $('squadNote').textContent = all ? 'The tag under each number is the drill it came from, or where most of it happened' : 'In ' + B.DRILL[cur].name + ' only' + (cur === 'D4' ? '. Player 15 sat this drill out' : '');
+      var p = r.p, st = B.statusOf(p);
+      return '<tr class="clickable" data-href="' + link(p) + '" tabindex="0"><td><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + U.tag(st, { quiet: true }) + '</span><span class="pc-sub">' + p.pos + '</span></div></div></td>' +
+        C.map(function (c) { var v = c.get(r), hot = c.hot && !p.rtp && B.changesOf(p).some(function (x) { return x.key === c.hot; }); return '<td class="num">' + (c.html ? c.html(r) : hot ? '<b class="mr-out">' + c.text(v) + '</b>' : c.text(v)) + (all && c.k && has(v) && r.m[c.k + 'In'] ? '<div class="pc-sub">' + U.drill(r.m[c.k + 'In']) + '</div>' : '') + '</td>'; }).join('') + '</tr>';
+    }).join('') + '<tr class="squad-foot"><td>' + (role === 'all' ? 'Squad' : B.roles[role] + 's') + ', median</td>' + C.map(function (c) {
+      var md = function (f) { return B.median(L.map(f)); }; return '<td class="num">' + (c.pair ? U.pair(md(function (r) { return Fd.quality(r.p, c.q, all ? null : cur).l; }), md(function (r) { return Fd.quality(r.p, c.q, all ? null : cur).r; })) : c.q === 'run_step' ? U.signed(md(c.get), '', 0).trim() : c.text ? c.text(md(c.get)) : n0(md(c.get))) + '</td>'; }).join('') + '</tr>';
+    $('squadNote').textContent = show === 'biomech' ? (all ? 'Session averages' : 'In ' + B.DRILL[cur].name + ' · key action: ' + B.DRILL[cur].key.toLowerCase()) + '. A dash means too far from the camera to measure, never zero' + (all ? '. Red has changed from the player’s normal' : '')
+      : all ? 'The tag under each number is the drill where most of it happened' : 'In ' + B.DRILL[cur].name + ' only';
+    $('showSeg').innerHTML = [['load', 'Load'], ['movement', 'Movement'], ['biomech', 'Biomechanics']].map(function (c) { return '<button class="tab' + (show === c[0] ? ' active' : '') + '" type="button" data-show="' + c[0] + '" aria-pressed="' + (show === c[0]) + '">' + c[1] + '</button>'; }).join('');
     $('roleChips').innerHTML = [['all', 'All', B.players.length]].concat(Object.keys(B.roles).map(function (k) { return [k, B.roles[k] + 's', B.players.filter(function (p) { return p.role === k; }).length]; })).map(function (c) { return '<button class="fchip' + (role === c[0] ? ' active' : '') + '" type="button" data-role="' + c[0] + '" aria-pressed="' + (role === c[0]) + '">' + c[1] + ' · ' + c[2] + '</button>'; }).join('');
   }
   function render() { renderDrills(); renderKpis(); renderHighs(); renderTable(); }
-  function pick(id) { cur = id; history.replaceState(null, '', cur === 'all' ? 'index.html' : 'index.html?drill=' + cur); render(); }
+  function keep() { var q = (cur === 'all' ? '' : '&drill=' + cur) + (show === 'load' ? '' : '&show=' + show); history.replaceState(null, '', 'index.html' + (q ? '?' + q.slice(1) : '')); }
+  function pick(id) { cur = id; sort = null; keep(); render(); }
   $('drillCards').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b) pick(b.dataset.drill === cur ? 'all' : b.dataset.drill); });
   $('drillSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b) pick(b.dataset.drill); });
+  $('showSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-show]'); if (b) { show = b.dataset.show; sort = null; keep(); renderTable(); } });
   $('roleChips').addEventListener('click', function (e) { var b = e.target.closest('[data-role]'); if (b) { role = b.dataset.role; renderTable(); } });
+  function sortBy(e) { var th = e.target.closest('th[data-c]'); if (!th) return; var c = +th.dataset.c; sort = sort && sort.c === c ? { c: c, d: -sort.d } : { c: c, d: c < 0 ? 1 : -1 }; renderTable(); }
+  $('squadHead').addEventListener('click', sortBy);
+  $('squadHead').addEventListener('keydown', function (e) { if (e.key === 'Enter') sortBy(e); });
   function go(e) { var tr = e.target.closest('tr[data-href]'); if (tr) location.href = tr.dataset.href; }
   $('squadBody').addEventListener('click', go);
   $('squadBody').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); });

@@ -8,8 +8,6 @@
 
    BioClip.thumb(o)  → HTML       o: { id, area, vs, i, key, title, meta, badge:{cls,text}, href | button:true }
    BioClip.mount(scope)           draws every unmounted [data-clip] in scope
-   BioClip.worst(row)             index of the event furthest outside normal
-   BioClip.forFlag(f)             { id, area, vs, i, key, row } for a flag's worst event
    ============================================================================ */
 window.BioClip = (function () {
   var B = window.BIO, K = window.Skeleton, U = window.BioUI;
@@ -19,19 +17,6 @@ window.BioClip = (function () {
     return cache[k] || (cache[k] = B.profile(B.byId(id), area));
   }
   function rowOf(id, area, vs, key) { return prof(id, area, vs).filter(function (r) { return r.def.key === key; })[0]; }
-  function dist(r, v) { return v < r.range[0] ? r.range[0] - v : v > r.range[1] ? v - r.range[1] : 0; }
-  function worst(r) {
-    var best = 0, score = -1;
-    r.events.forEach(function (v, i) {
-      var s = dist(r, v) * 1000 + Math.abs(v - r.usual);
-      if (s > score) { score = s; best = i; }
-    });
-    return best;
-  }
-  function forFlag(f) {
-    var vs = f.vs || 'pace', r = rowOf(f.player, f.area, vs, f.key);
-    return { id: f.player, area: f.area, vs: vs, i: worst(r), key: f.key, row: r };
-  }
   function vals(id, area, vs, i) { var o = {}; prof(id, area, vs).forEach(function (r) { o[r.def.key] = r.events[i]; }); o._foot = prof(id, area).meta[i].foot; return o; }
   /* ---- Real footage (clips/footage.js, local only) --------------------------------------------- *
      A player can have real clips standing in for reps (rep i → clip i mod n). Where a player has
@@ -112,6 +97,6 @@ window.BioClip = (function () {
     });
   }
 
-  return { thumb: thumb, mount: mount, worst: worst, forFlag: forFlag, prof: prof, rowOf: rowOf, vals: vals, momentLabel: momentLabel,
+  return { thumb: thumb, mount: mount, prof: prof, rowOf: rowOf, vals: vals, momentLabel: momentLabel,
            footList: footList, footFor: footFor, footSec: footSec, momentKey: momentKey, FOOT: FOOT };
 })();

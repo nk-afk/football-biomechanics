@@ -1,19 +1,19 @@
 /* ============================================================================
    Who needs a look · one status and one headline per player, the same on every page.
-   BioAttention.of(p) → { p, status, sec, lead, drill, more } · .what(x) → HTML · .mark(status)
+   The status is the player's own normal against this week (BIO.changesOf), gym and pitch together.
+   BioAttention.of(p) → { p, status, lead, more, open } · .what(x) → HTML · .mark(status)
    ============================================================================ */
 window.BioAttention = (function () {
-  var B = window.BIO, U = window.BioUI, Fd = window.BioFindings, cache = {};
+  var B = window.BIO, U = window.BioUI, cache = {};
   function of(p) {
     if (cache[p.id]) return cache[p.id];
-    var secs = Fd.forPlayer(p).filter(function (s) { return s.group === 'biomech' && s.level !== 'normal'; }).sort(function (a, b) { return B.RANK[b.level] - B.RANK[a.level]; });
-    var s = secs[0] || null, kinds = secs.map(function (x) { return x.lead.def.key; }).filter(function (k, i, a) { return a.indexOf(k) === i; });
-    return (cache[p.id] = { p: p, status: s ? s.level : 'normal', sec: s, lead: s ? s.lead : null, drill: s ? B.eventsOf(p, s.clip.area)[s.clip.i].drill : null, more: Math.max(0, kinds.length - 1) });
+    var ch = B.changesOf(p), st = B.statusOf(p);
+    var lead = ch.filter(function (c) { return c.t.group === 'Biomechanics'; })[0] || (st === 'better' && ch.filter(function (c) { return c.t.where === 'Training'; })[0]) || ch[0] || null;      // what shows up on the pitch leads
+    return (cache[p.id] = { p: p, status: st, lead: lead, more: Math.max(0, ch.length - 1), open: p.rtp ? 'return' : lead ? lead.t.open : null });
   }
   function what(x) {
-    if (!x.lead) return '';
-    var r = x.lead, d = r.def, v = function (n) { return U.val(n, d.unit, d.dp); }, name = B.areas[d.area].label + ', ' + d.label.toLowerCase();
-    return r.why === 'late' ? name + ': <b>' + v(r.first) + ' → ' + v(r.late) + '</b>' : name + ': <b>L ' + v(r.L) + ' · R ' + v(r.R) + '</b>';
+    var c = x.lead; if (!c) return '';
+    return c.t.label + (c.side ? ', ' + U.legWord(c.side) : '') + ': <b>' + U.norm(c.normal, c.t.unit === '°' || c.t.unit === '%' ? c.t.unit : '', c.t.dp).trim() + ' → ' + U.val(c.now, c.t.unit, c.t.dp) + '</b>';
   }
-  return { of: of, what: what, mark: function (s, short) { return U.tag(s, { short: short }); } };
+  return { of: of, what: what, mark: function (s, o) { return U.tag(s, o); } };
 })();
