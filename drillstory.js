@@ -6,9 +6,8 @@
    .mount(host)  starts the player after .video() is on the page
    .setup(id)    how it was set up                                                        (STORY only)
    .effort(id)   live play against stoppages, and the squad against a match               (STORY only)
-   .change(id)   every player's average knee inward in this drill: how far it is from their own normal,
-                 not a change over time                                                   (STORY only)
-   .bind(host)   picking a moment
+   .change(id)   every player's average knee inward in this drill: how far it is from their own normal, with the
+                 chosen player's figures beside it. .bindKnee(host, drill) makes the choice work   (STORY only)
 
    Moments are the named reps in data.js, so their numbers always match the player's page.
    ============================================================================ */
@@ -75,23 +74,49 @@ window.BioStory = (function () {
         '<p class="chart-note">The line is 100%: what the squad does in a match over the same time.</p></div>';
   }
 
-  /* one line per player: the leg furthest from normal. Inside the band is measurement noise */
-  function change(id) {
-    var KEY = 'cut_in_knee', d = B.DEF[KEY], N = B.NOISE, rows = B.players.map(function (p) {
-      var row = B.rowOf(p, KEY), best = null;
-      ['L', 'R'].forEach(function (g) { var v = B.drillValue(p, d, id, g), n = row.normalFor(g); if (has(v) && has(n) && (!best || Math.abs(v - n) > Math.abs(best.by))) best = { g: g, v: v, n: n, by: v - n }; });
+  /* ---- the squad on one measure: how far each player is from their own normal, on the leg furthest from it.
+     Inside the band is measurement noise. Choosing a player puts their figures in the panel beside it; it opens on
+     whoever is furthest out. The change is the two rounded angles on screen, so the sum in the panel always works ---- */
+  var KNEE = 'cut_in_knee', knee = null;
+  function kneeRows(id) {
+    return B.players.map(function (p) {
+      var row = B.rowOf(p, KNEE), best = null;
+      ['L', 'R'].forEach(function (g) { var v = B.drillValue(p, B.DEF[KNEE], id, g), n = row.normalFor(g); if (has(v) && has(n) && (!best || Math.abs(v - n) > Math.abs(best.raw))) best = { g: g, v: v, n: n, raw: v - n }; });
+      if (best) { best.by = Math.round(best.v) - parseInt(U.norm(best.n, '°', 0), 10); best.out = Math.abs(best.raw) >= B.NOISE; }
       return { p: p, b: best };
     });
-    var hi = Math.max(N + 4, Math.ceil(Math.max.apply(null, rows.map(function (r) { return r.b ? Math.abs(r.b.by) : 0; }))) + 3), y = function (v) { return 50 + 50 * v / hi; }, n = rows.length, out = rows.filter(function (r) { return r.b && Math.abs(r.b.by) >= N; });
-    var plot = '<div class="dv-plot"><span class="dv-band" style="bottom:' + y(-N) + '%;height:' + (y(N) - y(-N)) + '%"></span><span class="dv-zero"></span>' + [N, 0, -N].map(function (v) { return '<span class="tr-y" style="bottom:' + y(v) + '%">' + (v ? U.signed(v, '°', 0) : 'Normal') + '</span>'; }).join('') +
+  }
+  function delta(v) { return v ? U.signed(v, '°', 0) : '0°'; }
+  function kneePanel(id, r) {
+    var b = r.b, p = r.p, e = window.BioFindings.furthest(p, KNEE, { drill: B.DRILL[id], leg: b.g });
+    return '<div class="kn-panel' + (b.out ? ' out' : '') + '"><span class="eyebrow">' + F.join(p.name, U.legWord(b.g) + ' leg') + '</span><div><b class="kn-big">' + delta(b.by) + '</b><span>' + (p.rtp ? 'Change from before the injury' : 'Change from own normal') + '</span></div>' +
+      '<div class="kn-two"><div><b>' + U.norm(b.n, '°', 0) + '</b><span>' + (p.rtp ? 'Before the injury' : 'Own normal') + '</span></div><div><b>' + val(b.v, '°', 0) + '</b><span>Drill average</span></div></div>' +
+      '<a class="kn-go" href="' + U.repUrl(p.id, 'cut', e.i, KNEE) + '">View measured cuts <i class="ph ph-arrow-right"></i></a></div>';
+  }
+  function change(id) {
+    var rows = kneeRows(id), N = B.NOISE, seen = rows.filter(function (r) { return r.b; }), gone = rows.filter(function (r) { return !r.b; }), out = seen.filter(function (r) { return r.b.out; });
+    var top = Math.max(N + 4, Math.max.apply(null, seen.map(function (r) { return Math.abs(r.b.by); })) + 2), y = function (v) { return 50 + 50 * v / top; }, n = rows.length;
+    var pick = seen.filter(function (r) { return r.p.id === knee; })[0] || seen.slice().sort(function (a, b) { return Math.abs(b.b.raw) - Math.abs(a.b.raw); })[0]; knee = pick.p.id;
+    var names = function (L) { return L.map(function (r) { return r.p.name; }).join(' and '); };
+    var plot = '<span class="kn-band" style="bottom:' + y(-N) + '%;height:' + (y(N) - y(-N)) + '%"></span>' + [top, N, 0, -N, -top].map(function (v) { return '<span class="kn-line' + (v ? '' : ' zero') + '" style="bottom:' + y(v) + '%"><em>' + delta(v) + '</em></span>'; }).join('') +
       rows.map(function (r, i) {
-        var x = 100 * (i + 0.5) / n, b = r.b, w = 100 / n; if (!b) return '<span class="dv-none" style="left:' + x + '%" data-tip="' + r.p.name + ' · not measured in this drill">–</span>';
-        var far = Math.abs(b.by) >= N, e = window.BioFindings.furthest(r.p, KEY, { drill: B.DRILL[id], leg: b.g }), tip = r.p.name + ' · ' + U.legWord(b.g) + ' leg · drill average ' + val(b.v, '°', 0) + ' · ' + U.normWord(r.p).toLowerCase() + ' ' + U.norm(b.n, '°', 0);
-        return '<a class="dv-hit' + (far ? ' out' : '') + '" href="' + U.repUrl(r.p.id, 'cut', e.i, KEY) + '" style="left:' + (x - w / 2) + '%;width:' + w + '%" data-tip="' + tip + '" aria-label="' + tip + '"><span class="dv-stem" style="bottom:' + Math.min(y(0), y(b.by)) + '%;height:' + Math.abs(y(b.by) - y(0)) + '%"></span><span class="dv-dot" style="bottom:' + y(b.by) + '%"></span>' + (far ? '<b class="dv-num" style="bottom:' + y(b.by) + '%">' + U.signed(Math.round(b.by), '°', 0) + '</b>' : '') + '</a>';
-      }).join('') + '</div><div class="dv-x">' + rows.map(function (r) { return '<span' + (out.indexOf(r) > -1 ? ' class="out"' : '') + '>' + r.p.code + (r.b ? '<em>' + (r.b.g === 'L' ? 'Left' : 'Right') + '</em>' : '') + '</span>'; }).join('') + '</div>';
-    return '<div class="sec-head"><h3 class="sec-title">Knee inward at foot plant</h3><span class="soft">' + B.DRILL[id].name + ' · Compared with each player’s own normal</span></div><div class="card stack"><p class="dv-say">' +
-      (!out.length ? 'Nobody averaged 8° or more from their own normal.' : out.map(function (r) { return '<b>' + r.p.name + '</b>’s ' + U.legWord(r.b.g) + ' knee averaged ' + val(r.b.v, '°', 0) + ' inward in this drill, against ' + U.norm(r.b.n, '°', 0) + (r.p.rtp ? ' before the injury' : ' normally'); }).join('; ') + '. ' + (out.length === 1 ? 'Everyone else measured is inside the band.' : 'The others are inside the band.')) + '</p>' + plot +
-      '<p class="chart-note">Each dot is a player’s average over the cuts measured in this drill, on the leg furthest from normal. Normal is the player’s own average from 7 to 4 weeks ago; for Player U01, before the injury. Inside the band is measurement noise. Select a player to see one of those cuts, which can read higher or lower than the average.</p></div>';
+        var b = r.b, x = 'left:' + (100 * i / n) + '%;width:' + (100 / n) + '%'; if (!b) return '<span class="kn-hit none" style="' + x + '"><span class="kn-code">' + r.p.code + '<em>–</em></span></span>';
+        var tip = r.p.name + ' · ' + U.legWord(b.g) + ' leg · ' + val(b.v, '°', 0) + ', ' + U.normWord(r.p).toLowerCase() + ' ' + U.norm(b.n, '°', 0) + ' · ' + delta(b.by);
+        return '<button type="button" class="kn-hit' + (b.out ? ' out' : '') + (r === pick ? ' on' : '') + '" data-knee="' + r.p.id + '" aria-pressed="' + (r === pick) + '" data-tip="' + tip + '" aria-label="' + tip + '" style="' + x + '"><span class="kn-marks"><span class="kn-stem" style="bottom:' + Math.min(y(0), y(b.by)) + '%;height:' + Math.abs(y(b.by) - y(0)) + '%"></span><span class="kn-dot" style="bottom:' + y(b.by) + '%"></span>' +
+          (b.out ? '<b class="kn-num" style="bottom:' + y(b.by) + '%">' + delta(b.by) + '</b>' : '') + '</span><span class="kn-code">' + r.p.code + '</span></button>';
+      }).join('');
+    return '<div class="card kn"><div class="lp-head"><div><h3 class="po-q">Knee inward at foot plant</h3><span>' + B.DRILL[id].name + ' · Change from each player’s own normal</span></div><span>' + seen.length + ' measured' + (gone.length ? ' · ' + gone.length + ' not measured' : '') + '</span></div>' +
+      '<div class="kn-main"><div><span class="kn-key"><i></i>±' + N + '° measurement-noise band</span><div class="kn-plot">' + plot + '</div><p class="kn-say">0° = own normal. ' +
+        (!out.length ? 'Everyone is inside the shaded band.' : (out.length === 1 ? 'Only ' : '') + names(out) + (out.length === 1 ? ' is' : ' are') + ' beyond the shaded band.') + '</p></div><div id="kneePanel" aria-live="polite">' + kneePanel(id, pick) + '</div></div>' +
+      '<p class="chart-note">Each player is shown on the leg furthest from their own normal. Own normal: average from 7 to 4 weeks ago; U01: before the injury.' + (gone.length ? ' ' + gone.map(function (r) { return r.p.code; }).join(', ') + ': not measured.' : '') + ' Select a player to see their figures.</p></div>';
+  }
+  function bindKnee(host, drill) {
+    host.addEventListener('click', function (ev) {
+      var h = ev.target.closest('[data-knee]'); if (!h) return; knee = h.dataset.knee;
+      [].forEach.call(host.querySelectorAll('[data-knee]'), function (x) { var on = x === h; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      host.querySelector('#kneePanel').innerHTML = kneePanel(drill(), kneeRows(drill()).filter(function (r) { return r.p.id === knee; })[0]);
+    });
+    return { current: function () { return knee; }, set: function (v) { knee = v || null; } };
   }
 
   function bind(host) {
@@ -113,5 +138,5 @@ window.BioStory = (function () {
     });
     return { reset: function () { show(null); }, show: show, current: function () { return cur; } };
   }
-  return { has: function (id) { return !!STORY[id]; }, matchOf: matchOf, setup: setup, video: video, mount: mount, effort: effort, change: change, bind: bind };
+  return { has: function (id) { return !!STORY[id]; }, matchOf: matchOf, setup: setup, video: video, mount: mount, effort: effort, change: change, bindKnee: bindKnee, bind: bind };
 })();

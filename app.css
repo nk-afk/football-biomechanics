@@ -948,25 +948,45 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .cmp-cap .row-sub{display:block;margin-top:2px}
 .cmp-num{font-size:var(--text-2xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
 .cmp-num.mr-out{color:var(--status-review)}
-/* ---- Change from normal, one line per player (.dv-*) ---- */
+/* NEW COMPONENT: the squad on one measure, with the chosen player beside it (.kn-*) — propose for the design system ---
+   Distance from each player's own normal. Grey is inside the measurement noise, red is the player who changed. */
 #storyChange[hidden]{display:none}
-.dv-say{margin:0;font-size:var(--text-md);color:var(--text)}
-.dv-plot{position:relative;height:200px;margin-right:52px}
-.dv-band{position:absolute;left:0;right:0;border-radius:4px;background:color-mix(in srgb,var(--text) 7%,transparent)}
-.dv-zero{position:absolute;left:0;right:0;bottom:50%;border-top:1px solid var(--text-faint)}
-.dv-hit{position:absolute;top:0;bottom:0;border-radius:4px}
-.dv-hit:hover{background:var(--state-hover)}
-.dv-hit:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.dv-stem{position:absolute;left:50%;width:2px;margin-left:-1px;background:var(--text-faint)}
-.dv-dot{position:absolute;left:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,50%);background:var(--text-muted);box-shadow:0 0 0 2px var(--bg-surface)}
-.dv-hit.out .dv-stem,.dv-hit.out .dv-dot{background:var(--status-review)}
-.dv-num{position:absolute;left:50%;transform:translateX(-50%);margin-bottom:10px;font-size:var(--text-base);font-weight:var(--weight-bold);color:var(--text-strong);white-space:nowrap}
-.dv-none{position:absolute;bottom:50%;transform:translate(-50%,-4px);font-size:var(--text-xs);color:var(--text-faint)}
-.dv-x{display:flex;margin:0 52px 0 0;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
-.dv-x span{flex:1;text-align:center}
-.dv-x em{display:block;font-style:normal;font-weight:var(--weight-medium);color:var(--text-faint)}
-.dv-x .out em{color:var(--text-muted)}
-.dv-x .out{color:var(--text-strong);font-weight:var(--weight-semibold)}
+.kn{display:flex;flex-direction:column;gap:var(--space-5);padding:var(--space-5)}
+.kn .chart-note{margin:0}
+.kn-main{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:var(--space-6)}
+.kn-key{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-muted)}
+.kn-key i{width:14px;height:10px;border-radius:3px;background:var(--track)}
+.kn-plot{position:relative;height:230px;margin:var(--space-5) 0 44px 44px}
+.kn-plot > span,.kn-hit > span,.kn-marks > *{position:absolute}
+.kn-band{left:0;right:0;border-radius:var(--space-1);background:color-mix(in srgb,var(--text) 6%,transparent)}
+.kn-line{left:0;right:0;height:0;border-top:1px solid var(--separator)}
+.kn-line.zero{border-color:var(--text-faint)}
+.kn-line em{position:absolute;right:100%;margin-right:10px;transform:translateY(-50%);font-style:normal;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.kn-hit{appearance:none;position:absolute;top:0;bottom:-30px;padding:0;border:0;border-radius:var(--space-1);background:none;font:inherit;color:inherit}
+button.kn-hit{cursor:pointer}
+button.kn-hit:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.kn-hit:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.kn-marks{inset:0 0 30px}
+.kn-stem{left:50%;width:2px;margin-left:-1px;background:var(--text-faint)}
+.kn-dot{left:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,50%);background:var(--text-muted);box-shadow:0 0 0 2px var(--bg-surface)}
+.kn-hit.on .kn-dot{width:14px;height:14px;background:var(--text-strong)}
+.kn-hit.out .kn-stem,.kn-hit.out .kn-dot{background:var(--status-review)}
+.kn-num{left:50%;margin:8px 0 0 8px;transform:translateY(0);font-size:var(--text-base);font-weight:var(--weight-bold);color:var(--status-review);white-space:nowrap}
+.kn-code{left:0;right:0;bottom:4px;text-align:center;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.kn-code em{position:absolute;left:0;right:0;top:100%;font-style:normal;color:var(--text-faint)}
+.kn-hit.on .kn-code{font-weight:var(--weight-bold);color:var(--text-strong)}
+.kn-hit.on.out .kn-code{color:var(--status-review)}
+.kn-say{margin:0 0 0 44px;font-size:var(--text-base);color:var(--text)}
+.kn-panel{--kn:var(--text-strong);display:flex;flex-direction:column;gap:var(--space-4);box-sizing:border-box;height:100%;padding:var(--space-5);border:1px solid var(--separator);border-radius:var(--radius-md);background:var(--bg-page);font-size:var(--text-sm);color:var(--text-muted)}
+.kn-panel.out{--kn:var(--status-review);border-color:color-mix(in srgb,var(--status-review) 28%,transparent);background:color-mix(in srgb,var(--status-review) 9%,var(--bg-surface))}
+.kn-panel b{display:block;color:var(--text-strong);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums}
+.kn-panel .kn-big{font-size:40px;line-height:1.15;color:var(--kn)}
+.kn-two{display:flex;justify-content:space-between;gap:var(--space-3);padding-top:var(--space-4);border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.kn-two > div:last-child{text-align:right}
+.kn-two b{font-size:var(--text-2xl);line-height:1.2}
+.kn-go{display:inline-flex;align-items:center;gap:var(--tight-gap);width:fit-content;margin-top:auto;border-radius:var(--space-1);font-weight:var(--weight-semibold);color:var(--kn);text-decoration:none}
+.kn-go:hover{text-decoration:underline}
+.kn-go:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 /* ---- Shaded squad table: one hue, stronger the further from normal ---- */
 .heat{display:inline-block;min-width:30px;padding:3px 6px;border-radius:5px;text-align:center}
 .heat.h1{background:color-mix(in srgb,var(--status-review) 13%,transparent)}
