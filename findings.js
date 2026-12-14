@@ -125,8 +125,8 @@ window.BioFindings = (function () {
     var d = n === null ? null : v - n, studs = [[22, 22], [39, 23], [16, 41], [33, 43], [46, 40], [28, 60], [23, 104], [38, 104], [24, 122], [37, 122]];
     return '<div class="lg' + (tone ? ' ' + tone : '') + '"><svg class="lg-foot' + (g === 'R' ? ' right' : '') + '" viewBox="0 0 60 140" aria-hidden="true"><path d="M33 3C46 3 55 14 55 31C55 45 51 54 47 64C43 74 42 82 44 94C46 107 48 121 42 130C37 138 23 138 18 130C12 121 13 108 13 96C13 82 10 72 7 60C3 46 4 30 10 18C15 8 23 3 33 3Z"/>' +
       studs.map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="3.4"/>'; }).join('') + '</svg>' +
-      '<div><span class="lg-name">' + (g === 'L' ? 'Left' : 'Right') + ' leg</span><b class="lg-num">' + v + '%</b>' + (d === null ? '' : '<span class="lg-norm">' + (than === 'normal' ? 'Normal ' : 'Before the injury ') + n + '%</span><span class="lg-gap">' +
-        (d ? (d > 0 ? '+' : '−') + Math.abs(d) + ' percentage point' + (Math.abs(d) === 1 ? '' : 's') : 'No change') + '</span>') + '</div></div>';
+      '<div><span class="lg-name">' + (g === 'L' ? 'Left' : 'Right') + ' leg</span><b class="lg-num">' + v + '%</b>' + (d === null ? '' : '<span class="lg-row"><span class="lg-norm">' + (than === 'normal' ? 'Normal ' : 'Before the injury ') + n + '%</span><span class="lg-gap">' +
+        (d ? (d > 0 ? '+' : '−') + Math.abs(d) + ' percentage point' + (Math.abs(d) === 1 ? '' : 's') : 'No change') + '</span></span>') + '</div></div>';
   }
   function pickedCut(p, ctx) { return B.eventsOf(p, 'cut')[ctx.cut] || cutRep(p) || B.eventsOf(p, 'cut')[0]; }
   function pitchOf(p, ctx) { return C.pitch({ events: B.eventsOf(p, 'cut'), label: 'Where on the pitch the changes of direction happened', drill: ctx.pitch, picked: pickedCut(p, ctx).i }); }
