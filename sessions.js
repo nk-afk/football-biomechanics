@@ -17,7 +17,7 @@
   $('pageSub').textContent = F.join(S.title, B.players.length + ' players', S.minutes + ' min of drills in a ' + S.elapsed + ' min session', S.venue);
   function n0(v) { return has(v) ? F.num(v) : F.MISSING; }
   function n1(v) { return has(v) ? F.num(v, { dp: 1 }) : F.MISSING; }
-  function data() { return B.players.map(function (p) { var m = B.movement(p, cur); return m ? { p: p, m: m } : null; }).filter(Boolean); }
+  function data() { return B.players.map(function (p) { var m = B.movement(p, cur); return m ? { p: p, m: m, d: cur } : null; }).filter(Boolean); }
   function avg(list, k) { return B.mean(list.map(function (r) { return r.m[k]; })); }
   function best(list, f, low) { var R = list.filter(function (x) { return has(f(x)); }); return R.length ? R.reduce(function (a, b) { return (low ? f(b) < f(a) : f(b) > f(a)) ? b : a; }) : null; }
 
@@ -155,19 +155,24 @@
     $('highsNote').textContent = all ? '' : 'Lowest and highest player in ' + B.DRILL[cur].name + ' · angles are drill averages · select a player to open it';
   }
 
-  /* ---- every player: load, movement or biomechanics, for the session or one drill ---- */
+  /* ---- every player: load, movement or biomechanics, for the session or one drill ----
+     A column reads a row {p, m, d}: d is 'all' or a drill, so the rows that open under a player use the same columns.
+     head: the plain name (keeps the sorting when the drill changes) · hd: what the header shows · bar: draws a bar under the number ---- */
   var NUM = function (head, f, o) { return Object.assign({ head: head, get: f, text: n0 }, o || {}); };
+  var UN = function (t) { return '<span class="vt-u">' + t + '</span>'; };                  // a unit keeps its own lower case
+  function qOf(r, q) { return Fd.quality(r.p, q, r.d === 'all' ? null : r.d); }
   function columns() {
     var all = cur === 'all';
-    if (show === 'load') return [NUM('Minutes', function (r) { return r.m.min; }), NUM('Distance, m', function (r) { return r.m.distance; }, { k: 'distance' }), NUM('m per min', function (r) { return all ? r.m.avgMpm : r.m.mpm; }), NUM('Above 19.8 km/h, m', function (r) { return r.m.above; }, { k: 'above' }), NUM('Sprint, m', function (r) { return r.m.sprint; }, { k: 'sprint' }),
-      NUM('Accelerations', function (r) { return r.m.accels; }, { k: 'accels' }), NUM('Decelerations', function (r) { return r.m.decels; }, { k: 'decels' }), NUM('Acc + dec per min', function (r) { return all ? r.m.avgAdMin : r.m.adMin; }, { text: function (v) { return has(v) ? v.toFixed(2) : F.MISSING; } })];
-    if (show === 'movement') return [NUM('Changes of direction', function (r) { return r.m.cod; }, { k: 'cod' }), NUM('Planted left', function (r) { return r.m.plantL; }, { text: function (v) { return has(v) ? v + '%' : F.MISSING; }, hot: all ? 'plantL' : null }), NUM('High-intensity cuts', function (r) { return r.m.hi; }, { k: 'hi' }),
-      NUM('Into cuts, km/h', function (r) { return r.m.cin; }, { text: n1 }), NUM('Out of cuts, km/h', function (r) { return r.m.cout; }, { text: n1 }), NUM('Top speed, km/h', function (r) { return r.m.topSpeed; }, { k: 'topSpeed', text: n1 }), NUM('Braking, m/s²', function (r) { return r.m.maxDecel; }, { k: 'maxDecel', text: function (v) { return has(v) ? '−' + n1(v) : F.MISSING; } })];
-    var HEAD = { cut_in_knee: 'Knee inward at plant', cut_knee: 'Knee bend at plant', cut_trunk: 'Trunk lean at plant', dec_knee: 'Knee bend, braking', lan_in: 'Knee inward, landing', lan_knee: 'Knee bend, landing', str_knee: 'Support knee, ball contact', str_trunk: 'Trunk lean, ball contact', run_trunk: 'Trunk lean, top speed', run_step: 'Step length, L − R' };
+    if (show === 'load') return [NUM('Minutes', function (r) { return r.m.min; }, { hd: 'Min', quiet: true }), NUM('Distance, m', function (r) { return r.m.distance; }, { hd: 'Distance · ' + UN('m'), k: 'distance', bar: true }), NUM('m per min', function (r) { return r.d === 'all' ? r.m.avgMpm : r.m.mpm; }, { hd: UN('m') + ' / min' }),
+      NUM('Above 19.8 km/h, m', function (r) { return r.m.above; }, { hd: 'Above 19.8 ' + UN('km/h · m'), k: 'above', bar: true }), NUM('Sprint, m', function (r) { return r.m.sprint; }, { hd: 'Sprint · ' + UN('m'), k: 'sprint', bar: true }),
+      NUM('Accelerations', function (r) { return r.m.accels; }, { hd: 'Acc', tip: 'Accelerations', k: 'accels' }), NUM('Decelerations', function (r) { return r.m.decels; }, { hd: 'Dec', tip: 'Decelerations', k: 'decels' }), NUM('Acc + dec per min', function (r) { return r.d === 'all' ? r.m.avgAdMin : r.m.adMin; }, { hd: 'Acc + dec / min', text: function (v) { return has(v) ? v.toFixed(2) : F.MISSING; } })];
+    if (show === 'movement') return [NUM('Changes of direction', function (r) { return r.m.cod; }, { k: 'cod', bar: true }), NUM('Planted left', function (r) { return r.m.plantL; }, { text: function (v) { return has(v) ? v + '%' : F.MISSING; }, hot: all ? 'plantL' : null }), NUM('High-intensity cuts', function (r) { return r.m.hi; }, { k: 'hi', bar: true }),
+      NUM('Into cuts, km/h', function (r) { return r.m.cin; }, { hd: 'Into cuts · ' + UN('km/h'), text: n1 }), NUM('Out of cuts, km/h', function (r) { return r.m.cout; }, { hd: 'Out of cuts · ' + UN('km/h'), text: n1 }), NUM('Top speed, km/h', function (r) { return r.m.topSpeed; }, { hd: 'Top speed · ' + UN('km/h'), k: 'topSpeed', text: n1, bar: true }), NUM('Braking, m/s²', function (r) { return r.m.maxDecel; }, { hd: 'Braking · ' + UN('m/s²'), k: 'maxDecel', text: function (v) { return has(v) ? '−' + n1(v) : F.MISSING; } })];
+    var HEAD = { cut_in_knee: 'Knee inward at plant', cut_knee: 'Knee bend at plant', cut_trunk: 'Trunk lean at plant', dec_knee: 'Knee bend, braking', lan_in: 'Knee inward, landing', lan_knee: 'Knee bend, landing', str_knee: 'Support knee, ball contact', str_trunk: 'Trunk lean, ball contact', run_trunk: 'Trunk lean, top speed', run_step: 'Step length, L\u00a0−\u00a0R' };
     return bioKeys().map(function (q) {
       var x0 = Fd.quality(B.players[0], q);
-      return { head: HEAD[q] + ', ' + x0.unit + (x0.pair ? ', left / right' : ''), pair: x0.pair, q: q, get: function (r) { var x = Fd.quality(r.p, q, all ? null : cur); return x.pair ? Math.max(has(x.l) ? x.l : -1, has(x.r) ? x.r : -1) : x.v; },
-        html: function (r) { var x = Fd.quality(r.p, q, all ? null : cur); return x.pair ? U.heatPair(x.l, x.r, x.nL, x.nR) : has(x.v) ? (q === 'run_step' ? U.signed(x.v, '', 0).trim() : U.heat(x.v, x.n)) : F.MISSING; } };
+      return { head: HEAD[q] + ', ' + x0.unit + (x0.pair ? ', left / right' : ''), hd: HEAD[q] + ' · ' + UN(x0.unit) + (x0.pair ? '<span class="vt-lr">left / right</span>' : ''), pair: x0.pair, q: q, get: function (r) { var x = qOf(r, q); return x.pair ? Math.max(has(x.l) ? x.l : -1, has(x.r) ? x.r : -1) : x.v; },
+        html: function (r) { var x = qOf(r, q); return x.pair ? U.heatPair(x.l, x.r, x.nL, x.nR) : has(x.v) ? (q === 'run_step' ? U.signed(x.v, '', 0).trim() : U.heat(x.v, x.n)) : F.MISSING; } };
     });
   }
   function bioKeys() { var all = cur === 'all'; return Fd.QUALITY.filter(function (q) { return B.players.some(function (p) { var x = Fd.quality(p, q, all ? null : cur); return x.pair ? has(x.l) || has(x.r) : has(x.v); }) && !(all && (q === 'str_trunk' || q === 'cut_trunk' || q === 'lan_knee')); }); }
@@ -209,7 +214,7 @@
       var G = R.filter(function (r) { return r.p.role === k; }).sort(function (a, b) { return (has(b.v) ? Math.abs(b.v) : -1) - (has(a.v) ? Math.abs(a.v) : -1) || a.p.code.localeCompare(b.p.code); });
       return '<div class="card span-4 pb"><div class="pb-head"><span class="row-title">' + B.roles[k] + 's</span><span class="soft">' + G.length + (G.length === 1 ? ' player' : ' players') + '</span></div>' + G.map(function (r) {
         var st = B.statusOf(r.p), on = has(r.v);
-        return '<a class="pb-row' + (st === 'outside' ? ' flag' : '') + '" href="' + playerLink(r.p) + '"><span class="pb-name">' + r.p.name + '</span><b>' + (on ? text(r) : F.MISSING) + '</b><span class="pb-sub">' + r.p.pos.replace(', playing ', ' · ') + (st === 'normal' ? '' : ' · <em class="' + U.LEVEL[st].badge + '">' + U.LEVEL[st].long + '</em>') + '</span>' +
+        return '<a class="pb-row' + (st === 'outside' ? ' flag' : '') + '" href="' + playerLink(r.p) + '"><span class="pb-name">' + r.p.name + '</span><b>' + (on ? text(r) : F.MISSING) + '</b><span class="pb-sub">' + r.p.pos.replace(', playing ', ' · ') + status(st) + '</span>' +
           (on ? '<span class="pb-bar" aria-hidden="true"><i style="width:' + at(r.v) + '"></i>' + (has(r.n) ? '<u style="left:' + at(r.n) + '"></u>' : '') + '</span>' : '<span class="pb-none">' + (show === 'load' && !r.p.gps ? 'No load data · ' + r.m.min + ' min' : 'Not measured') + '</span>') + '</a>';
       }).join('') + '</div>';
     }).join('');
@@ -224,25 +229,39 @@
   }
   function renderSquad() {
     renderTable(); renderBoards(); var b = view === 'boards';
-    $('boards').hidden = !b; $('measPick').hidden = !b; $('tableBox').hidden = b; $('tableChips').hidden = b;
-    if (b) $('squadNote').textContent = 'Compare players' + (cur === 'all' ? '' : ' in ' + B.DRILL[cur].name) + ' · select a player to open their session';
+    $('boards').hidden = !b; $('measPick').hidden = !b; $('tableBox').hidden = b;
+    $('squadNote').textContent = 'Compare players' + (cur === 'all' ? '' : ' in ' + B.DRILL[cur].name) + ' · select a player to open their session';
     select($('viewPick'), view, [['boards', 'Position boards'], ['table', 'Full table']]);
   }
 
+  /* ---- the squad as a table: every measure at once. Bars compare players inside one column, on that column's own scale,
+     which stays the whole squad's when a position is chosen. The arrow opens a player's drills, in the same columns ---- */
+  var opened = was.opened || [];
+  function colTop(v) { var k = Math.pow(10, Math.floor(Math.log10(v || 1))); return [1, 1.2, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10].filter(function (x) { return x * k >= v; })[0] * k; }
+  function status(st) { return st === 'normal' ? '' : ' · <em class="' + U.LEVEL[st].badge + '">' + U.LEVEL[st].long + '</em>'; }
   function renderTable() {
-    var all = cur === 'all', L = data().filter(function (r) { return role === 'all' || r.p.role === role; }), C = columns();
+    var all = cur === 'all', D = data(), L = D.filter(function (r) { return role === 'all' || r.p.role === role; }), C = columns();
     if (sort) { var c = C[sort.c]; L = L.slice().sort(function (a, b) { var x = c ? c.get(a) : a.p.code, y = c ? c.get(b) : b.p.code; if (c) { x = has(x) ? x : -Infinity; y = has(y) ? y : -Infinity; return (x - y) * sort.d; } return x.localeCompare(y) * sort.d; }); }
-    var link = playerLink;
-    $('squadHead').innerHTML = '<tr>' + [{ head: 'Player' }].concat(C).map(function (c, i) { var on = sort && sort.c === i - 1; return '<th class="sortable' + (i ? ' num' : '') + (on ? ' sorted' : '') + '" data-c="' + (i - 1) + '" tabindex="0" aria-sort="' + (on ? (sort.d > 0 ? 'ascending' : 'descending') : 'none') + '">' + c.head + '<span class="sort-ic"><i class="ph ' + (on ? (sort.d > 0 ? 'ph-caret-up' : 'ph-caret-down') : 'ph-caret-up-down') + '"></i></span></th>'; }).join('') + '</tr>';
+    C.forEach(function (c) { if (c.bar) c.top = colTop(Math.max.apply(null, D.map(function (r) { return c.get(r) || 0; }))); });
+    $('squadHead').parentNode.classList.toggle('long', show !== 'load');
+    $('squadHead').innerHTML = '<tr>' + [{ head: 'Player' }].concat(C).map(function (c, i) { var on = sort && sort.c === i - 1; return '<th class="sortable' + (i ? ' num' : '') + (c.bar ? ' has-bar' : '') + (on ? ' sorted' : '') + '" data-c="' + (i - 1) + '" tabindex="0"' + (c.tip ? ' data-tip="' + c.tip + '"' : '') + ' aria-sort="' + (on ? (sort.d > 0 ? 'ascending' : 'descending') : 'none') + '">' + (c.hd || c.head) + (on ? '<span class="sort-ic"><i class="ph ' + (sort.d > 0 ? 'ph-caret-up' : 'ph-caret-down') + '"></i></span>' : '') + '</th>'; }).join('') + (all ? '<th class="vt-act"><span class="vt-sr">Each drill</span></th>' : '') + '</tr>';
     $('squadBody').innerHTML = L.map(function (r) {
-      var p = r.p, st = B.statusOf(p);
-      return '<tr class="clickable" data-href="' + link(p) + '" tabindex="0"><td><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + U.tag(st, { quiet: true }) + '</span><span class="pc-sub">' + p.pos + '</span></div></div></td>' +
-        C.map(function (c) { var v = c.get(r), hot = c.hot && !p.rtp && B.changesOf(p).some(function (x) { return x.key === c.hot; }); return '<td class="num">' + (c.html ? c.html(r) : hot ? '<b class="mr-out">' + c.text(v) + '</b>' : c.text(v)) + (all && c.k && has(v) && r.m[c.k + 'In'] ? '<div class="pc-sub">' + U.drill(r.m[c.k + 'In']) + '</div>' : '') + '</td>'; }).join('') + '</tr>';
-    }).join('') + '<tr class="squad-foot"><td>' + (role === 'all' ? 'Squad' : B.roles[role] + 's') + ', median</td>' + C.map(function (c) {
-      var md = function (f) { return B.median(L.map(f)); }; return '<td class="num">' + (c.pair ? U.pair(md(function (r) { return Fd.quality(r.p, c.q, all ? null : cur).l; }), md(function (r) { return Fd.quality(r.p, c.q, all ? null : cur).r; })) : c.q === 'run_step' ? U.signed(md(c.get), '', 0).trim() : c.text ? c.text(md(c.get)) : n0(md(c.get))) + '</td>'; }).join('') + '</tr>';
-    $('squadNote').textContent = show === 'biomech' ? (all ? 'Session averages' : 'Averages in ' + B.DRILL[cur].name + ' · key action: ' + B.DRILL[cur].key.toLowerCase()) + '. A dash means too far from the camera to measure, never zero'
-      : all ? 'The tag under each number is the drill where most of it happened' : 'In ' + B.DRILL[cur].name + ' only';
-    $('heatKey').hidden = show !== 'biomech';
+      var p = r.p, st = B.statusOf(p), isOpen = all && opened.indexOf(p.id) > -1;
+      var row = '<tr class="clickable' + (st === 'outside' ? ' flag' : '') + (isOpen ? ' is-open' : '') + '" data-href="' + playerLink(p) + '" tabindex="0"><td><div class="cell-player"><span class="pc-ava">' + p.code + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.pos.replace(', playing ', ' · ') + status(st) + '</span></div></div></td>' +
+        C.map(function (c) {
+          var v = c.get(r), hot = c.hot && !p.rtp && B.changesOf(p).some(function (x) { return x.key === c.hot; }), t = c.html ? c.html(r) : c.text(v);
+          return '<td class="num' + (c.bar ? ' has-bar' : '') + (c.quiet ? ' quiet' : '') + '">' + (c.bar && has(v) ? '<b>' + t + '</b><span class="vt-bar" aria-hidden="true"><i style="width:' + (100 * v / c.top).toFixed(1) + '%"></i></span>' : hot ? '<b class="mr-out">' + t + '</b>' : t) + '</td>';
+        }).join('') + (all ? '<td class="vt-act"><button class="icon-btn vt-open" type="button" data-open="' + p.id + '" aria-expanded="' + isOpen + '" aria-label="Each drill for ' + p.name + '"><i class="ph ph-caret-down"></i></button></td>' : '') + '</tr>';
+      if (!isOpen) return row;
+      return row + B.drillsOf(p).map(function (d, i, ds) {
+        var x = { p: p, m: B.movement(p, d.id), d: d.id };
+        return '<tr class="vt-sub' + (i === ds.length - 1 ? ' last' : '') + '"><td>' + d.name + '</td>' + C.map(function (c) { var t = c.html ? c.html(x) : c.text(c.get(x)); return '<td class="num">' + (c.k && r.m[c.k + 'In'] === d ? '<b>' + t + '</b>' : t) + '</td>'; }).join('') + '<td class="vt-act"></td></tr>';
+      }).join('');
+    }).join('') + '<tr class="squad-foot"><td>' + (role === 'all' ? 'Squad' : B.roles[role]) + ' median</td>' + C.map(function (c) {
+      var md = function (f) { return B.median(L.map(f)); }; return '<td class="num">' + (c.pair ? U.pair(md(function (r) { return qOf(r, c.q).l; }), md(function (r) { return qOf(r, c.q).r; })) : c.q === 'run_step' ? U.signed(md(c.get), '', 0).trim() : c.text ? c.text(md(c.get)) : n0(md(c.get))) + '</td>'; }).join('') + (all ? '<td class="vt-act"></td>' : '') + '</tr>';
+    var bio = show === 'biomech';
+    $('heatKey').hidden = !bio; $('barKey').hidden = bio;
+    $('tableNote').textContent = (all ? 'Use the arrow on a row to see each drill' + (bio ? '' : '; the drill with the most is in bold') + '. ' : bio ? 'Averages in ' + B.DRILL[cur].name + '. Key action: ' + B.DRILL[cur].key.toLowerCase() + '. ' : '') + (bio ? 'A dash means too far from the camera to measure, never zero.' : 'Missing values stay as dashes.');
     $('showSeg').innerHTML = [['load', 'Load'], ['movement', 'Movement'], ['biomech', 'Biomechanics']].map(function (c) { return '<button class="tab' + (show === c[0] ? ' active' : '') + '" type="button" data-show="' + c[0] + '" aria-pressed="' + (show === c[0]) + '">' + c[1] + '</button>'; }).join('');
     $('roleChips').innerHTML = [['all', 'All', B.players.length]].concat(Object.keys(B.roles).map(function (k) { return [k, B.roles[k] + 's', B.players.filter(function (p) { return p.role === k; }).length]; })).map(function (c) { return '<button class="fchip' + (role === c[0] ? ' active' : '') + '" type="button" data-role="' + c[0] + '" aria-pressed="' + (role === c[0]) + '">' + c[1] + ' · ' + c[2] + '</button>'; }).join('');
   }
@@ -296,11 +315,12 @@
   function sortBy(e) { var th = e.target.closest('th[data-c]'); if (!th) return; var c = +th.dataset.c; sort = sort && sort.c === c ? { c: c, d: -sort.d } : { c: c, d: c < 0 ? 1 : -1 }; renderTable(); }
   $('squadHead').addEventListener('click', sortBy);
   $('squadHead').addEventListener('keydown', function (e) { if (e.key === 'Enter') sortBy(e); });
-  function go(e) { var tr = e.target.closest('tr[data-href]'); if (tr) location.href = tr.dataset.href; }
+  function toggle(id) { var i = opened.indexOf(id); if (i < 0) opened.push(id); else opened.splice(i, 1); renderTable(); $('squadBody').querySelector('[data-open="' + id + '"]').focus({ preventScroll: true }); }
+  function go(e) { var b = e.target.closest('[data-open]'); if (b) { if (e.type === 'click') toggle(b.dataset.open); return; } var tr = e.target.closest('tr[data-href]'); if (tr) location.href = tr.dataset.href; }
   $('squadBody').addEventListener('click', go);
   $('squadBody').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); });
   renderDrills(); renderLook(); render();
   if (St.has(cur) && was.moment !== null && was.moment !== undefined) story.show(was.moment);
-  U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null, look: look, view: view, meas: meas }; });
+  U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null, look: look, view: view, meas: meas, opened: opened }; });
   U.settle(place);
 })();

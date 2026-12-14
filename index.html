@@ -8,22 +8,22 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=38">
+<link rel="stylesheet" href="app.css?v=39">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
 <script src="design-system/clip-player.js"></script>
 <script src="design-system/dropdown.js"></script>
-<script src="demo-data.js?v=38"></script>
-<script src="data.js?v=38"></script>
-<script src="common.js?v=38"></script>
-<script src="skeleton.js?v=38"></script>
-<script src="clips.js?v=38"></script>
-<script src="charts.js?v=38"></script>
-<script src="findings.js?v=38"></script>
-<script src="attention.js?v=38"></script>
-<script src="drillstory.js?v=38"></script>
+<script src="demo-data.js?v=39"></script>
+<script src="data.js?v=39"></script>
+<script src="common.js?v=39"></script>
+<script src="skeleton.js?v=39"></script>
+<script src="clips.js?v=39"></script>
+<script src="charts.js?v=39"></script>
+<script src="findings.js?v=39"></script>
+<script src="attention.js?v=39"></script>
+<script src="drillstory.js?v=39"></script>
 </head>
 <body>
 <div class="app">
@@ -92,20 +92,23 @@
 
       <section class="page-section" data-part>
         <div class="sec-head"><h3 class="sec-title">The squad</h3><span class="soft" id="squadNote"></span></div>
-        <div class="filter-bar"><div class="segment" role="group" aria-label="What to show" id="showSeg"></div><span class="pb-chips" id="tableChips" hidden><span class="fb-sep"></span><span class="fchips" role="group" aria-label="Position" id="roleChips"></span></span><span class="pb-picks"><span id="measPick"></span><span id="viewPick"></span></span></div>
+        <div class="filter-bar"><div class="segment" role="group" aria-label="What to show" id="showSeg"></div><span class="pb-picks"><span id="measPick"></span><span id="viewPick"></span></span></div>
         <div id="boards">
           <div class="pb-top"><div><h4 class="sub-title" id="boardTitle"></h4><span class="soft" id="boardSub"></span></div><span class="soft" id="boardScale"></span></div>
           <div class="grid" id="boardGrid"></div>
           <p class="chart-note snap-note" id="boardNote"></p>
         </div>
         <div id="tableBox" hidden>
+          <div class="fchips vt-chips" role="group" aria-label="Position" id="roleChips"></div>
+          <p class="chart-note vt-key" id="barKey">Bars compare players within each column; each column has its own scale.</p>
           <div class="heat-key" id="heatKey" hidden><span class="soft">Shaded by how far each angle is from the player’s own normal</span><span class="heat h1">over 3°</span><span class="heat h2">5° or more</span><span class="heat h3">8° or more, changed</span></div>
           <div class="table-wrap squad-wrap">
-            <table class="dtable">
+            <table class="dtable vt">
               <thead id="squadHead"></thead>
               <tbody id="squadBody"></tbody>
             </table>
           </div>
+          <p class="chart-note snap-note" id="tableNote"></p>
         </div>
       </section>
     </section>
@@ -113,6 +116,6 @@
 </div>
 
 
-<script src="sessions.js?v=38"></script>
+<script src="sessions.js?v=39"></script>
 </body>
 </html>

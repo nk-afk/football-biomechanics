@@ -1069,8 +1069,7 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 /* NEW COMPONENT: position boards (.pb-*) — propose for the design system ---
    One measure, ranked inside each position, on one scale. Grey bars; blue is
    the player who changed from normal. The mark on a bar is their own normal. */
-.pb-chips{display:inline-flex;align-items:center;gap:var(--label-gap)}
-.pb-chips[hidden],#measPick[hidden]{display:none}
+#measPick[hidden]{display:none}
 .pb-picks{display:flex;gap:var(--label-gap);margin-left:auto}
 .pb-top{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);margin:var(--space-5) 0 var(--space-4)}
 .pb-top .sub-title{margin:0;font-size:var(--text-lg)}
@@ -1090,6 +1089,57 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .pb-row.flag .pb-bar i{background:var(--series-blue)}
 .pb-bar u{position:absolute;top:-3px;width:2px;height:11px;margin-left:-1px;border-radius:1px;background:var(--text-strong);box-shadow:0 0 0 1px var(--bg-surface)}
 .pb-none{grid-column:1 / -1;margin-top:var(--space-1);font-size:var(--text-xs);color:var(--text-soft)}
+
+/* NEW COMPONENT: visual table (.vt on a .dtable) — propose for the design system ---
+   Every measure at once. The columns that matter most are bold with a bar under the
+   number, each column on its own scale. Grey bars; blue is the player who changed
+   from normal, as on the position boards. The arrow opens that player's drills. */
+.vt-chips{margin-bottom:var(--space-4)}
+.vt-chips .fchip{height:28px;padding:0 14px;border-color:transparent;border-radius:var(--radius-pill);background:var(--bg-surface)}
+.vt-chips .fchip.active{background:#27282B;color:var(--text)}     /* same grey as the chosen tab */
+.vt-key{margin:0 0 var(--space-3)}
+.vt-key[hidden]{display:none}
+.squad-wrap:has(.vt){padding:var(--space-2)}
+.squad-wrap .vt th{height:44px;border-bottom:0;white-space:nowrap;vertical-align:middle}
+.squad-wrap .vt.long th{height:auto;padding-top:var(--space-3);padding-bottom:var(--space-2);white-space:normal;vertical-align:bottom}     /* movement and biomechanics: long names wrap */
+.squad-wrap .vt tr > :first-child{padding-left:var(--space-4)}
+.squad-wrap .vt tr > :last-child{padding-right:var(--space-4)}
+.vt-u{text-transform:none;white-space:nowrap}
+.vt-lr{display:block;font-weight:var(--weight-medium);letter-spacing:0;text-transform:none}
+.vt th .sort-ic{margin-left:2px}
+.vt td{position:relative;height:56px;border-bottom:0;font-size:var(--text-md);color:var(--text)}
+.vt td::after{content:"";position:absolute;right:0;bottom:0;left:0;height:1px;background:var(--separator)}     /* hairlines stop at the text, the row fill does not */
+.vt td:first-child::after{left:var(--space-4)}.vt td:last-child::after{right:var(--space-4)}
+.vt tr > :first-child{border-radius:var(--radius-sm) 0 0 var(--radius-sm)}.vt tr > :last-child{border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.vt td.quiet{color:var(--text-muted)}
+.vt .pc-ava{width:34px;height:34px;font-size:var(--text-eyebrow)}
+.vt .pc-name{font-size:var(--text-md)}
+.vt .pc-sub em{font-style:normal}
+.vt .pc-sub .review{color:var(--status-review)}.vt .pc-sub .partial{color:var(--status-partial)}.vt .pc-sub .plan{color:var(--status-plan)}
+.vt :is(th,td).has-bar{min-width:84px}
+.vt td.has-bar b{display:block;font-size:var(--text-md);font-weight:var(--weight-bold);line-height:1.2;color:var(--text-strong)}
+.vt-bar{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--track);overflow:hidden}
+.vt-bar i{display:block;height:100%;border-radius:2px;background:#7C7C85}
+.vt tbody tr.flag td{background:var(--state-selected)}
+.vt tbody tr.flag .vt-bar i{background:var(--series-blue)}
+.vt tbody tr.clickable:hover{background:none}
+.vt tbody tr.clickable:hover td{background:var(--state-hover)}
+.vt tbody tr.flag:hover td{background:#27282B}
+.squad-wrap .vt .vt-act{width:44px;padding-left:0;text-align:right}
+.vt-open{width:28px;height:28px;color:var(--text-soft);background:none}
+.vt-open i{transition:transform var(--dur-fast) var(--ease)}
+.vt-open[aria-expanded="true"] i{transform:rotate(180deg)}
+.vt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.vt tr.is-open td::after,.vt tr.vt-sub:not(.last) td::after{display:none}
+.vt tr.vt-sub:hover{background:none}
+.vt tr.vt-sub td{height:34px;padding-top:0;padding-bottom:0;font-size:var(--text-sm);color:var(--text-muted)}
+.vt tr.vt-sub.last td{height:44px;padding-bottom:10px}
+.squad-wrap .vt tr.vt-sub td:first-child{padding-left:calc(var(--space-4) + 34px + var(--space-3))}
+.vt tr.vt-sub b{font-weight:var(--weight-bold);color:var(--text-strong)}
+.vt .squad-foot td{border-top:0;font-weight:var(--weight-semibold);color:var(--text-muted)}
+.vt .squad-foot td:first-child{font-weight:var(--weight-bold);color:var(--text)}
+.vt .squad-foot td::after{display:none}
+.vt .squad-foot:hover{background:none}
 
 /* page title in the header row, on the same centre line as the logo beside it */
 .app-header.titled{justify-content:space-between;margin-top:calc((var(--sidebar-logo-h) - var(--header-h)) / 2);margin-bottom:0}
