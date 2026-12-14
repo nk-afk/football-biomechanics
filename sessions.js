@@ -52,6 +52,8 @@
     $('sumNote').textContent = all ? 'Squad averages and individual extremes' : F.join(St.has(cur) ? B.DRILL[cur].key : F.join('Squad averages', B.DRILL[cur].format), L.length < B.players.length ? L.length + ' of ' + B.players.length + ' players' : null);
     var side = $('kpiSide'); $('kpis').hidden = all || !!side; $('kpis').innerHTML = ''; $('averages').hidden = !all; $('averages').innerHTML = all ? averages(L, t) : '';       // beside the video, unless key moments sit there
     if (all) return;
+    $('kpis').className = St.has(cur) ? 'po' : 'kpis';
+    if (St.has(cur)) { $('kpis').innerHTML = physical(L, t); return; }
     (side || $('kpis')).innerHTML = [
       { n: F.num(Math.round(avg(L, 'distance'))), label: 'Distance, m', sub: 'per player' },
       { n: Math.round(avg(L, 'above')), label: 'Above 19.8 km/h, m', sub: 'per player' },
@@ -60,6 +62,18 @@
       { n: n1(avg(L, 'hi')), label: 'High-intensity cuts', sub: 'per player' },
       { n: n1(t.m.topSpeed), label: 'Top speed, km/h', sub: t.p.name + ' ' + U.drill(B.DRILL[cur]) }
     ].map(function (k) { return '<div class="kpi"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div><div class="kpi-sub">' + k.sub + '</div></div>'; }).join('');
+  }
+  /* a drill with a story: the same six numbers as three questions. Blue is high-speed running, in the distance and on the speed line */
+  function physical(L, t) {
+    var far = Math.round(avg(L, 'distance')), fast = Math.round(avg(L, 'above')), share = 100 * fast / far, HS = 19.8, MAX = 40, at = function (v) { return (100 * v / MAX).toFixed(1) + '%'; };
+    var acts = [['Accelerations + decelerations', avg(L, 'ad'), 0], ['Changes of direction', avg(L, 'cod'), 0], ['High-intensity cuts', avg(L, 'hi'), 1]], top = boardTop(Math.max.apply(null, acts.map(function (a) { return a[1]; })));
+    var card = function (q, sub, body, note) { return '<div class="card span-4 po-card"><div><h4 class="po-q">' + q + '</h4><span class="soft">' + sub + '</span></div>' + body + '<p class="po-note">' + note + '</p></div>'; };
+    return '<div class="sec-head"><h3 class="sec-title">Physical output</h3><span class="soft">' + F.join('Squad averages per player', B.DRILL[cur].min + ' min') + '</span></div><div class="grid">' +
+      card('How far?', 'Average per player', '<div><div class="po-big">' + F.num(far) + ' <small>m</small></div><span class="po-k">Total distance</span></div><div class="po-far"><span class="po-col" aria-hidden="true"><i style="height:' + share.toFixed(1) + '%"></i></span>' +
+        '<span class="po-of"><b>' + F.num(fast) + ' m</b><span>Above ' + HS + ' km/h</span><span>' + share.toFixed(1) + '% of the total</span></span></div>', 'High-speed distance is part of the total.') +
+      card('How many actions?', 'Average per player', '<div class="po-acts">' + acts.map(function (a) { var w = (100 * a[1] / top).toFixed(1) + '%'; return '<div class="po-act"><span>' + a[0] + '</span><b>' + (a[2] ? n1(a[1]) : Math.round(a[1])) + '</b><span class="po-line" aria-hidden="true"><i style="width:' + w + '"></i></span></div>'; }).join('') + '</div>', 'Same scale for all three: 0–' + top + ' per player.') +
+      card('How fast?', 'Fastest player', '<div><div class="po-big">' + n1(t.m.topSpeed) + ' <small>km/h</small></div><a class="po-who" href="' + U.playerUrl(t.p.id) + '&g=running&s=load"><b>' + t.p.name + '</b><span>' + t.p.pos + '</span></a></div>' +
+        '<div class="po-speed"><div class="po-axis" aria-hidden="true"><span class="zone" style="left:' + at(HS) + '"></span><span class="now" style="left:' + at(t.m.topSpeed) + '"></span></div><div class="po-ticks" aria-hidden="true">' + [0, 10, 20, 30, 40].map(function (v) { return '<i style="left:' + at(v) + '">' + v + '</i>'; }).join('') + '</div></div>', 'Blue is high-speed running, above ' + HS + ' km/h, as in How far?') + '</div>';
   }
   function averages(L, t) {
     var dist = avg(L, 'distance'), fast = avg(L, 'above');
