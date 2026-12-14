@@ -26,9 +26,17 @@
   --ink-470:#353537;   /* quiet chart bar             */
   --ink-400:#404042;   /* disabled line               */
   --ink-420:#48484A;   /* outline pill                */
+  --state-selected:#1F1F23;   /* chosen item: nav, tabs, chips, rows */
   --state-pressed:#343436;
   --grey-400:#71717A;  /* captions: as readable on the lighter card as before */
 }
+
+/* one selected grey everywhere. The strip behind a tab group is the card colour (the page colour inside a card),
+   so the chosen tab stands out from it exactly as Sessions does in the nav bar */
+.nav-item.active,.segment .tab.active,.fchip.active,.chip-btn.on{background:var(--state-selected)}
+.chip-btn.on{border-color:var(--state-selected)}
+.segment{background:var(--bg-surface)}
+.card .segment{background:var(--bg-page)}
 
 /* Page layout ------------------------------------------------------------ */
 .sample-note{margin-bottom:var(--grid-gap)}
