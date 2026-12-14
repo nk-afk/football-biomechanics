@@ -106,22 +106,11 @@
   }
   function markRow() { [].forEach.call(momRows.querySelectorAll('[data-key]'), function (b) { b.classList.toggle('active', b.dataset.key === hero.state.key); }); }
 
-  /* ---- Top speed today: the number, how close to the player's own best, what they were doing, and the run itself.
-     The whole card opens the run; the picture is a button, so the keyboard can too ---- */
-  function topSpeed(m, e) {
-    var w = Math.min(100, m.pctPeak), watch = 'data-watch="' + e.i + '" data-area="running" data-m="top_speed"';
-    return '<div class="card tsp" ' + watch + '><div class="tsp-now"><span class="eyebrow">Top speed today</span><div><b>' + val(m.topSpeed, '', 1).trim() + '</b> km/h</div></div>' +
-      '<div class="tsp-best"><b>' + m.pctPeak + '% of own best</b><div class="tsp-bar" aria-hidden="true"><i style="width:' + w + '%"></i></div><span class="tsp-full">Own best · ' + val(m.peak, 'km/h', 1) + '</span><span>' + F.num(m.distance) + ' m covered today</span></div>' +
-      '<div class="tsp-what"><b>' + m.topSpeedIn.name + '</b><span>' + e.what + '</span></div>' +
-      '<button class="clip-stage" type="button" ' + watch + ' aria-label="Watch the run"><img class="clip-img" src="' + window.BioStills.of('running', e) + '" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-dur">' + F.clock(window.BioMoments.actions.running.duration) + '</span></button></div>';
-  }
-
-  /* ---- One headline above the tabs: Movement & load and Drills lead with their own number and its drill. ---- */
+  /* ---- One headline above the tabs: Drills leads with its own number and its drill. ---- */
   function renderFocus(g) {
     var el = document.getElementById('focus'), m = B.movement(pl), o;
-    el.hidden = (g !== 'running' && g !== 'drills') || !pl.gps || (g === 'running' && current.id === 'movement');   // Movement shows top speed in its own first card
+    el.hidden = g !== 'drills' || !pl.gps;
     if (el.hidden) { el.innerHTML = ''; return; }
-    if (g === 'running') { el.innerHTML = topSpeed(m, Fd.runRep(pl)); return; }
     o = { n: m.adMin.toFixed(1), unit: 'acc + dec per min', what: 'Hardest drill minute for minute ' + U.drill(m.adMinIn, { long: true, tip: false }) + ' <span class="soft">accelerations and decelerations, session average ' + m.avgAdMin.toFixed(1) + '</span>', icon: 'arrow-right', next: 'Open ' + m.adMinIn.name, attr: 'data-drill="' + m.adMinIn.id + '"' };
     el.innerHTML = '<div class="card fl-list"><a class="fl-row fl-self" href="#" ' + o.attr + '><span class="fl-media"><span class="fl-num"><b>' + o.n + '</b><span>' + o.unit + '</span></span></span><span class="fl-body"><span class="fl-what">' + o.what + '</span><span class="fl-do"><i class="ph ph-' + o.icon + '"></i>' + o.next + '</span></span><i class="ph ph-caret-right chev"></i></a></div>';
   }

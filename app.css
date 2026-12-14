@@ -540,24 +540,10 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 /* ---- Needs a look · NEW COMPONENT (.fl-list) — propose for the design system --------------------
    One clickable row per player who needs a look: clip (or the load number), his one headline with the
    number and his usual range, what to do, then his status. Red only for "outside his range". */
-/* NEW COMPONENT: top speed card (.tsp-*) — propose for the design system: one number, its share of the player's own best, what they were doing, the clip */
-.tsp{display:grid;grid-template-columns:auto minmax(150px,1.1fr) minmax(150px,1fr) 248px;gap:var(--space-6);align-items:center;padding:var(--space-3) var(--space-3) var(--space-3) var(--space-5);cursor:pointer;transition:background var(--dur-fast) var(--ease)}
-.tsp:hover{background:var(--state-hover)}
-.tsp:hover .clip-play{background:rgba(17,24,39,.72)}
-.tsp > div{align-self:stretch;display:flex;flex-direction:column;padding:var(--space-2) 0;min-width:0}
-.tsp > div > b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text)}
-.tsp > div > span:not(.eyebrow){font-size:var(--text-sm);color:var(--text-muted);font-variant-numeric:tabular-nums}
-.tsp-now > div{margin:auto 0;font-size:var(--text-base);color:var(--text-muted);white-space:nowrap}
-.tsp-now div b{margin-right:var(--space-1);font-size:40px;font-weight:var(--weight-bold);line-height:1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+/* top speed as a share of the player's own best: the mark at the end is the best */
 .tsp-bar{position:relative;height:8px;margin-top:var(--space-4);border-radius:calc(4px * var(--smooth));background:var(--track)}
 .tsp-bar i{display:block;height:100%;border-radius:calc(4px * var(--smooth));background:var(--series-blue)}
 .tsp-bar::after{content:"";position:absolute;right:0;top:-6px;width:2px;height:20px;border-radius:calc(1px * var(--smooth));background:var(--text-muted)}
-.tsp > div > .tsp-full:not(.eyebrow){align-self:flex-end;margin-top:var(--space-3);font-size:var(--text-xs);color:var(--text-soft)}
-.tsp-best > span:last-child{margin-top:auto}
-.tsp > .tsp-what{padding-left:var(--space-6);border-left:1px solid var(--separator)}
-.tsp-what > span{margin-top:var(--space-1)}
-.tsp > .clip-stage{appearance:none;width:100%;padding:0;border:0;cursor:pointer}
-.tsp > .clip-stage:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .fl-list{padding:0}
 .fl-row:first-child{border-top-left-radius:var(--radius-md);border-top-right-radius:var(--radius-md)}
 .fl-row:last-child{border-bottom-left-radius:var(--radius-md);border-bottom-right-radius:var(--radius-md)}
@@ -789,6 +775,47 @@ a.drill-card{text-decoration:none}
 .mv-cut-what .btn{margin-top:var(--space-3);text-decoration:none}
 .mv-cut .pf-fact dd{font-size:var(--text-md);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
 .rf-ring{fill:none;stroke:var(--text-strong);stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
+/* NEW COMPONENT: the Load tab (.ld-*), from the user's own design (14 Dec) — propose for the design system: a headline, then bars by drill.
+   Grey bars, blue for the drill with the most and for fast running */
+.ld-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:var(--space-10)}
+.ld-work > div + div{padding-left:var(--space-10);border-left:1px solid var(--separator)}
+.ld-work > div{display:flex;flex-direction:column;min-width:0}
+.ld-norm{margin:var(--space-3) 0 var(--space-5);font-size:var(--text-base);color:var(--text-muted)}
+.ld-work .ld-facts{padding-top:var(--space-4);border-top:1px solid var(--separator)}
+.ld-facts{display:flex;gap:var(--space-6);margin-top:auto;font-size:var(--text-base);color:var(--text-muted)}
+.ld-facts span + span{padding-left:var(--space-6);border-left:1px solid var(--separator)}
+.ld-facts b{margin-right:var(--space-1);font-size:var(--text-2xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.ld-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--grid-gap)}
+.ld-card{display:flex;flex-direction:column;gap:var(--space-5);padding:var(--space-6);min-width:0}
+.ld-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);font-size:var(--text-sm)}
+.ld-head .sub-title{margin:0}
+.ld-bars{display:flex;flex-direction:column;gap:var(--space-5)}
+.ld-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--space-2) var(--space-3);font-size:var(--text-base);color:var(--text)}
+.ld-bar .soft{font-size:var(--text-sm)}
+.ld-v{grid-column:2;grid-row:1;font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.ld-track{grid-column:1 / -1;grid-row:2;height:8px;border-radius:calc(4px * var(--smooth));background:var(--track);overflow:hidden}
+.ld-track i{display:block;height:100%;min-width:3px;border-radius:calc(4px * var(--smooth));background:var(--text-faint)}
+.ld-bar.top .ld-track i{background:var(--series-blue)}
+.ld-inline .ld-bars{gap:var(--space-3);margin-top:var(--space-3)}
+.ld-inline .ld-bar{grid-template-columns:150px minmax(0,1fr) 44px;align-items:center;font-size:var(--text-sm)}
+.ld-inline .ld-track{grid-column:2;grid-row:1}
+.ld-inline .ld-v{grid-column:3;text-align:right}
+.ld-card .ld-facts{margin-top:0}
+.ld-foot{margin:auto 0 0;padding-top:var(--space-4);border-top:1px solid var(--separator);font-size:var(--text-sm);line-height:var(--leading-normal);color:var(--text-muted)}
+.ld-foot b{font-weight:var(--weight-semibold);color:var(--text)}
+.ld-work .ld-foot{margin-top:var(--space-5)}
+.ld-all{padding:0}
+.ld-all summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-5) var(--space-6);border-radius:var(--radius-md);cursor:pointer;list-style:none;transition:background var(--dur-fast) var(--ease)}
+.ld-all summary::-webkit-details-marker{display:none}
+.ld-all summary:hover{background:var(--state-hover)}
+.ld-all summary:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ld-all summary .sub-title{display:block;margin:0 0 var(--space-1)}
+.ld-all summary i{font-size:var(--text-lg);color:var(--text-muted);transition:transform var(--dur-fast) var(--ease)}
+.ld-all[open] summary i{transform:rotate(180deg)}
+.ld-all .rpt-tablewrap{padding:0 var(--space-6)}
+.ld-all td:first-child{white-space:nowrap}
+.ld-all[open]{padding-bottom:var(--space-5)}
+.ld-all .chart-note{margin:var(--space-3) var(--space-6) 0}
 /* NEW COMPONENT: cuts on a football pitch (.rc-field). Field lines as in the design system's .pitch-panel */
 .rc-field{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .rc-field .fchips{gap:6px;margin-bottom:var(--space-1)}
@@ -1150,6 +1177,7 @@ button.kn-hit:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
    Rates as a share of a match (.mb-*). Name, bar and number share one centre
    line; the amber line at 100% runs through every row.                     */
 .match-card{padding:var(--space-5)}
+.match-card.flush{padding:0}
 .match-card .row-title{display:block;margin-bottom:var(--space-5);font-size:var(--text-lg)}
 .mb-box{container-type:inline-size}
 .mb{display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(44px,max-content);column-gap:var(--space-3);align-items:center}

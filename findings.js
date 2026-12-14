@@ -133,17 +133,58 @@ window.BioFindings = (function () {
     return { id: 'load', group: 'running', area: 'running', tab: 'Load', q: 'How much work was it, and which drill cost the most?', level: 'normal',
       a: m.distanceIn.name + ' carried the most distance, ' + Math.round(100 * peak(by, 'distance').distance / m.distance) + '% of the session, and ' + (m.aboveIn === m.distanceIn ? '' : m.aboveIn.name + ' ') + 'the most high-speed running. Minute for minute, ' + m.adMinIn.name + ' had the most accelerations and decelerations.' +
         (g && has(g.mpm) ? ' The two game drills ran at ' + g.mpm + '% of match pace.' : ''),
-      body: function () {
-        var bd = bold(by, 'distance'), bm = bold(by, 'mpm'), ba = bold(by, 'above'), bs = bold(by, 'sprint'), bx = bold(by, 'adMin');
-        return kpis([{ n: n0(m.distance), label: 'Distance, m', most: m.distanceIn }, { n: n0(m.above), label: 'Above 19.8 km/h, m', most: m.aboveIn }, { n: m.sprints, label: 'Sprints', most: m.sprintsIn },
-                     { n: m.accels + ' / ' + m.decels, label: 'Accelerations / decelerations', most: m.decelsIn }, { n: m.avgMpm, label: 'm per min', sub: 'whole session' }]) +
-          block('Distance in each speed band', C.bands({ unit: 'm', parts: bandParts(m.bands, by) }), 'The tag on each band is the drill where the player covered the most of it.') +
-          '<div class="rpt-two">' + block('Metres per minute in each drill', C.drillRows({ unit: '', dp: 0, rows: by.map(function (x) { return { drill: x.drill, v: x.mpm, sub: x.min + ' min' }; }) })) +
-          (g ? block('10v10 and 11v11 against a match', C.drillRows({ unit: '%', dp: 0, rows: [{ label: 'Metres per minute', v: g.mpm }, { label: 'High-speed running per minute', v: g.hs }, { label: 'Accelerations and decelerations per minute', v: g.ad }].filter(function (r) { return has(r.v); }) }), '100% is this player’s match reference for the same time on the pitch.') : '') + '</div>' +
-          block('Load, drill by drill', table(['Drill', 'Minutes', 'Distance, m', 'm per min', 'Above 19.8 km/h, m', 'Sprint, m', 'Sprints', 'Accelerations', 'Decelerations', 'Acc + dec per min'], by.map(function (x) {
-            return { drill: x.drill.id, cells: [x.drill.name, x.min, bd(x, n0(x.distance)), bm(x, x.mpm), ba(x, n0(x.above)), bs(x, n0(x.sprint)), x.sprints, x.accels, x.decels, bx(x, n2(x.adMin))] }; })),
-            'The highest in each column is in bold. Accelerations and decelerations are efforts beyond 3 m/s².');
-      } };
+      page: true, body: function () { return workPart(p, m, by) + fromPart(m, by) + matchPart(p, m, by, g) + allPart(by); } };
+  }
+
+  /* Load, card by card, each number beside the player's normal where there is one. No status colour: no limit for load has been agreed.
+     Bars: blue = the drill with the most, or fast running; grey = the rest. Amber stays with the match line */
+  function bars(rows) {                                                                        // [{ label, v, text, sub, top, of }] · of = the number a full bar stands for
+    var max = Math.max.apply(null, rows.map(function (r) { return r.of || r.v || 0; })) || 1;
+    return '<div class="ld-bars">' + rows.map(function (r) {
+      return '<div class="ld-bar' + (r.top ? ' top' : '') + '"><span class="ld-k">' + r.label + (r.sub ? ' <span class="soft">' + r.sub + '</span>' : '') + '</span><span class="ld-track" aria-hidden="true"><i style="width:' + (100 * (r.v || 0) / max).toFixed(1) + '%"></i></span><b class="ld-v">' + or(r.text) + '</b></div>';
+    }).join('') + '</div>';
+  }
+  function byDrill(by, k, text, sub) { var t = peak(by, k); return bars(by.map(function (x) { return { label: x.drill.name, sub: sub && sub(x), v: x[k], text: text(x[k]), top: x === t && x[k] > 0 }; })); }
+  function ldCard(title, unit, inner, foot) { return '<div class="card ld-card"><div class="ld-head"><h3 class="sub-title">' + title + '</h3>' + (unit ? '<span class="soft">' + unit + '</span>' : '') + '</div>' + inner + (foot ? '<p class="ld-foot">' + foot + '</p>' : '') + '</div>'; }
+  function pairOf(title, a, b) { return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">' + title + '</h2></div><div class="ld-two">' + a + b + '</div></section>'; }
+  function share(by, k, total) { return Math.round(100 * peak(by, k)[k] / total) + '%'; }
+
+  function workPart(p, m, by) {
+    var b = m.bands, nd = normSub(p, 'dist', 'm', 0), nh = normSub(p, 'hs', 'm', 0);
+    return part('Session workload', '', '<div class="ld-work"><div><span class="eyebrow">Total distance</span><div class="mv-big"><b>' + n0(m.distance) + '</b> m</div>' +
+        '<p class="row-sub ld-norm">' + F.join(nd && nd.charAt(0).toUpperCase() + nd.slice(1), share(by, 'distance', m.distance) + ' covered in ' + m.distanceIn.name) + '</p>' +
+        '<div class="ld-facts"><span><b>' + m.min + '</b> min in drills</span><span><b>' + m.avgMpm + '</b> m per min</span></div></div>' +
+      '<div><h3 class="sub-title">Distance by running speed</h3>' + bars([{ label: 'Under 19.8 km/h', v: b[0] }, { label: 'High speed', sub: '19.8–25.2 km/h', v: b[1], top: true }, { label: 'Sprint', sub: '25.2 km/h and over', v: b[2], top: true }].map(function (r) { r.of = m.distance; r.text = n0(r.v) + ' m'; return r; })) +
+        '<p class="ld-foot">' + n0(m.above) + ' m above 19.8 km/h' + (nh ? ', ' + nh : '') + '.</p></div></div>');
+  }
+  function fromPart(m, by) {
+    var t = peak(by, 'above'), s = m.sprintsIn && peak(by, 'sprints').sprints;
+    var sprints = !m.sprints ? 'No sprints in the session.' : m.sprints === 1 ? '1 sprint in the session, in ' + m.sprintsIn.name + '.' : m.sprints + ' sprints in the session, ' + (s === m.sprints ? 'all' : s) + ' in ' + m.sprintsIn.name + '.';
+    return pairOf('Where the work came from',
+      ldCard('High-speed running by drill', 'm above 19.8 km/h', byDrill(by, 'above', n0), (m.above ? t.drill.name + ' had ' + n0(t.above) + ' of the ' + n0(m.above) + ' m. ' : '') + sprints),
+      ldCard('Pace by drill', 'm per min', byDrill(by, 'mpm', n0, function (x) { return x.min + ' min'; }), m.mpmIn.name + ' was the highest. The session average was ' + m.avgMpm + '.'));
+  }
+  /* what the match comparison says, short of it first */
+  function matchSay(rows) {
+    var name = function (r, i) { return i ? low(r.label) : r.label; }, under = rows.filter(function (r) { return r.v < 100; }), over = rows.filter(function (r) { return r.v >= 100; });
+    var list = function (L, f) { return L.map(f).join(', ').replace(/, ([^,]*)$/, ' and $1'); };
+    if (!under.length) return 'Every measure reached match rate.';
+    return (under.length === 1 ? under[0].label + ' reached only ' + under[0].v + '% of match rate.' : list(under, function (r, i) { return name(r, i) + (i ? ' ' : ' reached ') + r.v + '%'; }) + ' of match rate.') +
+      (over.length ? ' ' + list(over, name) + (over.length > 1 || /s$/.test(over[0].label) ? ' were' : ' was') + ' at or above it.' : '');
+  }
+  function matchPart(p, m, by, g) {
+    var rows = g ? [{ label: 'Distance', v: g.mpm }, { label: 'High-speed running', v: g.hs }, { label: 'Accelerations + decelerations', v: g.ad }].filter(function (r) { return has(r.v); }) : [], na = normSub(p, 'ad', '', 0);
+    var games = by.filter(function (x) { return x.drill.id === 'D2' || x.drill.id === 'D3'; }).map(function (x) { return x.drill.short; }).join(' and ');
+    var efforts = ldCard('Accelerations and decelerations', 'beyond 3 m/s²', '<div class="ld-facts"><span><b>' + m.accels + '</b> accelerations</span><span><b>' + m.decels + '</b> decelerations</span></div>' +
+      '<div class="ld-inline"><span class="eyebrow">Both together, per minute</span>' + byDrill(by, 'adMin', n2) + '</div>', (m.accels + m.decels) + ' in all' + (na ? ', ' + na : '') + '.');
+    return rows.length ? pairOf('Intensity and match context', ldCard('Against a match', games + ', per minute', '<div class="match-card flush">' + C.matchRows(rows) + '</div>', '<b>' + matchSay(rows) + '</b> 100% is this player’s match reference.'), efforts) : pairOf('Intensity', efforts, '');
+  }
+  function allPart(by) {
+    var bd = bold(by, 'distance'), bm = bold(by, 'mpm'), ba = bold(by, 'above'), bs = bold(by, 'sprint'), bx = bold(by, 'adMin');
+    return '<details class="card ld-all page-section"><summary><span><b class="sub-title">Full drill breakdown</b><span class="row-sub">Minutes, distance, speed bands, sprints and effort counts, ' + by.length + (by.length === 1 ? ' drill' : ' drills') + '</span></span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>' +
+      table(['Drill', 'Minutes', 'Distance, m', 'm per min', 'Above 19.8 km/h, m', 'Sprint, m', 'Sprints', 'Acc', 'Dec', 'Acc + dec per min'], by.map(function (x) {
+        return { drill: x.drill.id, cells: [x.drill.name, x.min, bd(x, n0(x.distance)), bm(x, x.mpm), ba(x, n0(x.above)), bs(x, n0(x.sprint)), x.sprints, x.accels, x.decels, bx(x, n2(x.adMin))] }; })) +
+      '<p class="chart-note">Bold marks the highest for distance, m per min, high-speed running, sprint distance and efforts per minute. Acc and dec are accelerations and decelerations beyond 3 m/s². Select a drill to see everything that happened in it.</p></details>';
   }
 
   /* ---- Drills: all of them, then one at a time ------------------------------------------ */
@@ -345,7 +386,7 @@ window.BioFindings = (function () {
       close: s.group === 'biomech', meta: (s.clipTitle.indexOf(e.what) < 0 ? e.what + ' · ' : '') + e.time + ' into the drill', label: 'Watch ' + s.clipTitle }) + '</div>';
   }
   function render(s, ctx) {
-    if (s.page) return s.body(ctx);                                      // Movement draws its own cards
+    if (s.page) return s.body(ctx);                                      // Movement and Load draw their own cards
     return '<article class="rpt" data-section="' + s.id + '"><header class="rpt-head"><div class="rpt-q"><span class="eyebrow">' + s.tab + '</span><h3 class="rpt-title">' + s.q + '</h3></div><div class="rpt-tags">' + U.tag(s.level, { quiet: true }) + '</div></header>' +
       leadOf(s, ctx) + s.body(ctx) +
       (s.clips && s.clips.length ? '<div class="rpt-block"><div class="rpt-bhead"><span class="eyebrow">' + (s.clipsHead || 'Moments to watch') + '</span>' + (s.clipsNote ? '<span class="soft">' + s.clipsNote + '</span>' : '') + '</div><div class="grid rpt-clips">' +
