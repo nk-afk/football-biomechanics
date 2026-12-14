@@ -282,10 +282,17 @@ a.list-row{color:inherit}
   background:var(--bg-page);box-shadow:inset 0 0 0 1px var(--separator);transition:box-shadow var(--dur-fast) var(--ease)}
 .clip:hover .clip-stage{box-shadow:inset 0 0 0 1px var(--border)}
 .clip.active{background:var(--state-selected);box-shadow:0 0 0 var(--space-2) var(--state-selected)}   /* selected = the grey fill, never blue */
-/* the design system's thumbnail play button (.thumb .play): dark circle, filled triangle, always in the centre */
-.clip-play{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;
-  transition:opacity var(--dur-fast) var(--ease)}
-.clip-play::before{content:"";width:14px;height:16px;margin-left:3px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+/* PLAY BUTTON: the one media play control, as defined in the football style guide (.playbtn). A see-through dark circle,
+   a filled white triangle with slightly rounded corners, always in the centre. Large players 56px, cards 44px.
+   The shared dark design system still draws a white, pointed one on its clip player: overridden here for this project. */
+:root{--play-tri:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")}
+.clip-play,.cp-big{position:absolute;inset:0;margin:auto;display:grid;place-items:center;border-radius:50%;background:rgba(17,24,39,.55);transition:background .15s,transform .12s,opacity var(--dur-fast) var(--ease)}
+.clip-play{width:44px;height:44px}
+.cp-big:hover,.clip:hover .clip-play{background:rgba(17,24,39,.72);transform:none}
+.cp-big:active,.clip:active .clip-play{transform:scale(.96)}
+.clip-play::before,.cp-big::before{content:"";width:18px;height:18px;margin-left:2px;background:#fff;clip-path:none;-webkit-mask:var(--play-tri) center/contain no-repeat;mask:var(--play-tri) center/contain no-repeat}
+.cp-big::before{width:24px;height:24px;margin-left:2.5px}
+.clip-player:not(.playing) .cp-play::before{width:16px;height:16px;margin-left:1px;clip-path:none;-webkit-mask:var(--play-tri) center/contain no-repeat;mask:var(--play-tri) center/contain no-repeat}
 .clip.playing .clip-play{opacity:0}
 .clip-moment,.clip-dur{position:absolute;bottom:var(--space-2);font-size:var(--text-eyebrow);color:var(--text-muted);
   background:color-mix(in srgb,var(--bg-page) 70%,transparent);padding:1px 6px;border-radius:var(--radius-sm);font-variant-numeric:tabular-nums}
@@ -300,7 +307,7 @@ a.list-row{color:inherit}
 .clip.row{flex-direction:row;align-items:center;gap:var(--space-3)}
 .clip.row .clip-stage{flex:none;width:132px}
 .clip.row .clip-play{width:28px;height:28px}
-.clip.row .clip-play::before{width:9px;height:11px;margin-left:2px}
+.clip.row .clip-play::before{width:11px;height:11px;margin-left:1px}
 .clip.row .clip-moment{display:none}
 .clip-list{display:flex;flex-direction:column;gap:var(--space-3)}
 
