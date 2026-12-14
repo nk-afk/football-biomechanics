@@ -8,10 +8,10 @@
   U.setNav();
   var Q = new URLSearchParams(location.search), cur = Q.get('drill'); if (!B.DRILL[cur]) cur = 'all';
   var show = ['load', 'movement', 'biomech'].indexOf(Q.get('show')) > -1 ? Q.get('show') : 'load', place = U.placeBack(), was = (place && place.state) || {}, role = was.role || 'all', sort = was.sort || null;
-  /* which session: one line per recorded session. Only the ones with data can be chosen */
+  /* which session: the design system's standard Select, one line per session. Only the ones with data can be chosen */
   $('sessionPick').dataset.value = S.id;
-  $('sessionPick').querySelector('.dd-menu').innerHTML = '<div class="dd-group">Practice sessions</div>' + B.sessions.map(function (x) {
-    return '<button class="dd-opt" type="button" data-value="' + x.id + '"' + (x.ready ? '' : ' disabled') + '>' + F.join(x.type, x.title) + (x.ready ? '' : '<span class="dd-sub">No data yet</span>') + '</button>';
+  $('sessionPick').querySelector('.dd-menu').innerHTML = B.sessions.map(function (x) {
+    return '<button class="dd-opt" type="button" data-value="' + x.id + '"' + (x.ready ? '' : ' disabled') + '>' + F.join(x.type, x.title) + '</button>';
   }).join('');
   window.MeridianDropdown.init($('sessionPick'));
   $('pageSub').textContent = F.join(S.title, B.players.length + ' players', S.minutes + ' min of drills in a ' + S.elapsed + ' min session', S.venue);
