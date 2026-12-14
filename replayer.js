@@ -3,10 +3,11 @@
    ----------------------------------------------------------------------------
    The design-system .clip-player over a close-up of each moment of the rep (stillvideo.js), with the body lines
    and one measure drawn on (posed.js). Playing runs through the moments; a measure shows at the moment it is
-   taken. "Show normal pose" adds where the player's normal is.
+   taken. The angles are off until "Show angles" is switched on or a measure is chosen; "Show normal pose" then adds
+   where the player's normal is.
 
-   var hero = BioReplay.create(hostEl, { pl, area, i, key, onChange, onMoment })
-     hero.load({ area, i, key })   switch rep / area (rebuilds the player when needed)
+   var hero = BioReplay.create(hostEl, { pl, area, i, key, angles, onChange, onMoment })
+     hero.load({ area, i, key, angles })   switch rep / area (rebuilds the player when needed)
      hero.select(key)              show another measure (jumps to its moment and its view)
      hero.go(i)                    another rep, same measure
      hero.seekMoment(moment)       another moment of the same rep · hero.pause()
@@ -16,9 +17,9 @@ window.BioReplay = (function () {
   var B = window.BIO, T = window.BioMoments, U = window.BioUI;
 
   function create(host, ctx) {
-    var st = { pl: ctx.pl, area: null, i: 0, key: null, view: 'side', moment: null, ghost: true }, rows = [], byKey = {}, built = null, video = null, pic = null, tag = null, hint = null, drawn = '';
-    host.innerHTML = '<div class="replay-bar"><div class="segment rp-views"></div><label class="switch rp-ghost"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show normal pose</label></div><div class="rp-slot"></div>';
-    var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot'), ghostSw = host.querySelector('.rp-ghost'), VIEW = { side: 'Side-on', front: 'Front-on' };
+    var st = { pl: ctx.pl, area: null, i: 0, key: null, view: 'side', moment: null, angles: !!ctx.angles, ghost: true }, rows = [], byKey = {}, built = null, video = null, pic = null, tag = null, hint = null, drawn = '';
+    host.innerHTML = '<div class="replay-bar"><div class="segment rp-views"></div><div class="rp-switches"><label class="switch rp-ghost"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show normal pose</label><label class="switch"><input type="checkbox" class="rp-angles-sw"><span class="track"></span>Show angles</label></div></div><div class="rp-slot"></div>';
+    var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot'), ghostSw = host.querySelector('.rp-ghost'), anglesSw = host.querySelector('.rp-angles-sw'), VIEW = { side: 'Side-on', front: 'Front-on' };
 
     function n() { return rows.length ? rows[0].events.length : 0; }
     function levelOf(r, i) { i = i === undefined ? st.i : i; return r.def.unit === '°' && U.outside(r.events[i], r.rangeFor(rows.meta[i].foot)) ? 'outside' : 'normal'; }   // speeds follow the drill: only movement is judged
@@ -50,16 +51,17 @@ window.BioReplay = (function () {
       if (moved && ctx.onMoment) ctx.onMoment(cur);
     }
     function draw() {
-      var e = rows.meta[st.i], r = byKey[st.key], goal = momentOf(st.key), at = goal.key === st.moment, sig = [st.i, st.key, st.view, st.moment, st.ghost].join('|');
+      var e = rows.meta[st.i], r = byKey[st.key], goal = momentOf(st.key), at = goal.key === st.moment, sig = [st.i, st.key, st.view, st.moment, st.angles, st.ghost].join('|');
       if (sig === drawn) return; drawn = sig;                                                             // a frame where nothing changed
       var V = T.actions[st.area].views, show = at && valued(r), nm = show && r.def.unit === '°' ? r.normalFor(e.foot) : null;
-      ghostSw.style.display = r.def.unit === '°' && B.has(r.normalFor(e.foot)) ? '' : 'none';                // nothing to compare with yet
+      anglesSw.checked = st.angles; slot.firstChild.classList.toggle('angles', st.angles);
+      ghostSw.style.display = st.angles && r.def.unit === '°' && B.has(r.normalFor(e.foot)) ? '' : 'none';                // nothing to compare with yet
       seg.hidden = V.length < 2;
       seg.innerHTML = V.length < 2 ? '' : V.map(function (v) { return '<button class="tab' + (v === st.view ? ' active' : '') + '" type="button" data-view="' + v + '" aria-pressed="' + (v === st.view) + '">' + VIEW[v] + '</button>'; }).join('');
-      pic.innerHTML = window.BioPosed.svg({ area: st.area, e: e, moment: st.moment, view: st.view, key: show ? st.key : null, text: show ? U.read(r.def, r.events[st.i]) : '', lead: st.key, crop: 'wide',
+      pic.innerHTML = window.BioPosed.svg({ area: st.area, e: e, moment: st.moment, view: st.view, key: show ? st.key : null, text: show ? U.read(r.def, r.events[st.i]) : '', lead: st.key, crop: 'wide', plain: !st.angles,
         normal: st.ghost && B.has(nm) ? { off: r.events[st.i] - nm, text: (st.pl.rtp ? 'before injury ' : 'normal ') + U.norm(nm, r.def.unit, r.def.dp) } : null });
       tag.textContent = e.drill.name + ' · ' + T.one(st.area, st.moment).label.toLowerCase();
-      hint.hidden = at || !valued(r);
+      hint.hidden = !st.angles || at || !valued(r);
       hint.innerHTML = '<i class="ph ph-crosshair"></i>Go to ' + goal.label.toLowerCase() + ' to see ' + r.def.label.toLowerCase();
     }
     function show() {
@@ -75,6 +77,7 @@ window.BioReplay = (function () {
       if (T.viewFor(st.area, st.key) !== v || byKey[st.key].def.unit !== '°') { var r = rows.filter(function (x) { return x.def.unit === '°' && T.viewFor(st.area, x.def.key) === v; }).sort(function (a, c) { return valued(c) - valued(a); })[0]; if (r) st.key = r.def.key; }
       aim(st.key); show();
     });
+    anglesSw.addEventListener('change', function () { st.angles = anglesSw.checked; draw(); });
     host.querySelector('.rp-ghost-sw').addEventListener('change', function (ev) { st.ghost = ev.target.checked; draw(); });
 
     var api = {
@@ -82,8 +85,9 @@ window.BioReplay = (function () {
       rows: function () { return rows; },
       row: function (key) { return byKey[key || st.key]; },
       count: n, levelOf: levelOf, momentOf: momentOf,
-      load: function (o) { if (o.area) st.area = o.area; if (o.key) st.key = o.key; if (o.i !== undefined && o.i !== null) st.i = +o.i; data(); aim(st.key); show(); },
-      select: function (key) { aim(key); show(); },
+      load: function (o) { if (o.angles) st.angles = true; if (o.area) st.area = o.area; if (o.key) st.key = o.key; if (o.i !== undefined && o.i !== null) st.i = +o.i; data(); aim(st.key); show(); },
+      select: function (key) { st.angles = true; aim(key);                                                   // choosing a measure is asking to see it
+         show(); },
       go: function (i) { st.i = Math.max(0, Math.min(n() - 1, i)); show(); },
       pause: function () { if (video) video.pause(); },
       phases: function () { return T.actions[st.area].moments; },

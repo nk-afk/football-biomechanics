@@ -98,6 +98,7 @@ window.BioStory = (function () {
         : '';
       [].forEach.call(host.querySelectorAll('[data-moment]'), function (b) { var on = m && +b.dataset.moment === i; b.classList.toggle('active', !!on); if (b.classList.contains('st-row')) b.setAttribute('aria-pressed', !!on); });
     }
+    host.addEventListener('play', function () { if (cur !== null) show(null); }, true);       // playing leaves a key moment's picture
     host.addEventListener('click', function (e) {
       var b = e.target.closest('[data-moment]');
       if (b) { var i = +b.dataset.moment; show(cur === i && b.classList.contains('st-row') ? null : i); return; }

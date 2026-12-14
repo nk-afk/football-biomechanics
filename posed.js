@@ -1,10 +1,11 @@
 /* ============================================================================
    A player up close with the body lines and ONE measure drawn on · NEW COMPONENT (.posed)
    ----------------------------------------------------------------------------
-   BioPosed.svg({ area, e, moment, view, key, text, crop, normal, lead })  → SVG
+   BioPosed.svg({ area, e, moment, view, key, text, crop, normal, lead, plain })  → SVG
      e         the rep (data.js): its drill, action and leg choose the picture (stills.js)
      key, text the measure to draw and its value as shown everywhere else on the page
      crop      'wide' (16:9, the large one) · 'card' (16:9, small) · 'tile' (4:5) · 'pair' (4:3)
+     plain     true = the picture alone
      normal    { off, text }: also draws the player's normal, off degrees back from today's angle (the large one only)
      lead      the measure chosen for the rep, when this moment has none of its own (keeps a row facing one way)
    Joints: poses.js. The value is always the rep's own number, so it agrees with the panel beside it.
@@ -64,8 +65,8 @@ window.BioPosed = (function () {
       box = [Math.max(0, Math.min(W - w, (x0 + x1) / 2 - w / 2)), 0, w, h];
     }
     var u = box[2] / C[1], s = '';
-    s = BONES.map(function (b) { return J[b[0]] && J[b[1]] ? line(J[b[0]], J[b[1]], 'ps-bone') : ''; }).join('');
-    if (o.key && o.text) s += measure(o, J, box, u);
+    if (!o.plain) s = BONES.map(function (b) { return J[b[0]] && J[b[1]] ? line(J[b[0]], J[b[1]], 'ps-bone') : ''; }).join('');
+    if (!o.plain && o.key && o.text) s += measure(o, J, box, u);
     return '<svg class="posed" viewBox="' + box.map(n).join(' ') + '" role="img" aria-label="' + o.e.what + (o.text ? ', ' + o.text : '') + '"">' +
       '<image href="' + c.src + '" width="' + W + '" height="' + H + '"' + (c.flip ? ' transform="translate(' + W + ' 0) scale(-1 1)"' : '') + '/>' + s + '</svg>';
   }

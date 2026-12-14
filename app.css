@@ -282,10 +282,10 @@ a.list-row{color:inherit}
   background:var(--bg-page);box-shadow:inset 0 0 0 1px var(--separator);transition:box-shadow var(--dur-fast) var(--ease)}
 .clip:hover .clip-stage{box-shadow:inset 0 0 0 1px var(--border)}
 .clip.active{background:var(--state-selected);box-shadow:0 0 0 var(--space-2) var(--state-selected)}   /* selected = the grey fill, never blue */
-.clip-play{position:absolute;left:var(--space-2);bottom:var(--space-2);width:32px;height:32px;border-radius:50%;   /* corner, so it never covers the figure */
-  background:color-mix(in srgb,var(--bg-page) 55%,transparent);display:grid;place-items:center;
+/* the design system's thumbnail play button (.thumb .play): dark circle, filled triangle, always in the centre */
+.clip-play{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;
   transition:opacity var(--dur-fast) var(--ease)}
-.clip-play::before{content:"";width:11px;height:13px;margin-left:3px;background:var(--text-strong);clip-path:polygon(0 0,100% 50%,0 100%)}
+.clip-play::before{content:"";width:14px;height:16px;margin-left:3px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
 .clip.playing .clip-play{opacity:0}
 .clip-moment,.clip-dur{position:absolute;bottom:var(--space-2);font-size:var(--text-eyebrow);color:var(--text-muted);
   background:color-mix(in srgb,var(--bg-page) 70%,transparent);padding:1px 6px;border-radius:var(--radius-sm);font-variant-numeric:tabular-nums}
@@ -299,8 +299,8 @@ a.list-row{color:inherit}
 .clip .rp-bone{stroke-width:5}
 .clip.row{flex-direction:row;align-items:center;gap:var(--space-3)}
 .clip.row .clip-stage{flex:none;width:132px}
-.clip.row .clip-play{width:24px;height:24px;left:var(--tight-gap);bottom:var(--tight-gap)}
-.clip.row .clip-play::before{width:8px;height:10px;margin-left:2px}
+.clip.row .clip-play{width:28px;height:28px}
+.clip.row .clip-play::before{width:9px;height:11px;margin-left:2px}
 .clip.row .clip-moment{display:none}
 .clip-list{display:flex;flex-direction:column;gap:var(--space-3)}
 
@@ -808,14 +808,17 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .ps-tag text{fill:#fff;font-family:var(--font);font-weight:700;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
 .ps-normal{stroke:#D4D4D8;stroke-width:3;opacity:.9}
 .ps-tag .sub{font-weight:500;fill:#D4D4D8}
-.replay-bar .rp-ghost{margin-left:auto}
+.rp-switches{display:flex;gap:var(--space-5);margin-left:auto}
 .rp-pic .posed{position:absolute;inset:0}
 /* the player over pictures (stillvideo.js): the empty video sits behind and still takes the clicks */
 .sv-img,.st-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sv-img,.rp-pic{pointer-events:none}
 .clip-player .cp-stage{overflow:hidden}
 .rp-pic{position:absolute;inset:0}
-.rp-slot .cp-big{display:none}          /* the bar's play button is enough; keep the player clear */
+/* with the angles on, the centre button gives way so the marked leg can be read; it returns on hover */
+.clip-player.angles .cp-big{opacity:0}
+.clip-player.angles .cp-stage:hover .cp-big,.clip-player.angles .cp-big:focus-visible{opacity:1}
+.clip-player.angles.playing .cp-big{opacity:0}
 .still-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-4)}
 .still-foot a.btn{text-decoration:none}
 .kpis[hidden]{display:none}
