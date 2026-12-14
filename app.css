@@ -534,6 +534,24 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 /* ---- Needs a look · NEW COMPONENT (.fl-list) — propose for the design system --------------------
    One clickable row per player who needs a look: clip (or the load number), his one headline with the
    number and his usual range, what to do, then his status. Red only for "outside his range". */
+/* NEW COMPONENT: top speed card (.tsp-*) — propose for the design system: one number, its share of the player's own best, what they were doing, the clip */
+.tsp{display:grid;grid-template-columns:auto minmax(150px,1.1fr) minmax(150px,1fr) 248px;gap:var(--space-6);align-items:center;padding:var(--space-3) var(--space-3) var(--space-3) var(--space-5);cursor:pointer;transition:background var(--dur-fast) var(--ease)}
+.tsp:hover{background:var(--state-hover)}
+.tsp:hover .clip-play{background:rgba(17,24,39,.72)}
+.tsp > div{align-self:stretch;display:flex;flex-direction:column;padding:var(--space-2) 0;min-width:0}
+.tsp > div > b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text)}
+.tsp > div > span:not(.eyebrow){font-size:var(--text-sm);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.tsp-now > div{margin:auto 0;font-size:var(--text-base);color:var(--text-muted);white-space:nowrap}
+.tsp-now div b{margin-right:var(--space-1);font-size:40px;font-weight:var(--weight-bold);line-height:1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.tsp-bar{position:relative;height:8px;margin-top:var(--space-4);border-radius:4px;background:var(--track)}
+.tsp-bar i{display:block;height:100%;border-radius:4px;background:var(--series-blue)}
+.tsp-bar::after{content:"";position:absolute;right:0;top:-6px;width:2px;height:20px;border-radius:1px;background:var(--text-muted)}
+.tsp > div > .tsp-full:not(.eyebrow){align-self:flex-end;margin-top:var(--space-3);font-size:var(--text-xs);color:var(--text-soft)}
+.tsp-best > span:last-child{margin-top:auto}
+.tsp > .tsp-what{padding-left:var(--space-6);border-left:1px solid var(--separator)}
+.tsp-what > span{margin-top:var(--space-1)}
+.tsp-what .btn{align-self:flex-start;margin-top:auto}
+.tsp-play{width:14px;height:14px;background:currentColor;-webkit-mask:var(--play-tri) center/contain no-repeat;mask:var(--play-tri) center/contain no-repeat}
 .fl-list{padding:0}
 .fl-row:first-child{border-top-left-radius:var(--radius-md);border-top-right-radius:var(--radius-md)}
 .fl-row:last-child{border-bottom-left-radius:var(--radius-md);border-bottom-right-radius:var(--radius-md)}
