@@ -4,9 +4,9 @@
    One cut / hard stop / landing / run as a video thumbnail: the skeleton
    frozen at the moment that matters, the measure drawn on it, a circular
    play button, the moment + length, and a caption underneath. Hover plays it.
-   o.still: the picture of that action (stills.js) instead of the figure. It does not play.
+   o.still: the picture of that action (stills.js) instead of the figure; o.close: the player up close. They do not play.
 
-   BioClip.thumb(o)  → HTML       o: { id, area, vs, i, key, title, meta, badge:{cls,text}, href | button:true, still:true }
+   BioClip.thumb(o)  → HTML       o: { id, area, vs, i, key, title, meta, badge:{cls,text}, href | button:true, still:true, close:true }
    BioClip.mount(scope)           draws every unmounted [data-clip] in scope
    ============================================================================ */
 window.BioClip = (function () {
@@ -46,11 +46,11 @@ window.BioClip = (function () {
   function thumb(o) {
     var tag = o.button ? 'button' : o.plain ? 'span' : 'a';           // plain = inside another link (e.g. a player card)
     var attrs = o.button ? ' type="button"' : o.plain ? '' : ' href="' + o.href + '"';
-    var pic = o.still && window.BioStills ? B.eventsOf(B.byId(o.id), o.area)[o.i] : null, fc = pic ? null : footFor(o.id, o.area, o.i), dur = MeridianFormat.clock(fc ? fc.duration : K.actions[o.area].duration);
+    var ev = (o.still || o.close) && window.BioStills ? B.eventsOf(B.byId(o.id), o.area)[o.i] : null, pic = !ev ? null : o.close ? window.BioStills.close(o.area, ev) : { src: window.BioStills.of(o.area, ev) }, fc = pic ? null : footFor(o.id, o.area, o.i), dur = MeridianFormat.clock(fc ? fc.duration : K.actions[o.area].duration);
     return '<' + tag + ' class="clip' + (o.size ? ' ' + o.size : '') + (o.active ? ' active' : '') + '"' + attrs +
       ' data-clip' + (pic ? ' data-still' : '') + ' data-id="' + o.id + '" data-area="' + o.area + '" data-vs="' + (o.vs || 'pace') + '" data-i="' + o.i + '" data-m="' + o.key + '"' +
       (o.label ? ' aria-label="' + o.label + '"' : '') + '>' +
-      '<span class="clip-stage">' + (pic ? '<img class="clip-img" src="' + window.BioStills.of(o.area, pic) + '" alt="" loading="lazy">' : fc
+      '<span class="clip-stage">' + (pic ? '<img class="clip-img' + (pic.flip ? ' flip' : '') + '" src="' + pic.src + '" alt="" loading="lazy">' : fc
         ? '<video class="clip-vid" muted playsinline preload="metadata" poster="' + fc.poster + '" src="' + fc.src + '" data-t="' + footSec(fc, momentKey(o.area, o.key)) + '" aria-hidden="true"></video>'
         : '<svg class="rp-svg" viewBox="40 36 560 315" aria-hidden="true"></svg>') +
         '<span class="clip-play" aria-hidden="true"></span>' +

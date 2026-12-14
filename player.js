@@ -70,7 +70,7 @@
 
   var heroEl = document.getElementById('hero'), kinoEl = document.getElementById('kino');
   var hero = BioReplay.create(heroEl, {
-    pl: pl, area: start.area, i: start.i, key: start.key,
+    pl: pl, area: start.area, i: start.i, key: start.key, pic: true, figure: params.get('fig') === '1',                 // opens on the picture; "See the angles" asks for the figure
     onChange: function () { if (hero) renderAll(); },
     onMoment: function (m) { if (hero) { markRow(); BioKino.mark(kinoEl, m.key); } }
   });
@@ -169,7 +169,7 @@
     var e = B.eventsOf(pl, spec.area)[spec.i]; popup = null;
     document.getElementById('clipDlgTitle').textContent = repLabel(spec.area, spec.i);
     dlgHost.innerHTML = window.BioStills.html({ src: window.BioStills.of(spec.area, e), alt: e.what, time: e.time }) +
-      (e.measured && sec(spec.area) ? '<div class="still-foot"><span class="soft">' + e.time + ' into the drill</span><a class="btn sm primary" href="' + U.repUrl(pl.id, spec.area, spec.i, spec.key) + '">See the angles</a></div>' : '');
+      (e.measured && sec(spec.area) ? '<div class="still-foot"><span class="soft">' + e.time + ' into the drill</span><a class="btn sm primary" href="' + U.repUrl(pl.id, spec.area, spec.i, spec.key) + '&fig=1">See the angles</a></div>' : '');
     MeridianDialog.open(dlg);
   }
   dlg.addEventListener('close', function () { dlgHost.innerHTML = ''; popup = null; });
@@ -198,18 +198,18 @@
     if (ex) { shown.ex = ex.dataset.ex; renderSection(); return; }
     var clip = e.target.closest('[data-clip]');
     if (clip && clip.hasAttribute('data-still') && !heroOn()) { openStill({ area: clip.dataset.area, i: +clip.dataset.i, key: clip.dataset.m }); return; }
-    if (clip) { show({ area: clip.dataset.area, i: +clip.dataset.i, key: clip.dataset.m }); return; }
+    if (clip) { hero.load({ area: clip.dataset.area, i: +clip.dataset.i, key: clip.dataset.m }); toHero(); return; }
     var k = e.target.closest('[data-key]');
     if (k && B.DEF[k.dataset.key]) {
       var d = B.DEF[k.dataset.key], leg = k.dataset.leg || null, only = current.id.indexOf('drill-') === 0 ? B.DRILL[current.id.slice(6)] : null;
       if (heroOn() && d.area === hero.state.area && B.has(meta().vals[d.key]) && (!leg || meta().foot === leg)) { hero.select(d.key); toHero(); }
-      else { var rep = Fd.furthest(pl, d.key, { drill: only, leg: leg }); if (rep) show({ area: d.area, i: rep.i, key: d.key }); }
+      else { var rep = Fd.furthest(pl, d.key, { drill: only, leg: leg }); if (rep) show({ area: d.area, i: rep.i, key: d.key, figure: true }); }
       return;
     }
     var b = e.target.closest('[data-i]');
     if (b) {
       var i = +b.dataset.i;
-      if (b.dataset.area) { show({ area: b.dataset.area, i: i, key: b.dataset.m }); return; }
+      if (b.dataset.area) { show({ area: b.dataset.area, i: i, key: b.dataset.m, figure: true }); return; }
       if (heroOn() && current.area === hero.state.area) { hero.go(i); toHero(); }
       else show({ area: current.area, i: i, key: current.lead.def.key });
     }

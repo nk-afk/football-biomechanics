@@ -7,9 +7,11 @@
                 The clip stands in for the selected rep; the numbers stay sample data.
      · figure   the skeleton (Skeleton.fakeVideo), any area. The selected measure is drawn
                 on the figure at its moment; "Show usual pose" adds the dashed normal.
+   With ctx.pic a rep opens on its picture (stills.js), the figure one click away. Choosing a measure or a
+   moment always goes to the figure: no measured angle is ever drawn on a picture.
 
-   var hero = BioReplay.create(hostEl, { pl, area, vs, i, key, onChange, onMoment })
-     hero.load({ area, vs, i, key })   switch rep / area (rebuilds the player when needed)
+   var hero = BioReplay.create(hostEl, { pl, area, vs, i, key, pic, figure, onChange, onMoment })
+     hero.load({ area, vs, i, key, figure })   figure: true skips the picture · switch rep / area (rebuilds the player when needed)
      hero.select(key)                  show another measure (jumps to its moment)
      hero.go(i)                        another rep, same measure
      hero.state · hero.rows() · hero.row(key) · hero.levelOf(row) · hero.momentOf(key)
@@ -20,15 +22,15 @@ window.BioReplay = (function () {
 
   function create(host, ctx) {
     var C = window.BioClip, FOOT = C && C.FOOT && C.FOOT();          // real clips (clips/footage.js)
-    var st = { pl: ctx.pl, area: null, vs: ctx.vs || 'pace', i: 0, key: null, view: 'side', ghost: true, t: 0, footage: true };
+    var st = { pl: ctx.pl, area: null, vs: ctx.vs || 'pace', i: 0, key: null, view: 'side', ghost: true, t: 0, footage: true, pic: false };
     var rows = [], byKey = {}, act = null, dur = 0, el = null, video = null, svg = null, hint = null, tag = null, lastMoment = null;
     var built = '', clip = null;
 
     host.innerHTML =
       '<div class="replay-bar"><div class="segment rp-views"></div>' +
       '<label class="switch rp-ghost"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show normal pose</label></div>' +
-      '<div class="rp-slot"></div><p class="rp-note" hidden></p>';
-    var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot'), note = host.querySelector('.rp-note'), ghostSw = host.querySelector('.rp-ghost');
+      '<div class="rp-slot"></div><div class="rp-pic" hidden></div><p class="rp-note" hidden></p>';
+    var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot'), picEl = host.querySelector('.rp-pic'), note = host.querySelector('.rp-note'), ghostSw = host.querySelector('.rp-ghost');
     var VIEW_LABEL = function (v) { return v === 'side' ? 'Side-on' : 'Front-on'; };
 
     function hasFootage() { return !!FOOT && !!C.footFor(st.pl.id, st.area, st.i); }
@@ -122,15 +124,17 @@ window.BioReplay = (function () {
     }
 
     function renderViews() {
-      var real = mode() === 'footage';
+      var real = mode() === 'footage', pic = st.pic, e = rows.meta[st.i], p = pic ? window.BioStills.close(st.area, e) : null;
+      slot.hidden = pic; picEl.hidden = !pic; if (pic && video) video.pause();
+      picEl.innerHTML = pic ? window.BioStills.html({ src: p.src, flip: p.flip, alt: e.what, tag: e.drill.name }) : '';
       // a rep with footage opens on it; the figure stays one click away, for what one camera cannot show (knee inward)
-      var opts = (hasFootage() ? [{ v: 'footage', label: 'Video', on: real }] : [])
-        .concat(act.views.map(function (v) { return { v: v, label: VIEW_LABEL(v), on: !real && v === st.view }; }));
+      var opts = (ctx.pic ? [{ v: 'picture', label: 'Picture', on: pic }] : []).concat(hasFootage() ? [{ v: 'footage', label: 'Video', on: !pic && real }] : [])
+        .concat(act.views.map(function (v) { return { v: v, label: VIEW_LABEL(v), on: !pic && !real && v === st.view }; }));
       seg.hidden = opts.length < 2;
       seg.innerHTML = opts.map(function (o) {
         return '<button class="tab' + (o.on ? ' active' : '') + '" type="button" data-view="' + o.v + '">' + o.label + '</button>';
       }).join('');
-      ghostSw.style.display = real || !normalPose() ? 'none' : '';
+      ghostSw.style.display = pic || real || !normalPose() ? 'none' : '';
       tag.textContent = real ? clip.view : rows.meta[st.i].drill.name + ' · ' + VIEW_LABEL(st.view).toLowerCase();
       note.hidden = !real;
       if (real) note.innerHTML = '<i class="ph ph-video-camera"></i><span>Knee inward cannot be seen from this camera: choose Front-on.</span>';
@@ -141,6 +145,7 @@ window.BioReplay = (function () {
 
     seg.addEventListener('click', function (e) {
       var b = e.target.closest('[data-view]'); if (!b) return;
+      st.pic = b.dataset.view === 'picture'; if (st.pic) { renderViews(); return; }
       if (b.dataset.view === 'footage') st.footage = true; else { st.footage = false; st.view = b.dataset.view; }
       var was = built; ensurePlayer(); renderViews();
       if (built !== was) { changed(); seekToKey(); } else redraw();     // a new source has its own moment times
@@ -157,11 +162,12 @@ window.BioReplay = (function () {
         if (o.vs) st.vs = o.vs;
         if (o.key) st.key = o.key;
         if (o.i !== undefined && o.i !== null) st.i = +o.i;
+        st.pic = !!ctx.pic && !o.figure;
         data();
         useViewFor(st.key);                      // pick the view first: the new area may not have the old one
         show();
       },
-      select: function (key) { st.key = key; useViewFor(key); show(); },
+      select: function (key) { st.pic = false; st.key = key; useViewFor(key); show(); },
       go: function (i) { st.i = Math.max(0, Math.min(n() - 1, i)); show(); },
       pause: function () { if (video) video.pause(); },
       /* for the kinogram */
@@ -171,9 +177,9 @@ window.BioReplay = (function () {
         var m = act.moments.filter(function (x) { return x.key === key; })[0];
         return mode() === 'footage' ? footSec(key) : m.t * dur;
       },
-      seekMoment: function (key) { video.pause(); video.currentTime = api.momentSec(key); redraw(); }
+      seekMoment: function (key) { if (st.pic) { st.pic = false; renderViews(); } video.pause(); video.currentTime = api.momentSec(key); redraw(); }
     };
-    api.load({ area: ctx.area, vs: ctx.vs, i: ctx.i, key: ctx.key });
+    api.load({ area: ctx.area, vs: ctx.vs, i: ctx.i, key: ctx.key, figure: ctx.figure });
     return api;
   }
   return { create: create };

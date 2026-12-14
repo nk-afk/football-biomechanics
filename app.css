@@ -841,6 +841,7 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 /* NEW COMPONENT: still (.still) — a drill or an action as a picture. The play mark is a sign, not a button */
 .still{position:relative;aspect-ratio:16/9;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-page)}
 .still img{display:block;width:100%;height:100%;object-fit:cover}
+img.flip{transform:scaleX(-1)}
 .still-play{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
 .still-play::before{content:"";width:20px;height:22px;margin-left:4px;background:#0A0A0A;clip-path:polygon(0 0,100% 50%,0 100%)}
 .still .clip-dur{right:var(--space-3);bottom:var(--space-3);color:var(--text)}
