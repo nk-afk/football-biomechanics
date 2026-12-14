@@ -11,7 +11,7 @@
   function groupOf(id) { return sec(id).group; }
   function inGroup(g) { return allSections.filter(function (s) { return s.group === g; }); }
   function worstIn(list) { return list.slice().sort(function (a, b) { return B.RANK[b.level] - B.RANK[a.level]; })[0]; }
-  var asked = sec(params.get('s')) || (params.get('g') === 'biomech' && sec(params.get('area'))) || null, shown = { ex: null, span: 8 };
+  var asked = sec(params.get('s')) || (params.get('g') === 'biomech' && sec(params.get('area'))) || null, shown = { ex: null, span: 8, cut: null, pitch: 'all' };
   var group = asked ? asked.group : GROUPS.indexOf(params.get('g')) > -1 ? params.get('g') : 'running', sections = allSections;
 
   /* ---- Header ----------------------------------------------------------------------- */
@@ -122,7 +122,7 @@
   /* ---- One headline above the tabs: Movement & load and Drills lead with their own number and its drill. ---- */
   function renderFocus(g) {
     var el = document.getElementById('focus'), m = B.movement(pl), o;
-    el.hidden = (g !== 'running' && g !== 'drills') || !pl.gps;
+    el.hidden = (g !== 'running' && g !== 'drills') || !pl.gps || (g === 'running' && current.id === 'movement');   // Movement shows top speed in its own first card
     if (el.hidden) { el.innerHTML = ''; return; }
     if (g === 'running') { el.innerHTML = topSpeed(m, Fd.runRep(pl)); return; }
     o = { n: m.adMin.toFixed(1), unit: 'acc + dec per min', what: 'Hardest drill minute for minute ' + U.drill(m.adMinIn, { long: true, tip: false }) + ' <span class="soft">accelerations and decelerations, session average ' + m.avgAdMin.toFixed(1) + '</span>', icon: 'arrow-right', next: 'Open ' + m.adMinIn.name, attr: 'data-drill="' + m.adMinIn.id + '"' };
@@ -137,7 +137,7 @@
       return '<button class="tab' + (s.id === current.id ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (s.id === current.id) + '" data-section="' + s.id + '">' +
         s.tab + (s.level !== 'normal' ? ' <span class="tab-dot ' + s.level + '"></span>' : '') + '</button>';
     }).join('');
-    sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span });
+    sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span, cut: shown.cut, pitch: shown.pitch });
     C.mount(sectionEl); window.BioCompare.mount(sectionEl);
   }
 
@@ -198,13 +198,16 @@
     var o = e.target.closest('[data-open]'); if (!o || !sec(o.dataset.open)) return false;
     openSection(o.dataset.open, true); setView('session', true); (heroOn() ? heroSec : viewSeg).scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
   }
+  function drawCuts() { document.getElementById('mvPitch').innerHTML = Fd.pitchOf(pl, shown); document.getElementById('mvCut').innerHTML = Fd.cutOf(pl, shown); }
   sectionEl.addEventListener('click', function (e) {
     if (watchFrom(e) || openDrill(e) || openOther(e)) return;
-    var pf = e.target.closest('[data-pitch]');                // the drill filter above the pitch: redraws the pitch only
-    if (pf) {
-      pf.closest('.rc-field').outerHTML = window.BioCharts.pitch({ events: B.eventsOf(pl, 'cut'), label: 'Where on the pitch the changes of direction happened', drill: pf.dataset.pitch });
-      sectionEl.querySelector('[data-pitch="' + pf.dataset.pitch + '"]').focus({ preventScroll: true }); return;
+    var pf = e.target.closest('[data-pitch]'), mark = e.target.closest('.rf-cut');
+    if (pf) {                                                 // the drill filter above the pitch; the chosen cut moves into the drill shown
+      var d1 = B.DRILL[pf.dataset.pitch], was = B.eventsOf(pl, 'cut')[shown.cut] || Fd.cutRep(pl), rep1 = d1 && was.drill !== d1 ? Fd.cutRep(pl, d1) || B.eventsOf(pl, 'cut').filter(function (x) { return x.drill === d1; })[0] : was;
+      shown.pitch = pf.dataset.pitch; shown.cut = rep1 ? rep1.i : null; drawCuts();
+      sectionEl.querySelector('[data-pitch="' + shown.pitch + '"]').focus({ preventScroll: true }); return;
     }
+    if (mark) { shown.cut = +mark.dataset.i; drawCuts(); return; }   // a cut on the pitch fills the Selected cut panel
     var sp = e.target.closest('[data-span]'), ex = e.target.closest('[data-ex]');
     if (sp) { shown.span = +sp.dataset.span; renderSection(); return; }
     if (ex) { shown.ex = ex.dataset.ex; renderSection(); return; }

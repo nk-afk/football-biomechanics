@@ -80,17 +80,51 @@ window.BioFindings = (function () {
       (run ? 'Top speed was ' + val(m.topSpeed, 'km/h', 1) + ', ' + m.pctPeak + '% of the player’s best.' : '');
     return { id: 'movement', group: 'running', area: 'cut', tab: 'Movement', q: 'How did the player move, and in which drill?', level: cp && !cp.better && !p.rtp ? 'outside' : 'normal', a: a,
       clip: run && !cp && !ch ? { area: 'running', i: run.i, key: 'top_speed' } : { area: 'cut', i: cut.i, key: cutKey(cut) }, clipTitle: run && !cp && !ch ? 'Fastest run · ' + run.what : 'Cut · ' + cut.what,
-      body: function () {
-        var bc = bold(by, 'cod'), bh = bold(by, 'hi'), bt = bold(by, 'topSpeed'), bd = bold(by, 'maxDecel');
-        return kpis([{ n: m.cod, label: 'Changes of direction', most: m.codIn }, { n: pc(m.plantL), label: 'Planted on the left', sub: normSub(p, 'plantL', '%', 0), out: cp && !p.rtp }, { n: m.hi, label: 'High-intensity cuts', most: m.hiIn },
-                     has(m.hout) && { n: n1(m.hout), label: 'Exit speed after them, km/h', sub: normSub(p, 'hout', '', 1) }, p.gps && { n: n1(m.topSpeed), label: 'Top speed, km/h', drill: m.topSpeedIn }, p.gps && { n: '−' + n1(m.maxDecel), label: 'Hardest braking, m/s²', drill: m.maxDecelIn }]) +
-          block('Changes of direction', '<div class="rpt-two cod">' + C.pitch({ events: cuts, label: 'Where on the pitch the changes of direction happened' }) + table(['Drill', 'Left', 'Right', 'Planted left', 'High intensity', 'In, km/h', 'Out, km/h'], by.map(function (x) {
-            return { drill: x.drill.id, cells: [x.drill.short, x.cutL, x.cutR, pc(x.plantL), bh(x, x.hi), n1(x.cin), n1(x.cout)] };
-          })) + '</div>', 'Each mark is one cut of 45° or more, started at 14.4 km/h or faster. An arrow bends the way the player turned. Choose a drill to see all its cuts as arrows, or select a cut to watch it. Single reps, where they happened and which way the player was facing are simulated to match each drill.') +
-          (p.gps ? block('Speed and braking, drill by drill', table(['Drill', 'Minutes', 'Top speed, km/h', 'Share of own best', 'Sprints', 'Hardest braking, m/s²', 'Hard stops'], by.map(function (x) {
-            return { drill: x.drill.id, cells: [x.drill.name, x.min, bt(x, n1(x.topSpeed)), has(x.topSpeed) ? Math.round(100 * x.topSpeed / m.peak) + '%' : null, x.sprints, bd(x, '−' + n1(x.maxDecel)), x.hard] };
-          })), 'The highest in each column is in bold. A hard stop is −5 m/s² or harder. Select a drill to see everything that happened in it.') : '');
-      } };
+      page: true, body: function (ctx) { return (p.gps ? speedPart(p, m, by, run) : '') + cutsPart(p, m, by, cuts, cp, ch, ctx); } };
+  }
+
+  /* Movement, first part: the fastest run beside its picture, the hardest braking, then both drill by drill. Left out for a player without GPS */
+  function part(title, aside, inner) { return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">' + title + '</h2>' + aside + '</div><div class="card mv-card">' + inner + '</div></section>'; }
+  function speedPart(p, m, by, run) {
+    var bt = bold(by, 'topSpeed'), bd = bold(by, 'maxDecel');
+    return part('Running speed and braking', '',
+      '<div class="mv-run"><div class="mv-nums"><div><span class="eyebrow">Top speed today</span><div class="mv-big"><b>' + n1(m.topSpeed) + '</b> km/h</div>' +
+        '<div class="mv-share"><b>' + m.pctPeak + '%</b> of own best</div><div class="tsp-bar" aria-hidden="true"><i style="width:' + Math.min(100, m.pctPeak) + '%"></i></div><div class="mv-ends"><span>Today</span><span>Own best ' + val(m.peak, 'km/h', 1) + '</span></div></div>' +
+        '<div class="mv-brake"><span class="eyebrow">Hardest braking</span><div class="mv-mid"><b>−' + n1(m.maxDecel) + '</b> m/s²</div><span class="row-sub">' + m.maxDecelIn.name + '</span></div></div>' +
+      '<div class="mv-clip">' + shot('running', run, 'top_speed', 'Watch the run') + '<div><b>' + run.drill.name + '</b><span class="row-sub">' + run.what + '</span></div></div></div>' +
+      '<div class="mv-part"><h3 class="sub-title">By drill</h3>' + table(['Drill', 'Minutes', 'Top speed, km/h', '% of own best', 'Sprints', 'Hardest braking, m/s²', 'Hard stops'], by.map(function (x) {
+        return { drill: x.drill.id, cells: [x.drill.name, x.min, bt(x, n1(x.topSpeed)), has(x.topSpeed) ? Math.round(100 * x.topSpeed / m.peak) + '%' : null, x.sprints, bd(x, '−' + n1(x.maxDecel)), x.hard] };
+      })) + '<p class="chart-note">A hard stop is −5 m/s² or harder. Bold marks the fastest run and the hardest braking. Select a drill to see everything that happened in it.</p></div>');
+  }
+  /* a picture that opens the clip of one rep */
+  function shot(area, e, key, label) {
+    return '<button class="clip-stage mv-shot" type="button" data-watch="' + e.i + '" data-area="' + area + '" data-m="' + key + '" aria-label="' + label + '"><img class="clip-img" src="' + window.BioStills.of(area, e) + '" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-dur">' + F.clock(window.BioMoments.actions[area].duration) + '</span></button>';
+  }
+
+  /* Movement, second part: changes of direction. What changed from normal leads; then the pitch, the drills, and the cut chosen on the pitch.
+     ctx.cut = the chosen cut · ctx.pitch = the drill shown on the pitch */
+  function cutsPart(p, m, by, cuts, cp, ch, ctx) {
+    var bh = bold(by, 'hi'), bc = bold(by, 'cod'), most = m.codIn.name + ' had the most changes of direction, ' + B.movement(p, m.codIn.id).cod + ' of ' + m.cod + '.';
+    var say = [cp && m.plantL + '% of cuts were planted on the left leg, against ' + U.norm(cp.normal, '%', 0) + (p.rtp ? ' before the injury.' : ' normally.'),
+               ch && 'Exit speed after high-intensity cuts is up to ' + val(m.hout, 'km/h', 1) + ', from ' + U.norm(ch.normal, 'km/h', 1) + ' normally.', most].filter(Boolean);
+    return part('Changes of direction', U.tag(cp && !cp.better && !p.rtp ? 'outside' : 'normal', { quiet: true }),
+      '<div class="mv-say"><p>' + say[0] + '</p>' + (say.length > 1 ? '<p class="row-sub">' + say.slice(1).join(' ') + '</p>' : '') + '</div>' +
+      kpis([{ n: m.cod, label: 'Changes of direction', most: m.codIn }, { n: pc(m.plantL), label: 'Planted on the left leg', sub: normSub(p, 'plantL', '%', 0), out: cp && !p.rtp }, { n: m.hi, label: 'High-intensity cuts', most: m.hiIn },
+            has(m.hout) && { n: n1(m.hout), label: 'Exit speed after high-intensity cuts, km/h', sub: normSub(p, 'hout', '', 1) }]) +
+      '<div class="mv-part mv-where"><div><h3 class="sub-title">Where they happened</h3><div id="mvPitch">' + pitchOf(p, ctx) + '</div></div>' +
+        '<div><h3 class="sub-title">Cuts by drill</h3>' + table(['Drill', 'Cuts', 'Planted left', 'High intensity', 'In, km/h', 'Out, km/h'], by.map(function (x) {
+          return { drill: x.drill.id, cells: [x.drill.short, bc(x, x.cod), pc(x.plantL), bh(x, x.hi), n1(x.cin), n1(x.cout)] };
+        })) + '<p class="chart-note">A cut is a turn of 45° or more, started at 14.4 km/h or faster. In and out are averages of every cut in the drill. Single cuts, where they happened and which way the player was facing are simulated to match each drill.</p></div></div>' +
+      '<div class="mv-part" id="mvCut" aria-live="polite">' + cutOf(p, ctx) + '</div>');
+  }
+  function pickedCut(p, ctx) { return B.eventsOf(p, 'cut')[ctx.cut] || cutRep(p) || B.eventsOf(p, 'cut')[0]; }
+  function pitchOf(p, ctx) { return C.pitch({ events: B.eventsOf(p, 'cut'), label: 'Where on the pitch the changes of direction happened', drill: ctx.pitch, picked: pickedCut(p, ctx).i }); }
+  function cutOf(p, ctx) {
+    var e = pickedCut(p, ctx), key = cutKey(e), fact = function (k, v) { return '<div class="pf-fact"><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
+    return '<div class="mv-cut"><div class="mv-cut-what"><span class="eyebrow">Selected cut</span><b class="mv-name">' + e.what + '</b><span class="row-sub">' + F.join(e.drill.name, e.time + ' into the drill') + '</span>' +
+        (e.measured ? '<a class="btn sm" href="' + U.repUrl(p.id, 'cut', e.i, key) + '&angles=1">See the angles</a>' : '') + '</div>' +
+      '<dl class="pf-facts">' + fact('Speed in', val(e.vals.cut_in, 'km/h', 1)) + fact('Speed out', val(e.vals.cut_out, 'km/h', 1)) + fact('Turn', e.angle + '° to the ' + U.legWord(e.dir)) + fact('Planted leg', e.foot === 'L' ? 'Left' : 'Right') + '</dl>' +
+      shot('cut', e, key, 'Watch the cut') + '</div>';
   }
 
   /* ---- Load: how much -------------------------------------------------------------------------- */
@@ -311,6 +345,7 @@ window.BioFindings = (function () {
       close: s.group === 'biomech', meta: (s.clipTitle.indexOf(e.what) < 0 ? e.what + ' · ' : '') + e.time + ' into the drill', label: 'Watch ' + s.clipTitle }) + '</div>';
   }
   function render(s, ctx) {
+    if (s.page) return s.body(ctx);                                      // Movement draws its own cards
     return '<article class="rpt" data-section="' + s.id + '"><header class="rpt-head"><div class="rpt-q"><span class="eyebrow">' + s.tab + '</span><h3 class="rpt-title">' + s.q + '</h3></div><div class="rpt-tags">' + U.tag(s.level, { quiet: true }) + '</div></header>' +
       leadOf(s, ctx) + s.body(ctx) +
       (s.clips && s.clips.length ? '<div class="rpt-block"><div class="rpt-bhead"><span class="eyebrow">' + (s.clipsHead || 'Moments to watch') + '</span>' + (s.clipsNote ? '<span class="soft">' + s.clipsNote + '</span>' : '') + '</div><div class="grid rpt-clips">' +
@@ -318,5 +353,5 @@ window.BioFindings = (function () {
       (s.coach || s.limits ? '<div class="rpt-callouts">' + (s.coach ? '<div class="rpt-call coach"><span class="eyebrow">For the coach</span><p>' + s.coach + '</p></div>' : '') + (s.limits ? '<div class="rpt-call limits"><span class="eyebrow">How to read it</span><p>' + s.limits + '</p></div>' : '') + '</div>' : '') +
     '</article>';
   }
-  return { forPlayer: forPlayer, render: render, furthest: furthest, quality: quality, QUALITY: QUALITY, cutKey: cutKey, stopRep: stopRep, runRep: runRep };
+  return { forPlayer: forPlayer, render: render, furthest: furthest, quality: quality, QUALITY: QUALITY, cutKey: cutKey, cutRep: cutRep, pitchOf: pitchOf, cutOf: cutOf, stopRep: stopRep, runRep: runRep };
 })();

@@ -8,7 +8,7 @@
    BioCharts.normalRows(o)  each measure: today against the player's normal, and players in the same position
    BioCharts.group(o)       each measure: every player in that position as a dot, this player filled
    BioCharts.sides(o)       each measure: left leg against right leg
-   BioCharts.pitch(o)       changes of direction on a football pitch, hard cuts as arrows, o.drill for one drill
+   BioCharts.pitch(o)       changes of direction on a football pitch, hard cuts as arrows, o.drill for one drill, o.picked rings one cut
    BioCharts.bands(o)       one total split into ordered bands
    BioCharts.trend(o)       one measure, week by week, with the player's normal as a dashed line
    ============================================================================ */
@@ -119,16 +119,20 @@ window.BioCharts = (function () {
       var tip = function (t) { return q(x - 1.5 * k * Math.cos(b + t)) + ' ' + q(y - 1.5 * k * Math.sin(b + t)); };
       return 'M' + q(e.x - 2.6 * k * Math.cos(a)) + ' ' + q(e.y - 2.6 * k * Math.sin(a)) + 'Q' + q(e.x) + ' ' + q(e.y) + ' ' + q(x) + ' ' + q(y) + 'M' + tip(0.55) + 'L' + q(x) + ' ' + q(y) + 'L' + tip(-0.55);
     }
+    function ring(e, k) {                                                                     // round the chosen cut: centred on its arrow (k = the arrow's size), or on its dot
+      var a = e.face * Math.PI / 180, t = a + (e.dir === 'L' ? -1 : 1) * e.angle * Math.PI / 180;
+      return '<circle class="rf-ring" cx="' + (e.x + 0.375 * k * (3.6 * Math.cos(t) - 2.6 * Math.cos(a))).toFixed(1) + '" cy="' + (e.y + 0.375 * k * (3.6 * Math.sin(t) - 2.6 * Math.sin(a))).toFixed(1) + '" r="' + (k ? 3.4 * k : 2.4).toFixed(1) + '"/>';
+    }
     function mark(e) {
       var hard = e.band === 'high', tip = e.full + ' · ' + lower(e.what) + ' · ' + e.angle + '° ' + U.legWord(e.dir) + (hard ? ' · high intensity' : '') + (B.has(e.vals.cut_in) ? ', in at ' + f(e.vals.cut_in, 'km/h', 1) + ', out at ' + f(e.vals.cut_out, 'km/h', 1) : ''), d = hard || one !== 'all' ? arrow(e, hard ? 1.6 : 1.3) : null;
-      return '<g class="rf-cut' + (hard ? ' high' : '') + '" data-i="' + e.i + '" data-area="cut" data-m="' + (e.measured && B.has(e.vals.cut_in_knee) ? 'cut_in_knee' : 'cut_in') + '"><title>' + esc(tip) + '</title>' +
+      return '<g class="rf-cut' + (hard ? ' high' : '') + (e.i === o.picked ? ' picked' : '') + '" data-i="' + e.i + '" data-area="cut" data-m="' + (e.measured && B.has(e.vals.cut_in_knee) ? 'cut_in_knee' : 'cut_in') + '"><title>' + esc(tip) + '</title>' + (e.i === o.picked ? ring(e, d ? (hard ? 1.6 : 1.3) : 0) : '') +
         (d ? '<path class="hit" d="' + d + '"/><path class="rf-arrow" d="' + d + '"/>' : '<circle class="hit" cx="' + e.x.toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="2"/><circle class="rf-dot" cx="' + e.x.toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="1"/>') + '</g>';
     }
     var ds = B.drills.filter(function (d) { return all.some(function (e) { return e.drill === d; }); });
     var chip = function (id, name) { return '<button class="fchip' + (one === id ? ' active' : '') + '" type="button" data-pitch="' + id + '" aria-pressed="' + (one === id) + '">' + name + '</button>'; };
     var key = function (cls, arrowed) { return arrowed ? '<svg class="rf-keya ' + cls + '" viewBox="0 0 16 12" aria-hidden="true"><path d="M2 10Q3 3 13 4M9.6 1.4L13 4L9.8 7"/></svg>' : '<i class="rf-key"></i>'; };
     return '<div class="rc-field"><div class="fchips" role="group" aria-label="Which drill">' + chip('all', 'All') + ds.map(function (d) { return chip(d.id, d.short); }).join('') + '</div>' +
-      '<div class="rf-head"><span>Left · ' + n('L') + '</span><span>Right · ' + n('R') + '</span><span class="rf-dir">Attacking <i class="ph ph-arrow-right"></i></span></div>' +
+      '<div class="rf-head"><span>Turned left · ' + n('L') + '</span><span>Turned right · ' + n('R') + '</span><span class="rf-dir">Attacking <i class="ph ph-arrow-right"></i></span></div>' +
       '<svg class="rf-svg" viewBox="' + [-P, -P, L + 2 * P, H + 2 * P].join(' ') + '" role="img" aria-label="' + esc(o.label) + '"><g class="rf-lines">' + field + '<circle class="rf-spot" cx="52.5" cy="34" r=".5"/><circle class="rf-spot" cx="11" cy="34" r=".5"/><circle class="rf-spot" cx="94" cy="34" r=".5"/></g>' + other.map(mark).join('') + high.map(mark).join('') + '</svg>' +
       '<div class="legend row"><span class="legend-item">' + key('high', true) + 'High intensity · ' + high.length + '</span><span class="legend-item">' + key('', one !== 'all') + 'Other cuts · ' + other.length + '</span></div></div>';
   }

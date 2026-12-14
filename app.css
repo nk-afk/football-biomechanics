@@ -747,6 +747,42 @@ a.drill-card{text-decoration:none}
 .side-wide{color:var(--text-strong);font-weight:var(--weight-semibold)}
 .cod{grid-template-columns:minmax(300px,336px) minmax(0,1fr);align-items:center}
 @media (min-width:1300px){.cod{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* NEW COMPONENT: the Movement tab (.mv-*), from the user's own design (14 Dec) — propose for the design system:
+   fastest run beside its picture, then changes of direction with the cut chosen on the pitch */
+.sec-head:has(+ .mv-card){align-items:center}
+.mv-card{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-6)}
+.mv-run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-10)}
+.mv-nums{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-5);min-width:0}
+.mv-big,.mv-mid{margin-top:var(--space-3);font-size:var(--text-md);color:var(--text-muted);white-space:nowrap}
+.mv-big b,.mv-mid b{margin-right:var(--space-1);font-weight:var(--weight-bold);line-height:1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.mv-big b{font-size:56px}
+.mv-mid b{font-size:var(--text-3xl)}
+.mv-mid + .row-sub{display:block;margin-top:var(--space-2)}
+.mv-share{margin-top:var(--space-4);font-size:var(--text-base);color:var(--text-muted)}
+.mv-share b{font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.mv-ends{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3);font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.mv-brake,.mv-part{padding-top:var(--space-5);border-top:1px solid var(--separator)}
+.mv-part{padding-top:var(--space-6);min-width:0}
+.mv-part .chart-note{margin:var(--space-3) 0 0}
+.mv-clip{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
+.mv-clip b{display:block;font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text)}
+.mv-shot{appearance:none;width:100%;padding:0;border:0;cursor:pointer}
+.mv-shot:hover .clip-play{background:rgba(17,24,39,.72)}
+.mv-shot:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.mv-say p{margin:0;font-size:var(--text-lg);font-weight:var(--weight-semibold);line-height:var(--leading-snug);color:var(--text)}
+.mv-say p.row-sub{margin-top:var(--space-1);font-size:var(--text-base);font-weight:var(--weight-regular);color:var(--text-muted)}
+.mv-card .rpt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.mv-card .kpi{padding:0 var(--space-5);border-left:1px solid var(--separator)}
+.mv-card .kpi:first-child{padding-left:0;border-left:0}
+.mv-card .kpi-num{font-size:var(--text-3xl)}
+.mv-where{display:grid;grid-template-columns:minmax(0,1fr) minmax(520px,1.1fr);gap:var(--space-6)}
+.mv-where > div{min-width:0}
+.mv-cut{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 280px;gap:var(--space-6);align-items:center}
+.mv-cut-what{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1)}
+.mv-name{font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
+.mv-cut-what .btn{margin-top:var(--space-3);text-decoration:none}
+.mv-cut .pf-fact dd{font-size:var(--text-md);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
+.rf-ring{fill:none;stroke:var(--text-strong);stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
 /* NEW COMPONENT: cuts on a football pitch (.rc-field). Field lines as in the design system's .pitch-panel */
 .rc-field{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .rc-field .fchips{gap:6px;margin-bottom:var(--space-1)}
