@@ -89,8 +89,8 @@ window.BioStory = (function () {
   function delta(v) { return v ? U.signed(v, '°', 0) : '0°'; }
   function kneePanel(id, r) {
     var b = r.b, p = r.p, e = window.BioFindings.furthest(p, KNEE, { drill: B.DRILL[id], leg: b.g });
-    return '<div class="kn-panel' + (b.out ? ' out' : '') + '"><span class="eyebrow">' + F.join(p.name, U.legWord(b.g) + ' leg') + '</span><div><b class="kn-big">' + delta(b.by) + '</b><span>' + (p.rtp ? 'Change from before the injury' : 'Change from own normal') + '</span></div>' +
-      '<div class="kn-two"><div><b>' + U.norm(b.n, '°', 0) + '</b><span>' + (p.rtp ? 'Before the injury' : 'Own normal') + '</span></div><div><b>' + val(b.v, '°', 0) + '</b><span>Drill average</span></div></div>' +
+    return '<div class="kn-panel' + (b.out ? ' out' : '') + '"><span class="eyebrow">' + F.join(p.name, U.legWord(b.g) + ' leg') + '</span><div><b class="kn-big">' + delta(b.by) + '</b><span>' + (p.rtp ? 'Change from before the injury' : 'Change from usual') + '</span></div>' +
+      '<div class="kn-two"><div><b>' + U.norm(b.n, '°', 0) + '</b><span>' + (p.rtp ? 'Before the injury' : 'Usual') + '</span></div><div><b>' + val(b.v, '°', 0) + '</b><span>Drill average</span></div></div>' +
       '<a class="kn-go" href="' + U.repUrl(p.id, 'cut', e.i, KNEE) + '">View measured cuts <i class="ph ph-arrow-right"></i></a></div>';
   }
   function change(id) {
@@ -105,10 +105,10 @@ window.BioStory = (function () {
         return '<button type="button" class="kn-hit' + (b.out ? ' out' : '') + (r === pick ? ' on' : '') + '" data-knee="' + r.p.id + '" aria-pressed="' + (r === pick) + '" data-tip="' + tip + '" aria-label="' + tip + '" style="' + x + '"><span class="kn-marks"><span class="kn-stem" style="bottom:' + Math.min(y(0), y(b.by)) + '%;height:' + Math.abs(y(b.by) - y(0)) + '%"></span><span class="kn-dot" style="bottom:' + y(b.by) + '%"></span>' +
           (b.out ? '<b class="kn-num" style="bottom:' + y(b.by) + '%">' + delta(b.by) + '</b>' : '') + '</span><span class="kn-code">' + r.p.code + '</span></button>';
       }).join('');
-    return '<div class="card kn"><div class="lp-head"><div><h3 class="po-q">Knee inward at foot plant</h3><span>' + B.DRILL[id].name + ' · Change from each player’s own normal</span></div><span>' + seen.length + ' measured' + (gone.length ? ' · ' + gone.length + ' not measured' : '') + '</span></div>' +
-      '<div class="kn-main"><div><span class="kn-key"><i></i>±' + N + '° measurement-noise band</span><div class="kn-plot">' + plot + '</div><p class="kn-say">0° = own normal. ' +
+    return '<div class="card kn"><div class="lp-head"><div><h3 class="po-q">Knee inward at foot plant</h3><span>' + B.DRILL[id].name + ' · Change from what is usual for each player</span></div><span>' + seen.length + ' measured' + (gone.length ? ' · ' + gone.length + ' not measured' : '') + '</span></div>' +
+      '<div class="kn-main"><div><span class="kn-key"><i></i>±' + N + '° measurement-noise band</span><div class="kn-plot">' + plot + '</div><p class="kn-say">0° = usual for that player. ' +
         (!out.length ? 'Everyone is inside the shaded band.' : (out.length === 1 ? 'Only ' : '') + names(out) + (out.length === 1 ? ' is' : ' are') + ' beyond the shaded band.') + '</p></div><div id="kneePanel" aria-live="polite">' + kneePanel(id, pick) + '</div></div>' +
-      '<p class="chart-note">Each player is shown on the leg furthest from their own normal. Own normal: average from 7 to 4 weeks ago; U01: before the injury.' + (gone.length ? ' ' + gone.map(function (r) { return r.p.code; }).join(', ') + ': not measured.' : '') + ' Select a player to see their figures.</p></div>';
+      '<p class="chart-note">Each player is shown on the leg furthest from usual. Usual: their own average from 7 to 4 weeks ago; U01: before the injury.' + (gone.length ? ' ' + gone.map(function (r) { return r.p.code; }).join(', ') + ': not measured.' : '') + ' Select a player to see their figures.</p></div>';
   }
   function bindKnee(host, drill) {
     host.addEventListener('click', function (ev) {

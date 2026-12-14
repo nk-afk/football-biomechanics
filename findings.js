@@ -49,7 +49,7 @@ window.BioFindings = (function () {
     return [{ label: 'Up to high speed', sub: 'under 19.8 km/h', v: b[0], tag: most(0) }, { label: 'High speed', sub: '19.8–25.2 km/h', v: b[1], tag: most(1) }, { label: 'Sprint', sub: '25.2 km/h and over', v: b[2], tag: most(2) }];
   }
   function changed(p, key) { return B.changesOf(p).filter(function (c) { return c.key === key; })[0]; }
-  function normSub(p, k, u, dp) { var n = B.normalOf(p, k); return has(n) ? (p.rtp ? 'before injury ' : 'normal ') + U.norm(n, u, dp) : null; }
+  function normSub(p, k, u, dp) { var n = B.normalOf(p, k); return has(n) ? (p.rtp ? 'before injury ' : 'usual ') + U.norm(n, u, dp) : null; }
   var SIM = 'Single reps are simulated to match each drill’s average.';
 
   /* the rep to show for a measure: the named moment if there is one, else the one furthest from normal (or from today's average) */
@@ -75,8 +75,8 @@ window.BioFindings = (function () {
   function movement(p) {
     var m = B.movement(p), by = m.by, run = p.gps ? runRep(p) : null, cuts = B.eventsOf(p, 'cut'), cut = cutRep(p), cp = changed(p, 'plantL'), ch = changed(p, 'hout');
     var a = m.codIn.name + ' had the most changes of direction, ' + B.movement(p, m.codIn.id).cod + ' of ' + m.cod + '. ' +
-      (cp ? m.plantL + '% of cuts were planted on the left leg, against ' + U.norm(cp.normal, '%', 0) + (p.rtp ? ' before the injury' : ' normally') + '. ' : '') +
-      (ch ? 'Exit speed after high-intensity cuts is up to ' + val(m.hout, 'km/h', 1) + ', from ' + U.norm(ch.normal, 'km/h', 1) + ' normally. ' : '') +
+      (cp ? m.plantL + '% of cuts were planted on the left leg, against ' + U.norm(cp.normal, '%', 0) + (p.rtp ? ' before the injury' : ' usually') + '. ' : '') +
+      (ch ? 'Exit speed after high-intensity cuts is up to ' + val(m.hout, 'km/h', 1) + ', from ' + U.norm(ch.normal, 'km/h', 1) + ' usually. ' : '') +
       (run ? 'Top speed was ' + val(m.topSpeed, 'km/h', 1) + ', ' + m.pctPeak + '% of the player’s best.' : '');
     return { id: 'movement', group: 'running', area: 'cut', tab: 'Movement', q: 'How did the player move, and in which drill?', level: cp && !cp.better && !p.rtp ? 'outside' : 'normal', a: a,
       clip: run && !cp && !ch ? { area: 'running', i: run.i, key: 'top_speed' } : { area: 'cut', i: cut.i, key: cutKey(cut) }, clipTitle: run && !cp && !ch ? 'Fastest run · ' + run.what : 'Cut · ' + cut.what,
@@ -112,7 +112,7 @@ window.BioFindings = (function () {
       '<p class="mv-say">' + head + '</p>' +
       (has(L) ? '<div class="lg-two">' + leg('L', L, nL) + leg('R', 100 - L, nL === null ? null : 100 - nL) + '</div>' : '') +
       '<div class="mv-part">' + kpis([{ n: m.cod, label: 'Changes of direction', sub: B.movement(p, m.codIn.id).cod + ' in ' + m.codIn.name }, { n: m.hi, label: 'High-intensity cuts', sub: 'out of ' + m.cod + ' cuts' },
-            has(m.hout) && { n: n1(m.hout), label: 'Exit speed after high-intensity cuts', good: ch && ch.better, sub: F.join('km/h', (normSub(p, 'hout', '', 1) || '').replace('normal', 'usual') || null) }]) +
+            has(m.hout) && { n: n1(m.hout), label: 'Exit speed after high-intensity cuts', good: ch && ch.better, sub: F.join('km/h', normSub(p, 'hout', '', 1)) }]) +
         '<p class="chart-note">The planted leg is the one the player pushes off from to turn.</p></div>' +
       '<div class="mv-part mv-where"><div><h3 class="sub-title">Where they happened</h3><div id="mvPitch">' + pitchOf(p, ctx) + '</div></div>' +
         '<div><h3 class="sub-title">Cuts by drill</h3>' + table(['Drill', 'Cuts', 'Planted left', 'High intensity', 'In, km/h', 'Out, km/h'], by.map(function (x) {
@@ -269,23 +269,23 @@ window.BioFindings = (function () {
     var rows = B.profile(p, area), ev = rows.meta, done = B.measuredOf(p, area); if (!done.length) return null;
     var c = COPY[area], A = B.areas[area], H = rows.filter(function (r) { return r.def.head; })[0], hit = rows.filter(function (r) { return r.level === 'outside'; }).sort(function (a, b) { return Math.abs(b.off) - Math.abs(a.off); })[0], lead = hit || H, d = lead.def, leg = lead.leg;
     if (!has(lead.valueFor(leg))) { lead = rows.filter(function (r) { return r.def.unit === '°' && has(r.valueFor(r.leg)); })[0]; d = lead.def; leg = lead.leg; }
-    var v = lead.valueFor(leg), n = lead.normalFor(leg), show = furthest(p, d.key, { leg: d.sided ? leg : null }) || done[0], other = leg === 'L' ? 'R' : 'L', word = p.rtp ? 'before the injury' : 'normally';
+    var v = lead.valueFor(leg), n = lead.normalFor(leg), show = furthest(p, d.key, { leg: d.sided ? leg : null }) || done[0], other = leg === 'L' ? 'R' : 'L', word = p.rtp ? 'before the injury' : 'usually';
     var name = low(d.label.replace(/, (left|right)$/, '')), a;
     if (hit) a = 'On the ' + U.legWord(leg) + ' leg, ' + name + ' was ' + val(v, '°', 0) + ', against ' + U.norm(n, '°', 0) + ' ' + word + '.' + (d.sided && has(lead.valueFor(other)) ? ' The ' + U.legWord(other) + ' leg is where it usually is, at ' + val(lead.valueFor(other), '°', 0) + '.' : '');
-    else if (d.sided) a = d.label + ' was ' + (has(lead.L) ? val(lead.L, '°', 0) + ' on the left leg' : '') + (has(lead.L) && has(lead.R) ? ' and ' : '') + (has(lead.R) ? val(lead.R, '°', 0) + ' on the right' : '') + '. Nothing moved 8° or more from ' + (p.rtp ? 'before the injury.' : 'the player’s normal.');
-    else if (area === 'landing') a = 'The left knee came ' + val(rows[0].current, '°', 0) + ' inward and the right ' + val(rows[1].current, '°', 0) + ', over ' + done.length + ' hurdle hops. Nothing moved 8° or more from the player’s normal.';
+    else if (d.sided) a = d.label + ' was ' + (has(lead.L) ? val(lead.L, '°', 0) + ' on the left leg' : '') + (has(lead.L) && has(lead.R) ? ' and ' : '') + (has(lead.R) ? val(lead.R, '°', 0) + ' on the right' : '') + '. Nothing moved 8° or more from ' + (p.rtp ? 'before the injury.' : 'what is usual for the player.');
+    else if (area === 'landing') a = 'The left knee came ' + val(rows[0].current, '°', 0) + ' inward and the right ' + val(rows[1].current, '°', 0) + ', over ' + done.length + ' hurdle hops. Nothing moved 8° or more from what is usual for the player.';
     else a = d.label + ' averaged ' + val(v, '°', 0) + (has(n) ? ', against ' + U.norm(n, '°', 0) + ' ' + word : '') + '.';
     if (area === 'running' && p.rtp) a += ' The left step is ' + Math.abs(B.rowOf(p, 'run_step').current) + ' cm shorter than the right. Before the injury they were even.';
     var T = B.TRACK.filter(function (t) { return t.open === area && t.keys.some(function (k) { return has(B.nowOf(p, k)); }); });
     return { id: area, group: 'biomech', area: area, tab: A.label, q: c.q, a: a, level: hit ? 'outside' : 'normal', clip: { area: area, i: show.i, key: d.key }, clipTitle: show.what, lead: lead,
       clips: B.drillsOf(p).map(function (dr) { var e = furthest(p, d.key, { drill: dr, leg: d.sided ? leg : null }) || furthest(p, d.key, { drill: dr }); return e ? { area: area, i: e.i, key: d.key, title: dr.name, meta: e.what + (d.sided ? ', ' + U.legWord(e.foot) + ' leg' : '') + ' · ' + val(e.vals[d.key], d.unit, d.dp) + ' · ' + e.time } : null; }).filter(Boolean),
-      clipsHead: 'One from each drill', clipsNote: 'furthest from normal on ' + name, coach: hit ? c.coach : null,
+      clipsHead: 'One from each drill', clipsNote: 'furthest from usual on ' + name, coach: hit ? c.coach : null,
       limits: 'Joint angles are measured only when the player is close to the sideline camera: ' + done.length + (area === 'cut' ? ' of ' + ev.length : '') + ' ' + A.events + ' here. A change of 8° or more is bigger than measurement noise.',
       body: function (ctx) {
         var ang = rows.filter(function (r) { return r.def.unit === '°'; }), ds = B.drillsOf(p).filter(function (x) { return rows.some(function (r) { return r.by.some(function (b) { return b.drill === x && (has(b.v) || has(b.L) || has(b.R)); }); }); });
         var pair = area === 'cut' ? window.BioCompare.html(p) : '';
-        return (pair ? block('Left leg and right leg, side by side', pair, 'Two cuts with the closest turn, at the moment the foot plants. Select one to open it. ' + SIM) : '') + block(d.label + ', every ' + A.event + ' measured', C.reps({ row: lead, events: ev, current: ctx.i }), (has(n) ? 'Grey band: ' + (p.rtp ? 'before the injury' : 'the player’s normal') + ', 8° either side. ' : '') + 'Select a dot to watch that ' + A.event + '. ' + SIM) +
-          block('Today against ' + (p.rtp ? 'before the injury' : 'the player’s normal'), C.normalRows({ rows: ang, normWord: U.normWord(p), teamLabel: 'Other ' + B.KIND_LABEL[p.role] + ', median', team: function (key, g) { return B.median(B.groupOf(p, area, key, g).filter(function (o) { return o.p !== p; }).map(function (o) { return o.v; })); } })) +
+        return (pair ? block('Left leg and right leg, side by side', pair, 'Two cuts with the closest turn, at the moment the foot plants. Select one to open it. ' + SIM) : '') + block(d.label + ', every ' + A.event + ' measured', C.reps({ row: lead, events: ev, current: ctx.i }), (has(n) ? 'Grey band: ' + (p.rtp ? 'before the injury' : 'what is usual for the player') + ', 8° either side. ' : '') + 'Select a dot to watch that ' + A.event + '. ' + SIM) +
+          block('Today against ' + (p.rtp ? 'before the injury' : 'what is usual for the player'), C.normalRows({ rows: ang, normWord: U.normWord(p), teamLabel: 'Other ' + B.KIND_LABEL[p.role] + ', median', team: function (key, g) { return B.median(B.groupOf(p, area, key, g).filter(function (o) { return o.p !== p; }).map(function (o) { return o.v; })); } })) +
           (T.length ? block('Over ' + (p.rtp ? 'the rehab' : '8 weeks'), '<div class="grid">' + T.map(function (t) { return '<div class="span-6">' + C.trend({ p: p, t: t, span: 8 }) + '</div>'; }).join('') + '</div>', two(T) ? LEGS : '') : '') +
           block('In each drill', table(['Measure'].concat(ds.map(function (x) { return x.name; })), rows.filter(function (r) { return r.by.some(function (b) { return has(b.v) || has(b.L) || has(b.R); }); }).map(function (r) {
             return { key: r.def.key, cells: [r.def.label + ' <span class="soft">' + r.def.unit + '</span>'].concat(ds.map(function (x) { var b = r.by.filter(function (y) { return y.drill === x; })[0]; return r.def.sided ? (has(b.L) || has(b.R) ? U.pair(b.L, b.R) : null) : has(b.v) ? (r.def.key === 'dec_peak' ? '−' : '') + F.num(b.v, { dp: r.def.dp }) : null; })) }; })),
@@ -293,7 +293,7 @@ window.BioFindings = (function () {
       } };
   }
   function two(T) { return T.some(function (t) { return t.keys.length > 1; }); }
-  var LEGS = 'Blue is the left leg and amber the right. The dashed line is the player’s normal. Point at a week to read it.';
+  var LEGS = 'Blue is the left leg and amber the right. The dashed line is what is usual for the player. Point at a week to read it.';
 
   function sides(p) {
     var R = [['cut_in_knee', 'Cutting: knee inward', 'cut'], ['cut_knee', 'Cutting: knee bend', 'cut'], ['lan_in', 'Landing: knee inward', 'landing'], ['lan_knee', 'Landing: knee bend', 'landing']].map(function (q) {
@@ -304,13 +304,13 @@ window.BioFindings = (function () {
     var lead = R.slice().sort(function (a, b) { return (b.changed ? 100 : 0) + Math.abs(b.gap) - (a.changed ? 100 : 0) - Math.abs(a.gap); })[0], leg = Math.abs(lead.L - (has(lead.nL) ? lead.nL : lead.L)) >= Math.abs(lead.R - (has(lead.nR) ? lead.nR : lead.R)) ? 'L' : 'R', e = furthest(p, lead.key, { leg: leg });
     var m = B.movement(p);
     return { id: 'sides', group: 'biomech', area: lead.area, tab: 'Left vs right', q: 'Does the player move the same way off each leg?', level: lead.changed ? 'outside' : 'normal', lead: { def: B.DEF[lead.key] },
-      a: 'The biggest gap is in ' + low(lead.label).replace(':', ',') + ': ' + val(lead.L, '°', 0) + ' left and ' + val(lead.R, '°', 0) + ' right.' + (has(lead.usual) ? (p.rtp ? ' Before the injury it was ' : ' Normally it is ') + U.norm(lead.nL, '°', 0) + ' and ' + U.norm(lead.nR, '°', 0) + '.' : ''),
+      a: 'The biggest gap is in ' + low(lead.label).replace(':', ',') + ': ' + val(lead.L, '°', 0) + ' left and ' + val(lead.R, '°', 0) + ' right.' + (has(lead.usual) ? (p.rtp ? ' Before the injury it was ' : ' Usually it is ') + U.norm(lead.nL, '°', 0) + ' and ' + U.norm(lead.nR, '°', 0) + '.' : ''),
       clip: e ? { area: lead.area, i: e.i, key: lead.key } : null, clipTitle: e ? e.what : '',
       coach: lead.changed ? 'Share both legs on video with the physio before adding more work on that side.' : null,
-      limits: 'Most players are a little uneven. What matters is a gap that moves away from the player’s own normal.',
+      limits: 'Most players are a little uneven. What matters is a gap that moves away from what is usual for the player.',
       body: function () {
         return block('Each leg, whole session', C.sides({ rows: R })) +
-          block('Today’s gap against ' + (p.rtp ? 'before the injury' : 'normal'), table(['Measure', 'Left', 'Right', 'Gap today', 'Gap, ' + U.normWord(p).toLowerCase()], R.map(function (x) {
+          block('Today’s gap against ' + (p.rtp ? 'before the injury' : 'what is usual'), table(['Measure', 'Left', 'Right', 'Gap today', 'Gap, ' + U.normWord(p).toLowerCase()], R.map(function (x) {
             return { key: x.key, cells: [x.label, val(x.L, '°', 0), val(x.R, '°', 0), { v: U.signed(x.gap, '°', 0), cls: x.changed ? 'mr-out' : '' }, has(x.usual) ? U.signed(Math.round(x.usual), '°', 0) : null] }; })), 'Left minus right. A dash means there is no history for that measure yet.') +
           block('Which leg does the work', table(['Drill', 'Cuts planted left', 'Cuts', 'Braked on the left', 'Struck with the left'], m.by.map(function (x) { return { cells: [x.drill.name, pc(x.plantL), x.cod, pc(x.raw.brakeL), pc(x.raw.strikeL)] }; })));
       } };
@@ -320,8 +320,8 @@ window.BioFindings = (function () {
   function gym(p) {
     var g = p.data.gym, ex = p.data.exercises; if (!g) return null;
     var hits = B.changesOf(p).filter(function (c) { return c.t.group === 'Gym'; }), bad = hits.filter(function (c) { return !c.better; }), out = p.data.sets.filter(function (s) { return s.status === 'Not done'; });
-    var a = g.sets.replace(' / ', ' of ') + ' sets done, ' + n0(g.vol) + ' kg lifted. ' + hits.filter(function (c) { return c.key !== 'prev'; }).map(function (c) { return c.t.label.replace(': ', ' ') + (c.side ? ' on the ' + U.legWord(c.side) : '') + ' is ' + val(c.now, c.t.unit, c.t.dp) + ' against ' + U.norm(c.normal, c.t.unit, c.t.dp) + (p.rtp ? ' before the injury' : ' normally') + '. '; }).join('') +
-      (g.prev < 100 ? 'Only ' + g.prev + '% of the prevention work was done.' : hits.length ? '' : p.rtp ? 'No joint angle is 8° or more from before the injury.' : 'Everything is close to the player’s normal.');
+    var a = g.sets.replace(' / ', ' of ') + ' sets done, ' + n0(g.vol) + ' kg lifted. ' + hits.filter(function (c) { return c.key !== 'prev'; }).map(function (c) { return c.t.label.replace(': ', ' ') + (c.side ? ' on the ' + U.legWord(c.side) : '') + ' is ' + val(c.now, c.t.unit, c.t.dp) + ' against ' + U.norm(c.normal, c.t.unit, c.t.dp) + (p.rtp ? ' before the injury' : ' usually') + '. '; }).join('') +
+      (g.prev < 100 ? 'Only ' + g.prev + '% of the prevention work was done.' : hits.length ? '' : p.rtp ? 'No joint angle is 8° or more from before the injury.' : 'Everything is close to what is usual for the player.');
     return { id: 'gym', group: 'gym', area: 'cut', tab: 'Gym', q: B.session.gym + ', same day: how did the gym session go?', level: p.rtp ? 'normal' : bad.length ? 'outside' : hits.length ? 'better' : 'normal', a: a,
       coach: out.length ? 'Find out why the prevention sets were skipped before the next gym day: ' + out.map(function (s) { return s.ex + ', set ' + s.set + (s.leg === 'Both' ? '' : ' ' + s.leg.toLowerCase()); }).join('; ') + '.' : null,
       body: function (ctx) {
@@ -349,8 +349,8 @@ window.BioFindings = (function () {
     var say = function (c) { return low(c.t.label).replace(': ', ' ') + (c.side ? ' on the ' + U.legWord(c.side) : ''); };
     return { id: 'time', group: 'time', area: 'cut', tab: p.rtp ? 'Week by week' : 'Over time', q: p.rtp ? 'How has the player built back up, week by week?' : 'What has changed over 8 weeks?', level: B.statusOf(p) === 'rtp' ? 'normal' : B.statusOf(p),
       a: p.rtp ? 'From gym-only rehab 7 weeks ago to modified team training this week: ' + B.nowOf(p, 'cuts') + ' cuts, ' + B.nowOf(p, 'hi') + ' of them at high intensity.'
-        : ch.length ? 'Moved away from the player’s normal: ' + ch.map(say).join('; ') + '. Everything else is where it usually is.' : 'Nothing has moved away from the player’s normal.',
-      limits: (p.rtp ? 'The dashed line is the player before the injury, where that was measured.' : 'Normal is the player’s own average from 7 to 4 weeks ago, in the same type of session.') + ' A measure is called changed at 8° or 8 points, or 10% for exit speed.',
+        : ch.length ? 'Moved away from usual: ' + ch.map(say).join('; ') + '. Everything else is where it usually is.' : 'Nothing has moved away from what is usual for the player.',
+      limits: (p.rtp ? 'The dashed line is the player before the injury, where that was measured.' : 'Usual is the player’s own average from 7 to 4 weeks ago, in the same type of session.') + ' A measure is called changed at 8° or 8 points, or 10% for exit speed.',
       body: function (ctx) {
         var span = ctx.span || 8, card = function (t) { return '<div class="card span-4 trend-card" role="button" tabindex="0" data-open="' + t.open + '" aria-label="Open ' + t.label + '">' + C.trend({ p: p, t: t, span: span }) + '</div>'; };
         var seg = '<div class="segment" role="group" aria-label="Period">' + [4, 8].map(function (n) { return '<button class="tab' + (n === span ? ' active' : '') + '" type="button" data-span="' + n + '" aria-pressed="' + (n === span) + '">' + n + ' weeks</button>'; }).join('') + '</div>';

@@ -3,7 +3,7 @@
    ----------------------------------------------------------------------------
    The design-system .clip-player over a close-up of each moment of the rep (stillvideo.js), with the body lines
    and one measure drawn on (posed.js). Playing runs through the moments; a measure shows at the moment it is
-   taken. The angles are off until "Show angles" is switched on or a measure is chosen; "Show normal pose" then adds
+   taken. The angles are off until "Show angles" is switched on or a measure is chosen; "Show usual pose" then adds
    where the player's normal is.
 
    var hero = BioReplay.create(hostEl, { pl, area, i, key, angles, onChange, onMoment })
@@ -18,7 +18,7 @@ window.BioReplay = (function () {
 
   function create(host, ctx) {
     var st = { pl: ctx.pl, area: null, i: 0, key: null, view: 'side', moment: null, angles: !!ctx.angles, ghost: true }, rows = [], byKey = {}, built = null, video = null, pic = null, tag = null, hint = null, drawn = '';
-    host.innerHTML = '<div class="replay-bar"><div class="segment rp-views"></div><div class="rp-switches"><label class="switch rp-ghost"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show normal pose</label><label class="switch"><input type="checkbox" class="rp-angles-sw"><span class="track"></span>Show angles</label></div></div><div class="rp-slot"></div>';
+    host.innerHTML = '<div class="replay-bar"><div class="segment rp-views"></div><div class="rp-switches"><label class="switch rp-ghost"><input type="checkbox" class="rp-ghost-sw" checked><span class="track"></span>Show usual pose</label><label class="switch"><input type="checkbox" class="rp-angles-sw"><span class="track"></span>Show angles</label></div></div><div class="rp-slot"></div>';
     var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot'), ghostSw = host.querySelector('.rp-ghost'), anglesSw = host.querySelector('.rp-angles-sw'), VIEW = { side: 'Side-on', front: 'Front-on' };
 
     function n() { return rows.length ? rows[0].events.length : 0; }
@@ -59,7 +59,7 @@ window.BioReplay = (function () {
       seg.hidden = V.length < 2;
       seg.innerHTML = V.length < 2 ? '' : V.map(function (v) { return '<button class="tab' + (v === st.view ? ' active' : '') + '" type="button" data-view="' + v + '" aria-pressed="' + (v === st.view) + '">' + VIEW[v] + '</button>'; }).join('');
       pic.innerHTML = window.BioPosed.svg({ area: st.area, e: e, moment: st.moment, view: st.view, key: show ? st.key : null, text: show ? U.read(r.def, r.events[st.i]) : '', lead: st.key, crop: 'wide', plain: !st.angles,
-        normal: st.ghost && B.has(nm) ? { off: r.events[st.i] - nm, text: (st.pl.rtp ? 'before injury ' : 'normal ') + U.norm(nm, r.def.unit, r.def.dp) } : null });
+        normal: st.ghost && B.has(nm) ? { off: r.events[st.i] - nm, text: (st.pl.rtp ? 'before injury ' : 'usual ') + U.norm(nm, r.def.unit, r.def.dp) } : null });
       tag.textContent = e.drill.name + ' · ' + T.one(st.area, st.moment).label.toLowerCase();
       hint.hidden = !st.angles || at || !valued(r);
       hint.innerHTML = '<i class="ph ph-crosshair"></i>Go to ' + goal.label.toLowerCase() + ' to see ' + r.def.label.toLowerCase();

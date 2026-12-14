@@ -9,14 +9,14 @@
   document.getElementById('ctx').textContent = F.join(S.type, S.title);
   document.getElementById('pageSub').textContent = F.join(players.length + ' players in ' + S.title, 'select a player to open their session');
   document.getElementById('sumUnit').textContent = S.type;
-  document.getElementById('sumNote').textContent = 'Each player against their own normal: the average from 7 to 4 weeks ago';
+  document.getElementById('sumNote').textContent = 'Each player against what is usual for them: their average from 7 to 4 weeks ago';
   var count = function (f) { return players.filter(f).length; };
   document.getElementById('kpis').innerHTML = [
     { n: players.length, label: 'Players' },
-    { n: count(function (p) { return p.status === 'outside'; }), label: 'Changed from normal', cls: 'bad' },
+    { n: count(function (p) { return p.status === 'outside'; }), label: 'Changed from usual', cls: 'bad' },
     { n: count(function (p) { return p.status === 'rtp'; }), label: 'Return to play', cls: 'warn' },
     { n: count(function (p) { return p.status === 'better'; }), label: 'Improving', cls: 'ok' },
-    { n: count(function (p) { return p.status === 'normal'; }), label: 'Within normal' }
+    { n: count(function (p) { return p.status === 'normal'; }), label: 'As usual' }
   ].map(function (k) { return '<div class="kpi ' + (k.cls || '') + '"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div></div>'; }).join('');
 
   /* ---- Filters ---------------------------------------------------------------------- */
@@ -49,7 +49,7 @@
       if (!list.length) return '';
       return '<div class="role-sec"><div class="sec-head"><h2 class="sec-title">' + g.label + '</h2><span class="soft">' + list.length + '</span></div>' +
         '<div class="table-wrap"><table class="dtable" data-sortable><thead><tr>' +
-          '<th class="sortable">Player</th><th class="sortable">Against normal</th><th class="sortable num">Distance, m</th><th class="sortable num">Top speed, km/h</th><th class="sortable num">Hardest braking, m/s²</th><th class="sortable num">Acc / dec</th><th class="col-act"></th>' +
+          '<th class="sortable">Player</th><th class="sortable">Against usual</th><th class="sortable num">Distance, m</th><th class="sortable num">Top speed, km/h</th><th class="sortable num">Hardest braking, m/s²</th><th class="sortable num">Acc / dec</th><th class="col-act"></th>' +
         '</tr></thead><tbody>' + list.map(row).join('') + '</tbody></table></div></div>';
     }).join('');
     if (!shown) roster.innerHTML = '<div class="card"><div class="empty"><span class="empty-ic"><i class="ph ph-magnifying-glass"></i></span><span class="empty-title">No players match</span>' +

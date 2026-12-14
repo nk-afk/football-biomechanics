@@ -3,19 +3,19 @@ window.BioUI = (function () {
   var F = MeridianFormat, B = window.BIO, S = B.session;
 
   var LEVEL = {
-    outside: { badge: 'review', long: 'Changed from normal' },                         // 8° (or 8 points) or more from the player's own normal
+    outside: { badge: 'review', long: 'Changed from usual' },                         // 8° (or 8 points) or more from the player's own normal
     better:  { badge: 'plan',   long: 'Improving' },                                   // the same size of change, in the direction that helps
     rtp:     { badge: 'partial', long: 'Return to play' },                             // compared with before the injury
-    normal:  { badge: '',       long: 'Within normal' }
+    normal:  { badge: '',       long: 'As usual' }
   };
   /* The ONE way to tag a status, on every page. Quiet text (or nothing) when the player is within normal.
      o.quiet: nothing when within normal */
   function tag(level, o) {
     o = o || {};
-    return level !== 'normal' ? '<span class="badge ' + LEVEL[level].badge + '">' + LEVEL[level].long + '</span>' : o.quiet ? '' : '<span class="soft">Within normal</span>';
+    return level !== 'normal' ? '<span class="badge ' + LEVEL[level].badge + '">' + LEVEL[level].long + '</span>' : o.quiet ? '' : '<span class="soft">As usual</span>';
   }
   /* where a status repeats (cards, charts, tabs): a small red dot for outside, nothing otherwise */
-  function dot(level) { return level === 'outside' ? '<span class="tab-dot outside" role="img" aria-label="Changed from normal" data-tip="8° or more from the player\'s own normal"></span>' : ''; }
+  function dot(level) { return level === 'outside' ? '<span class="tab-dot outside" role="img" aria-label="Changed from usual" data-tip="8° or more from what is usual for the player"></span>' : ''; }
   /* THE DRILL TAG: every metric on every page says which drill it came from, always through this one function */
   function drill(d, o) { o = o || {}; return d ? '<span class="pill outline drill-tag"' + (o.tip === false ? '' : ' data-tip="' + d.name + '"') + '>' + (o.long ? d.name : d.short) + '</span>' : ''; }
 
@@ -31,7 +31,7 @@ window.BioUI = (function () {
   function read(d, v) { return !B.has(v) ? F.MISSING : d.key === 'dec_peak' ? '−' + val(v, d.unit, d.dp) : d.key === 'run_step' ? signed(v, d.unit, d.dp) : val(v, d.unit, d.dp); }
   /* a normal, rounded half to even so it reads the same as in the workbook (14.5 → 14, 51.5 → 52) */
   function norm(v, u, dp) { if (!B.has(v)) return F.MISSING; var k = Math.pow(10, dp || 0), x = v * k, f = Math.floor(x); return val((Math.abs(x - f - 0.5) < 1e-9 ? (f % 2 ? f + 1 : f) : Math.round(x)) / k, u, dp); }
-  function normWord(p) { return p.rtp ? 'Before injury' : 'Normal'; }
+  function normWord(p) { return p.rtp ? 'Before injury' : 'Usual'; }
   function signed(v, u, dp) { return (v > 0 ? '+' : v < 0 ? '−' : '±') + val(Math.abs(v), u, dp); }
   function rangeText(r, u, dp) { return F.num(r[0], { dp: dp || 0 }) + '–' + val(r[1], u, dp); }
 
@@ -45,7 +45,7 @@ window.BioUI = (function () {
   function legWord(f) { return f === 'L' ? 'left' : 'right'; }
   /* a number shaded by how far it is from the player's normal (angles only). 3° and under stays plain */
   function heatOf(v, n) { var d = B.has(v) && B.has(n) ? Math.abs(v - n) : 0; return d >= B.NOISE ? 3 : d >= 5 ? 2 : d > 3 ? 1 : 0; }
-  function heat(v, n, dp) { if (!B.has(v)) return '<span class="heat">' + F.MISSING + '</span>'; var h = heatOf(v, n); return '<span class="heat h' + h + '"' + (h ? ' data-tip="' + signed(Math.round(v - n), '°', 0) + ' from normal, ' + norm(n, '°', 0) + '"' : '') + '>' + F.num(v, { dp: dp || 0 }) + '</span>'; }
+  function heat(v, n, dp) { if (!B.has(v)) return '<span class="heat">' + F.MISSING + '</span>'; var h = heatOf(v, n); return '<span class="heat h' + h + '"' + (h ? ' data-tip="' + signed(Math.round(v - n), '°', 0) + ' from usual, ' + norm(n, '°', 0) + '"' : '') + '>' + F.num(v, { dp: dp || 0 }) + '</span>'; }
   function heatPair(l, r, nl, nr) { return B.has(l) || B.has(r) ? heat(l, nl) + '<span class="soft heat-sep">/</span>' + heat(r, nr) : F.MISSING; }
   /* a left / right pair in one cell, the changed side in red: "23 / 15" */
   function pair(l, r, dp, outL, outR) { var c = function (v, o) { return !B.has(v) ? F.MISSING : o ? '<b class="mr-out">' + F.num(v, { dp: dp || 0 }) + '</b>' : F.num(v, { dp: dp || 0 }); }; return B.has(l) || B.has(r) ? c(l, outL) + ' <span class="soft">/</span> ' + c(r, outR) : F.MISSING; }

@@ -99,7 +99,7 @@
       if (p.rtp) f.push(fact('Rehab stage', stageOf(B.weeksOf(p).slice(-1)[0])));
       return '<button class="card nl-card" type="button" data-look="' + p.id + '" style="--nl:' + HUE[x.status] + '"><span class="nl-top"><b>' + p.name + '</b><span>' + p.code + '</span><span class="nl-pos">' + p.pos + '</span></span><span>' + U.tag(x.status) + '</span><span class="nl-facts">' + f.join('') + '</span></button>';
     }).join('') + '</div><div class="card nl-panel" id="lookPanel" aria-live="polite"></div>';
-    $('lookCount').textContent = (B.players.length - LOOK.length) + ' players within their normal';
+    $('lookCount').textContent = (B.players.length - LOOK.length) + ' players as usual';
     pickLook(LOOK.some(function (x) { return x.p.id === was.look; }) ? was.look : LOOK[0].p.id);
     renderMatch();
   }
@@ -108,7 +108,7 @@
   function stageOf(w) { return w.stage.replace(/ \(.*/, '').replace(/ · (.)/, function (m, c) { return ' · ' + c.toUpperCase(); }); }
   /* the chosen player against their own normal: two bars per measure; a rehab stage, which is not a number, as its last steps */
   function pickLook(id) {
-    look = id; var x = LOOK.filter(function (y) { return y.p.id === id; })[0], p = x.p, base = p.rtp ? 'Before injury' : 'Own normal';
+    look = id; var x = LOOK.filter(function (y) { return y.p.id === id; })[0], p = x.p, base = p.rtp ? 'Before injury' : 'Usual';
     [].forEach.call($('look').querySelectorAll('[data-look]'), function (b) { var on = b.dataset.look === id; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
     var tile = function (title, sub, body) { return '<div class="nl-tile"><span class="row-title">' + title + '</span><span class="nl-sub">' + sub + '</span>' + body + '</div>'; };
     var bars = function (c) {
@@ -119,7 +119,7 @@
     var steps = function () {
       return '<ol class="nl-steps">' + B.weeksOf(p).slice(-4).map(function (w) { return '<li' + (w.i === 0 ? ' class="now"' : '') + '><span>' + stageOf(w) + '</span><em>' + (w.i === 0 ? 'This week' : -w.i + (w.i === -1 ? ' week ago' : ' weeks ago')) + '</em></li>'; }).join('') + '</ol>'; };
     var P = $('lookPanel'); P.style.setProperty('--nl', HUE[x.status]);
-    P.innerHTML = '<div class="nl-head"><div><span class="nl-name">' + p.name + '</span><span class="nl-sub">' + F.join(p.pos, p.rtp ? 'Compared with before the injury' : 'Compared with own normal') + '</span></div>' + U.tag(x.status) + '</div><div class="nl-tiles">' +
+    P.innerHTML = '<div class="nl-head"><div><span class="nl-name">' + p.name + '</span><span class="nl-sub">' + F.join(p.pos, p.rtp ? 'Compared with before the injury' : 'Compared with usual') + '</span></div>' + U.tag(x.status) + '</div><div class="nl-tiles">' +
       x.facts.map(function (c) { return tile(nameOf(c), F.join(c.side ? (c.side === 'L' ? 'Left leg' : 'Right leg') : c.t.where, short(c) ? null : c.t.unit), bars(c)); }).join('') + (p.rtp ? tile('Rehab stage', 'Last 4 weeks', steps()) : '') + '</div>' +
       '<a class="link drill-go nl-go" href="' + U.playerUrl(p.id) + '&s=' + x.open + '"><span>Open player session' + (x.rest ? '<small>' + x.rest + ' more ' + (x.rest === 1 ? 'change' : 'changes') + ' there</small>' : '') + '</span><i class="ph ph-arrow-down-right"></i></a>';
   }
@@ -159,7 +159,7 @@
       if (R.length < 2) return '';
       var end = function (low) {
         var r = best(R, function (x) { return x.v; }, low), key = B.DEF[q] ? q : q + r.leg, e = Fd.furthest(r.p, key, { drill: B.DRILL[cur], leg: B.DEF[q] && r.leg });
-        return { x: r.v, word: low ? 'Lowest' : 'Highest', p: r.p, n: val(r.v, '°', 0) + (r.leg ? ' ' + U.legWord(r.leg) : ''), foot: has(r.n) ? (r.p.rtp ? 'Before injury ' : 'Normal ') + U.norm(r.n, '°', 0) : null, href: rep(r.p, areaOf(q), e, key) };
+        return { x: r.v, word: low ? 'Lowest' : 'Highest', p: r.p, n: val(r.v, '°', 0) + (r.leg ? ' ' + U.legWord(r.leg) : ''), foot: has(r.n) ? (r.p.rtp ? 'Before injury ' : 'Usual ') + U.norm(r.n, '°', 0) : null, href: rep(r.p, areaOf(q), e, key) };
       };
       return card(label, 'degrees', end(true), end(false));
     }
@@ -205,7 +205,7 @@
     var NAME = { cut_in_knee: 'Knee inward at foot plant', cut_knee: 'Knee bend at foot plant', cut_trunk: 'Trunk lean at foot plant', dec_knee: 'Knee bend when braking', lan_in: 'Knee inward on landing', lan_knee: 'Knee bend on landing', str_knee: 'Support-knee bend at ball contact', str_trunk: 'Trunk lean at ball contact', run_trunk: 'Trunk lean at top speed', run_step: 'Step length, left minus right' };
     return bioKeys().map(function (q) {
       var x0 = Fd.quality(B.players[0], q);
-      return { id: q, name: NAME[q], unit: x0.unit, dp: 0, bio: true, signed: q === 'run_step', sub: q === 'run_step' ? 'Centimetres, average' : 'Degrees, average' + (x0.pair ? ', on the leg furthest from normal' : ''), read: function (r) {
+      return { id: q, name: NAME[q], unit: x0.unit, dp: 0, bio: true, signed: q === 'run_step', sub: q === 'run_step' ? 'Centimetres, average' : 'Degrees, average' + (x0.pair ? ', on the leg furthest from usual' : ''), read: function (r) {
         var x = Fd.quality(r.p, q, all ? null : cur); if (!x.pair) return { v: x.v, n: q === 'run_step' ? null : x.n };
         var legs = [{ v: x.l, n: x.nL, leg: 'L' }, { v: x.r, n: x.nR, leg: 'R' }].filter(function (e) { return has(e.v); }), far = function (e) { return has(e.n) ? Math.abs(e.v - e.n) : -1; };
         return legs.sort(function (a, b) { return far(b) - far(a) || b.v - a.v; })[0] || { v: null }; } };
@@ -223,7 +223,7 @@
     var top = m.unit === '%' ? 100 : boardTop(Math.max.apply(null, V.map(function (r) { return Math.max(Math.abs(r.v), r.n || 0); })) || 1), at = function (v) { return (100 * Math.abs(v) / top).toFixed(1) + '%'; };
     var text = function (r) { return (m.minus ? '−' : '') + (m.signed ? U.signed(r.v, m.unit, 0) : val(r.v, m.unit, m.dp)) + (r.leg ? ' ' + U.legWord(r.leg) : ''); };
     select($('measPick'), m.id, M.map(function (x) { return [x.id, x.name]; })); $('boardTitle').textContent = m.name; $('boardSub').textContent = m.sub;
-    $('boardScale').textContent = 'Same scale on all three boards · 0–' + F.num(top, { dp: top % 1 ? 1 : 0 }) + (m.unit ? (m.unit === '°' || m.unit === '%' ? '' : ' ') + m.unit : '') + (V.some(function (r) { return has(r.n); }) ? ' · the mark is the player’s own normal' : '');
+    $('boardScale').textContent = 'Same scale on all three boards · 0–' + F.num(top, { dp: top % 1 ? 1 : 0 }) + (m.unit ? (m.unit === '°' || m.unit === '%' ? '' : ' ') + m.unit : '') + (V.some(function (r) { return has(r.n); }) ? ' · the mark is what is usual for the player' : '');
     $('boardGrid').innerHTML = Object.keys(B.roles).map(function (k) {
       var G = R.filter(function (r) { return r.p.role === k; }).sort(function (a, b) { return (has(b.v) ? Math.abs(b.v) : -1) - (has(a.v) ? Math.abs(a.v) : -1) || a.p.code.localeCompare(b.p.code); });
       return '<div class="card span-4 pb"><div class="pb-head"><span class="row-title">' + B.roles[k] + 's</span><span class="soft">' + G.length + (G.length === 1 ? ' player' : ' players') + '</span></div>' + G.map(function (r) {

@@ -15,7 +15,7 @@ window.BioProfile = (function () {
     var T = B.TRACK.filter(function (t) { return t.keys.some(function (k) { return B.has(B.nowOf(p, k)); }); }), first = []; B.changesOf(p).forEach(function (c) { if (first.indexOf(c.t) < 0) first.push(c.t); });
     var show = first.concat(T.filter(function (t) { return first.indexOf(t) < 0 && ['pi', 'dist', 'top', 'hi', 'hs'].indexOf(t.id) > -1; })).slice(0, 3);
     el.innerHTML = '<section class="page-section"><div class="grid">' + who + '<div class="span-8 col">' + stand + '</div></div></section>' +
-      '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Over 8 weeks</h2><span class="soft">' + (first.length ? 'What moved most' : 'Nothing has moved from normal') + '</span></div><div class="grid">' +
+      '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Over 8 weeks</h2><span class="soft">' + (first.length ? 'What moved most' : 'Nothing has moved from usual') + '</span></div><div class="grid">' +
       show.map(function (t) { return '<div class="card span-4 trend-card" role="button" tabindex="0" data-open="' + t.open + '">' + C.trend({ p: p, t: t, span: 8 }) + '</div>'; }).join('') + '</div><div class="time-more"><button class="btn sm" type="button" data-open="time">See everything over time</button></div></section>';
   }
   return { render: render };

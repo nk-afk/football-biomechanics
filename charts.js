@@ -26,7 +26,7 @@ window.BioCharts = (function () {
     var pos = function (v) { return (v - lo) / (hi - lo) * 100; };
     var plots = legs.map(function (g) {
       var mine = ev.filter(function (e) { return !g || e.foot === g; }), n = mine.length, b = r.rangeFor(g), norm = r.normalFor(g); if (!n) return '';
-      var s = (g ? '<div class="rc-leg"><b>' + (g === 'L' ? 'Left' : 'Right') + ' leg</b> <span class="soft">today ' + f(r.valueFor(g), d.unit, d.dp) + (B.has(norm) ? ' · normal ' + U.norm(norm, d.unit, d.dp) : '') + '</span></div>' : '') + '<div class="rc-points" style="height:' + (o.height || 150) + 'px">';
+      var s = (g ? '<div class="rc-leg"><b>' + (g === 'L' ? 'Left' : 'Right') + ' leg</b> <span class="soft">today ' + f(r.valueFor(g), d.unit, d.dp) + (B.has(norm) ? ' · usual ' + U.norm(norm, d.unit, d.dp) : '') + '</span></div>' : '') + '<div class="rc-points" style="height:' + (o.height || 150) + 'px">';
       if (b) s += '<span class="bp-band" style="bottom:' + pos(b[0]) + '%;height:' + (pos(b[1]) - pos(b[0])) + '%"></span><span class="bp-edge" style="bottom:' + pos(b[1]) + '%">' + f(b[1], d.unit, d.dp) + '</span><span class="bp-edge low" style="bottom:' + pos(b[0]) + '%">' + f(b[0], d.unit, d.dp) + '</span>';
       var axis = '';
       B.drills.forEach(function (dr) {
