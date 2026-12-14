@@ -26,6 +26,7 @@
   --ink-470:#353537;   /* quiet chart bar             */
   --ink-400:#404042;   /* disabled line               */
   --ink-420:#48484A;   /* outline pill                */
+  --state-hover:#1D1D1F;      /* card hover: quieter than selected. Buttons keep --bg-hover */
   --state-selected:#1F1F23;   /* chosen item: nav, tabs, chips, rows */
   --state-pressed:#343436;
   --grey-400:#71717A;  /* captions: as readable on the lighter card as before */
@@ -659,7 +660,7 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .kino-ov .ov-key{fill:#fff;font:600 18px var(--font);paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:4px}
 .kino-nopose{position:absolute;left:6px;right:6px;bottom:6px;font-size:var(--text-xs);color:var(--text);background:rgba(10,10,10,.75);border-radius:6px;padding:4px 8px}
 .kino-m.pick{cursor:pointer;border-radius:6px;margin:0 -6px;padding:3px 6px}
-.kino-m.pick:hover,.kino-m.pick.on{background:var(--state-hover)}
+.kino-m.pick:hover,.kino-m.pick.on{background:var(--bg-hover)}                    /* sits inside a selected tile, so it needs the lighter grey */
 .kino-m.pick:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .kino-m .kino-mn{display:inline-flex;align-items:flex-start;gap:6px}
 .kino-radio{width:10px;height:10px;margin-top:3px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--text-faint);flex:none}
