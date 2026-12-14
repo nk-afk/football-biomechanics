@@ -74,17 +74,42 @@
       '<div class="card av-card av-peak"><span class="av-k">Session peak speed</span><div class="av-mid">' + val(t.m.topSpeed, 'km/h', 1) + '</div><span class="av-note">' + F.join(t.p.name, t.m.topSpeedIn && t.m.topSpeedIn.name) + '</span></div>';
   }
 
-  /* ---- overview: the players who moved from their own normal, and how hard each drill was ---- */
+  /* ---- overview: the players who moved from their own normal; choosing one shows the comparison beside the list ---- */
+  var LOOK = [], look = null, HUE = { outside: 'var(--status-review)', rtp: 'var(--status-partial)', better: 'var(--status-plan)' };
   function renderLook() {
-    var L = B.players.map(A.of).filter(function (x) { return x.status !== 'normal'; }).sort(function (a, b) { return B.RANK[b.status] - B.RANK[a.status]; });
-    var fact = function (k, was, now, hot) { return '<div class="lk-fact"><span class="soft">' + k + '</span><span class="lk-num">' + (was ? '<span class="soft">' + was + ' →</span> ' : '') + '<b' + (hot ? ' class="mr-out"' : '') + '>' + now + '</b></span></div>'; };
-    $('look').innerHTML = L.map(function (x) {
-      var p = x.p, rest = B.changesOf(p).filter(function (c) { return c !== x.lead; }), W = B.weeksOf(p), facts = [x.lead].concat(rest.slice(0, 1)).map(function (c) {
-        return fact(c.t.label + (c.side ? ', ' + U.legWord(c.side) : ''), U.norm(c.normal, c.t.unit === 'km/h' ? '' : c.t.unit, c.t.dp).trim(), val(c.now, c.t.unit, c.t.dp), x.status === 'outside'); });
-      if (p.rtp) facts.push(fact('Rehab stage', '', W[W.length - 1].stage.replace(/ \(.*/, '').replace(' · ', ', ')));
-      return '<a class="card span-4 stack look-card" href="' + U.playerUrl(p.id) + '&s=' + x.open + '"><div class="lk-top"><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.pos + '</span></div></div>' + U.tag(x.status) + '</div>' + facts.join('') + '</a>';
-    }).join('');
-    $('lookNote').textContent = 'Whole-session and gym figures against each player’s own normal. The other ' + (B.players.length - L.length) + ' are within theirs';
+    LOOK = B.players.map(A.of).filter(function (x) { return x.status !== 'normal'; }).sort(function (a, b) { return B.RANK[b.status] - B.RANK[a.status]; }).map(function (x) {
+      var ch = B.changesOf(x.p); return Object.assign({ facts: [x.lead].concat(ch.filter(function (c) { return c !== x.lead; }).slice(0, 1)), rest: Math.max(0, ch.length - 2) }, x); });
+    var num = function (c, v) { return v === c.normal ? U.norm(v, c.t.unit, c.t.dp) : val(v, c.t.unit, c.t.dp); }, fact = function (k, v) { return '<span class="nl-k">' + k + '</span><span class="nl-v">' + v + '</span>'; };
+    $('look').innerHTML = '<div class="nl-list" role="group" aria-label="Players">' + LOOK.map(function (x) {
+      var p = x.p, f = x.facts.map(function (c) { return fact(F.join(nameOf(c), c.side && (c.side === 'L' ? 'Left' : 'Right')), num(c, c.normal) + ' → ' + num(c, c.now)); });
+      if (p.rtp) f.push(fact('Rehab stage', stageOf(B.weeksOf(p).slice(-1)[0])));
+      return '<button class="card nl-card" type="button" data-look="' + p.id + '" style="--nl:' + HUE[x.status] + '"><span class="nl-top"><b>' + p.name + '</b><span>' + p.code + '</span><span class="nl-pos">' + p.pos + '</span></span><span>' + U.tag(x.status) + '</span><span class="nl-facts">' + f.join('') + '</span></button>';
+    }).join('') + '</div><div class="card nl-panel" id="lookPanel" aria-live="polite"></div>';
+    $('lookCount').textContent = (B.players.length - LOOK.length) + ' players within their normal';
+    pickLook(LOOK.some(function (x) { return x.p.id === was.look; }) ? was.look : LOOK[0].p.id);
+    renderMatch();
+  }
+  function nameOf(c) { return c.t.label.replace(': ', ' '); }
+  function short(c) { return c.t.unit === '°' || c.t.unit === '%' ? c.t.unit : ''; }               // a longer unit goes in the line under the title, not on the bars
+  function stageOf(w) { return w.stage.replace(/ \(.*/, '').replace(/ · (.)/, function (m, c) { return ' · ' + c.toUpperCase(); }); }
+  /* the chosen player against their own normal: two bars per measure; a rehab stage, which is not a number, as its last steps */
+  function pickLook(id) {
+    look = id; var x = LOOK.filter(function (y) { return y.p.id === id; })[0], p = x.p, base = p.rtp ? 'Before injury' : 'Own normal';
+    [].forEach.call($('look').querySelectorAll('[data-look]'), function (b) { var on = b.dataset.look === id; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    var tile = function (title, sub, body) { return '<div class="nl-tile"><span class="row-title">' + title + '</span><span class="nl-sub">' + sub + '</span>' + body + '</div>'; };
+    var bars = function (c) {
+      var u = short(c), hi = Math.max(c.normal, c.now), top = c.t.unit === '%' ? 100 : [2, 4, 10, 20, 30, 40, 60, 80, 100, 120, 160, 200].filter(function (t) { return t >= hi * 1.05; })[0], bar = function (v, k, cls) {
+        return '<span class="nl-col"><span class="nl-bar ' + cls + '" style="height:' + (100 * v / top).toFixed(1) + '%"><b>' + (v === c.normal ? U.norm(v, u, c.t.dp) : val(v, u, c.t.dp)) + '</b></span><span class="nl-x">' + k + '</span></span>'; };
+      return '<div class="nl-plot"><span class="nl-grid" aria-hidden="true">' + [top, top / 2, 0].map(function (t) { return '<i><em>' + t + '</em></i>'; }).join('') + '</span>' + bar(c.normal, base, '') + bar(c.now, 'Today', 'now') + '</div>';
+    };
+    var steps = function () {
+      return '<ol class="nl-steps">' + B.weeksOf(p).slice(-4).map(function (w) { return '<li' + (w.i === 0 ? ' class="now"' : '') + '><span>' + stageOf(w) + '</span><em>' + (w.i === 0 ? 'This week' : -w.i + (w.i === -1 ? ' week ago' : ' weeks ago')) + '</em></li>'; }).join('') + '</ol>'; };
+    var P = $('lookPanel'); P.style.setProperty('--nl', HUE[x.status]);
+    P.innerHTML = '<div class="nl-head"><div><span class="nl-name">' + p.name + '</span><span class="nl-sub">' + F.join(p.pos, p.rtp ? 'Compared with before the injury' : 'Compared with own normal') + '</span></div>' + U.tag(x.status) + '</div><div class="nl-tiles">' +
+      x.facts.map(function (c) { return tile(nameOf(c), F.join(c.side ? (c.side === 'L' ? 'Left leg' : 'Right leg') : c.t.where, short(c) ? null : c.t.unit), bars(c)); }).join('') + (p.rtp ? tile('Rehab stage', 'Last 4 weeks', steps()) : '') + '</div>' +
+      '<a class="link drill-go nl-go" href="' + U.playerUrl(p.id) + '&s=' + x.open + '"><span>Open player session' + (x.rest ? '<small>' + x.rest + ' more ' + (x.rest === 1 ? 'change' : 'changes') + ' there</small>' : '') + '</span><i class="ph ph-arrow-down-right"></i></a>';
+  }
+  function renderMatch() {
     var M = [['distance', 'refMpm', 'Distance'], ['above', 'refHs', 'High-speed running'], ['ad', 'refAd', 'Accelerations + decelerations']].map(function (m) { return { label: m[2], rows: B.drills.map(function (d) { return { label: d.name, v: St.matchOf(d.id)(m[0], m[1]) }; }) }; });
     $('match').innerHTML = M.map(function (m) { return '<div class="card span-4 match-card"><span class="row-title">' + m.label + '</span>' + window.BioCharts.matchRows(m.rows) + '</div>'; }).join('');
     /* the takeaway: every measure no drill took to match rate, and the drill that came closest */
@@ -203,6 +228,7 @@
     $('breakdown').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
   $('drillCards').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(b.dataset.drill); } });
+  $('look').addEventListener('click', function (e) { var b = e.target.closest('[data-look]'); if (b) pickLook(b.dataset.look); });
   $('drillSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b && b.dataset.drill !== cur) pick(b.dataset.drill); });
   $('showSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-show]'); if (b) { show = b.dataset.show; sort = null; keep(); renderTable(); } });
   $('roleChips').addEventListener('click', function (e) { var b = e.target.closest('[data-role]'); if (b) { role = b.dataset.role; renderTable(); } });
@@ -214,6 +240,6 @@
   $('squadBody').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); });
   renderDrills(); renderLook(); render();
   if (St.has(cur) && was.moment !== null && was.moment !== undefined) story.show(was.moment);
-  U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null }; });
+  U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null, look: look }; });
   U.settle(place);
 })();
