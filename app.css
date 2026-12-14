@@ -727,14 +727,22 @@ a.drill-card{text-decoration:none}
 /* left vs right */
 .side-gap{position:absolute;top:50%;height:4px;transform:translateY(-50%);background:var(--text-faint)}
 .side-wide{color:var(--text-strong);font-weight:var(--weight-semibold)}
-/* change-of-direction radar: one blue, deeper as the cut gets harder */
 .cod{grid-template-columns:minmax(300px,380px) minmax(0,1fr);align-items:center}
-.rc-radar{display:block;width:100%;height:auto}
-.rc-radar .rc-ball.cod-low{fill:color-mix(in srgb,var(--series-blue) 38%,var(--bg-surface))}
-.rc-radar .rc-ball.cod-medium{fill:color-mix(in srgb,var(--series-blue) 68%,var(--bg-surface))}
-.rc-radar .rc-ball.cod-high{fill:var(--series-blue)}
-.rc-radar .rc-ball:hover{stroke:var(--text-strong);stroke-width:1.5}
-.ring-k{fill:var(--text-faint)}
+@media (min-width:1300px){.cod{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* NEW COMPONENT: cuts on a football pitch (.rc-field). Field lines as in the design system's .pitch-panel */
+.rc-field{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.rc-field svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);background:var(--bg-page)}
+.rf-head{display:flex;gap:var(--space-4);font-size:var(--text-xs);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.rf-dir{display:inline-flex;align-items:center;gap:var(--tight-gap);margin-left:auto;color:var(--text-soft)}
+.rf-lines{fill:none;stroke:rgba(255,255,255,.5)}
+.rf-lines *{stroke-width:.78px;vector-effect:non-scaling-stroke}
+.rf-lines .rf-spot{fill:rgba(255,255,255,.5);stroke:none}
+.rc-field .rc-ball{stroke:var(--bg-page);stroke-width:1px;vector-effect:non-scaling-stroke}
+.rc-field .rc-ball.cod-other{fill:color-mix(in srgb,var(--series-blue) 55%,var(--bg-page))}
+.rc-field .rc-ball.cod-high{fill:var(--series-blue)}
+.rc-field .rc-ball:hover{stroke:var(--text-strong);stroke-width:2px}
+.rf-key{display:inline-block;width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--series-blue) 55%,var(--bg-page))}
+.rf-key.high{background:var(--series-blue)}.rf-key.small{width:6px;height:6px}.rf-key.big{width:12px;height:12px}
 @media (max-width:900px){.cod{grid-template-columns:minmax(0,1fr)}.drill-card.span-3{grid-column:span 6}}
 a.icon-btn{text-decoration:none}
 .page{min-width:0}
@@ -782,7 +790,6 @@ a.icon-btn{text-decoration:none}
 /* one leg's plot in the rep chart */
 .rc-leg{font-size:var(--text-sm);margin-bottom:var(--space-2)}
 .rc-leg b{font-weight:var(--weight-semibold);color:var(--text-strong)}
-.rc-radar .rc-ball.cod-other{fill:color-mix(in srgb,var(--series-blue) 45%,var(--bg-surface))}
 .rp-ball{fill:var(--text-strong)}
 /* gym: the open exercise */
 .rpt-table tbody tr[data-ex]{cursor:pointer}

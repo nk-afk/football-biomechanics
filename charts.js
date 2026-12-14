@@ -8,7 +8,7 @@
    BioCharts.normalRows(o)  each measure: today against the player's normal, and players in the same position
    BioCharts.group(o)       each measure: every player in that position as a dot, this player filled
    BioCharts.sides(o)       each measure: left leg against right leg
-   BioCharts.radar(o)       changes of direction: angle turned, left or right, by intensity
+   BioCharts.pitch(o)       changes of direction on a football pitch, by intensity and how sharp the turn was
    BioCharts.bands(o)       one total split into ordered bands
    BioCharts.trend(o)       one measure, week by week, with the player's normal as a dashed line
    ============================================================================ */
@@ -104,19 +104,20 @@ window.BioCharts = (function () {
     }).join('') + '</div><div class="legend row rc-legend"><span class="legend-item"><span class="rc-key t-stock"></span>Left leg</span><span class="legend-item"><span class="rc-key ring"></span>Right leg</span></div>';
   }
 
-  /* ---- changes of direction: straight ahead at the top, further round = sharper cut; the outer ring is high intensity ---- */
-  function radar(o) {
-    var W = 360, c = [180, 168], R = 140, s = '<svg class="rc-radar" viewBox="0 0 ' + W + ' 330" role="img" aria-label="' + esc(o.label) + '">';
-    [0.62, 1].forEach(function (k, i) { s += '<circle class="rc-ring' + (i ? '' : ' dash') + '" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (R * k) + '"/>'; });
-    var at = function (a, k) { var x = (a - 90) * Math.PI / 180; return [c[0] + R * k * Math.cos(x), c[1] + R * k * Math.sin(x)]; };
-    [0, 45, 90, 135, 180, -45, -90, -135].forEach(function (a) { var e = at(a, 1), t = at(a, 1.11); s += '<line class="rc-axis" x1="' + c[0] + '" y1="' + c[1] + '" x2="' + e[0] + '" y2="' + e[1] + '"/><text class="rc-zlabel" x="' + t[0] + '" y="' + (t[1] + 4) + '" text-anchor="middle">' + (a === 0 ? 'Straight on' : Math.abs(a) + '°') + '</text>'; });
-    s += '<text class="rc-zlabel ring-k" x="' + (c[0] + 5) + '" y="' + (c[1] + R * 0.62 - 6) + '">Other cuts</text><text class="rc-zlabel ring-k" x="' + (c[0] + 5) + '" y="' + (c[1] + R - 6) + '">High intensity</text>';
-    s += '<text class="rc-zlabel" x="10" y="20">Left · ' + o.events.filter(function (e) { return e.dir === 'L'; }).length + '</text><text class="rc-zlabel" x="' + (W - 10) + '" y="20" text-anchor="end">Right · ' + o.events.filter(function (e) { return e.dir === 'R'; }).length + '</text>';
-    o.events.forEach(function (e, k) {
-      var j = ((k * 37) % 100) / 100, p = at((e.dir === 'L' ? -1 : 1) * e.angle, e.band === 'high' ? 0.7 + 0.24 * j : 0.16 + 0.4 * j);
-      s += '<circle class="rc-ball cod-' + e.band + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" data-i="' + e.i + '" data-area="cut" data-m="' + (e.measured && B.has(e.vals.cut_in_knee) ? 'cut_in_knee' : 'cut_in') + '"><title>' + esc(e.full + ' · ' + lower(e.what) + ' · ' + e.angle + '° ' + U.legWord(e.dir) + (B.has(e.vals.cut_in) ? ', in at ' + f(e.vals.cut_in, 'km/h', 1) + ', out at ' + f(e.vals.cut_out, 'km/h', 1) : '')) + '</title></circle>';
-    });
-    return s + '<circle class="rc-bat" cx="' + c[0] + '" cy="' + c[1] + '" r="4"/></svg>';
+  /* ---- changes of direction on the pitch, attacking to the right: one dot where each cut happened. Brighter = high intensity,
+     bigger = a sharper turn. Field lines as in the design system's pitch panel ---- */
+  function pitch(o) {
+    var L = 105, H = 68, P = 3, n = function (g) { return o.events.filter(function (e) { return e.dir === g; }).length; }, ln = function (d) { return '<path d="' + d + '"/>'; };
+    var box = function (x, w, h) { return '<rect x="' + x + '" y="' + (H - h) / 2 + '" width="' + w + '" height="' + h + '"/>'; };
+    var field = '<rect x="0" y="0" width="' + L + '" height="' + H + '"/>' + ln('M52.5 0V68') + '<circle cx="52.5" cy="34" r="9.15"/>' + box(0, 16.5, 40.32) + box(L - 16.5, 16.5, 40.32) + box(0, 5.5, 18.32) + box(L - 5.5, 5.5, 18.32) + box(-1.8, 1.8, 7.32) + box(L, 1.8, 7.32) +
+      ln('M16.5 26.69A9.15 9.15 0 0 1 16.5 41.31') + ln('M88.5 26.69A9.15 9.15 0 0 0 88.5 41.31') + ln('M0 1A1 1 0 0 0 1 0M104 0A1 1 0 0 0 105 1M0 67A1 1 0 0 1 1 68M104 68A1 1 0 0 1 105 67');
+    var dots = o.events.slice().sort(function (a, b) { return (a.band === 'high') - (b.band === 'high') || b.angle - a.angle; }).map(function (e) {                  // high intensity on top, and a small one never under a big one
+      var tip = e.full + ' · ' + lower(e.what) + ' · ' + e.angle + '° ' + U.legWord(e.dir) + (B.has(e.vals.cut_in) ? ', in at ' + f(e.vals.cut_in, 'km/h', 1) + ', out at ' + f(e.vals.cut_out, 'km/h', 1) : '');
+      return '<circle class="rc-ball cod-' + e.band + '" cx="' + e.x.toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="' + (1 + 0.95 * (Math.min(150, e.angle) - 45) / 105).toFixed(2) + '" data-i="' + e.i + '" data-area="cut" data-m="' + (e.measured && B.has(e.vals.cut_in_knee) ? 'cut_in_knee' : 'cut_in') + '"><title>' + esc(tip) + '</title></circle>';
+    }).join('');
+    return '<div class="rc-field"><div class="rf-head"><span>Left · ' + n('L') + '</span><span>Right · ' + n('R') + '</span><span class="rf-dir">Attacking <i class="ph ph-arrow-right"></i></span></div>' +
+      '<svg viewBox="' + [-P, -P, L + 2 * P, H + 2 * P].join(' ') + '" role="img" aria-label="' + esc(o.label) + '"><g class="rf-lines">' + field + '<circle class="rf-spot" cx="52.5" cy="34" r=".5"/><circle class="rf-spot" cx="11" cy="34" r=".5"/><circle class="rf-spot" cx="94" cy="34" r=".5"/></g>' + dots + '</svg>' +
+      '<div class="legend row"><span class="legend-item"><i class="rf-key high"></i>High intensity</span><span class="legend-item"><i class="rf-key"></i>Other cuts</span><span class="legend-item"><i class="rf-key small"></i><i class="rf-key big"></i>Sharper turn</span></div></div>';
   }
 
   /* ---- band bar: one total split into ordered bands (sequential blue, light → dark) ---------- */
@@ -155,5 +156,5 @@ window.BioCharts = (function () {
       '<div class="tr-now">' + S.map(function (s) { return '<span>' + (two ? '<i class="tr-key ' + s.cls + '"></i><em>' + s.name + '</em>' : '') + '<b' + (s.hit && !s.hit.better ? ' class="mr-out"' : '') + '>' + (t.id === 'step' ? U.signed(s.now, t.unit, 0) : f(s.now, t.unit, t.dp)) + '</b></span>'; }).join('') + '</div></div>';
     return '<div class="trend">' + head + plot + '</div>';
   }
-  return { reps: reps, drillRows: drillRows, matchRows: matchRows, normalRows: normalRows, group: group, sides: sides, radar: radar, bands: bands, trend: trend };
+  return { reps: reps, drillRows: drillRows, matchRows: matchRows, normalRows: normalRows, group: group, sides: sides, pitch: pitch, bands: bands, trend: trend };
 })();

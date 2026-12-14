@@ -84,9 +84,9 @@ window.BioFindings = (function () {
         var bc = bold(by, 'cod'), bh = bold(by, 'hi'), bt = bold(by, 'topSpeed'), bd = bold(by, 'maxDecel');
         return kpis([{ n: m.cod, label: 'Changes of direction', most: m.codIn }, { n: pc(m.plantL), label: 'Planted on the left', sub: normSub(p, 'plantL', '%', 0), out: cp && !p.rtp }, { n: m.hi, label: 'High-intensity cuts', most: m.hiIn },
                      has(m.hout) && { n: n1(m.hout), label: 'Exit speed after them, km/h', sub: normSub(p, 'hout', '', 1) }, p.gps && { n: n1(m.topSpeed), label: 'Top speed, km/h', drill: m.topSpeedIn }, p.gps && { n: '−' + n1(m.maxDecel), label: 'Hardest braking, m/s²', drill: m.maxDecelIn }]) +
-          block('Changes of direction', '<div class="rpt-two cod">' + C.radar({ events: cuts, label: 'Changes of direction by angle and intensity' }) + table(['Drill', 'Left', 'Right', 'Planted left', 'High intensity', 'In, km/h', 'Out, km/h'], by.map(function (x) {
+          block('Changes of direction', '<div class="rpt-two cod">' + C.pitch({ events: cuts, label: 'Where on the pitch the changes of direction happened' }) + table(['Drill', 'Left', 'Right', 'Planted left', 'High intensity', 'In, km/h', 'Out, km/h'], by.map(function (x) {
             return { drill: x.drill.id, cells: [x.drill.short, x.cutL, x.cutR, pc(x.plantL), bh(x, x.hi), n1(x.cin), n1(x.cout)] };
-          })) + '</div>', 'Each dot is one cut of 45° or more, started at 14.4 km/h or faster. Further round is a sharper turn. Select a dot to watch it. ' + SIM) +
+          })) + '</div>', 'Each dot is one cut of 45° or more, started at 14.4 km/h or faster. A bigger dot is a sharper turn. Select a dot to watch it. Single reps, and where they happened, are simulated to match each drill.') +
           (p.gps ? block('Speed and braking, drill by drill', table(['Drill', 'Minutes', 'Top speed, km/h', 'Share of own best', 'Sprints', 'Hardest braking, m/s²', 'Hard stops'], by.map(function (x) {
             return { drill: x.drill.id, cells: [x.drill.name, x.min, bt(x, n1(x.topSpeed)), has(x.topSpeed) ? Math.round(100 * x.topSpeed / m.peak) + '%' : null, x.sprints, bd(x, '−' + n1(x.maxDecel)), x.hard] };
           })), 'The highest in each column is in bold. A hard stop is −5 m/s² or harder. Select a drill to see everything that happened in it.') : '');

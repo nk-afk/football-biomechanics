@@ -277,11 +277,29 @@ window.BIO = (function () {
     for (var i = 0; i < n; i++) list.push({ foot: i < nL ? 'L' : 'R', at: d.id === 'D1' ? 12 + 16 * (i + r()) / n : d.min * (i + 0.3 + r() * 0.4) / n, what: d.strike[Math.floor(r() * d.strike.length)], vals: { str_knee: bend[i], str_trunk: lean[i] } });
     return list;
   }
+  /* ---- Where a cut happened, in metres on a 105 x 68 pitch, attacking to the right -----------------
+     The workbook has no positions, so like the single reps they are simulated: the drill sets the area it was played in,
+     the action how far up the pitch, the player's position the side. Own random numbers, so nothing else moves. */
+  var AREA = { D1: [54, 8, 49, 52], D2: [22.5, 11.5, 60, 45], D3: [15, 6.5, 75, 55], D4: [66, 8, 38, 52] };            // x, y, length, width
+  var UP = { 'Beating the first defender': 0.62, 'Checking back to receive': 0.3, 'Support run in the 3v2': 0.5 };       // share of the half-pitch
+  var SHIFT = { 'Recovery run': -0.12, 'Tracking a runner': -0.08, 'Build-up support': -0.05, 'Counterattack run': 0.18, 'Counterpress': 0.1, 'Losing a marker': 0.05, 'Pressing the ball carrier': 0.1 };
+  function depthOf(p) { return /^Centre-back/.test(p.pos) ? 0.22 : /-back/.test(p.pos) ? 0.36 : /^Defensive/.test(p.pos) ? 0.4 : /midfield/.test(p.pos) ? 0.52 : /winger/.test(p.pos) ? 0.66 : 0.74; }
+  function sideOf(p) { return /^Left/.test(p.pos) ? 0.14 : /^Right/.test(p.pos) ? 0.86 : 0.5; }                             // attacking right, the left side is at the top
+  function inside(v) { return clamp(v < 0.04 ? 0.08 - v : v > 0.96 ? 1.92 - v : v, 0.04, 0.96); }                          // past the edge comes back in, so dots never line up on it
+  function placeOf(p, d, e, r) {
+    var a = AREA[d.id], s = r() < 0.5 ? -1 : 1, g = function (sd) { return gauss(r) * sd; };
+    if (d.id === 'D4') {                                                                    // runs on to a cross: near post, far post, or the edge of the six-yard box
+      var post = e.what === 'Near-post run' ? [98, 34 + s * 5] : e.what === 'Cut-back run' ? [91, 34 + s * 3] : [97, 34 - s * 9];
+      return { x: clamp(post[0] + g(2.6), 84, 103.5), y: clamp(post[1] + g(3), 16, 52) };
+    }
+    var u = has(UP[e.what]) ? UP[e.what] + g(0.12) : depthOf(p) + (SHIFT[e.what] || 0) * 1.3 + g(0.15), v = (d.id === 'D1' ? 0.5 + (sideOf(p) - 0.5) * 0.7 : sideOf(p)) + g(sideOf(p) === 0.5 ? 0.17 : 0.13);
+    return { x: a[0] + a[2] * inside(u), y: a[1] + a[3] * inside(v) };
+  }
   var MAKE = { cut: cutsIn, decel: stopsIn, landing: landingsIn, running: runsIn, strike: strikesIn };
   function eventsOf(p, area) {
     var k = p.id + '|' + area; if (EVENTS[k]) return EVENTS[k];
     var list = [], word = areas[area].event; word = word.charAt(0).toUpperCase() + word.slice(1);
-    drillsOf(p).forEach(function (d) { MAKE[area](p, d, rng(k + d.id)).forEach(function (e) { e.drill = d; list.push(e); }); });
+    drillsOf(p).forEach(function (d) { var place = rng(k + d.id + '|place'); MAKE[area](p, d, rng(k + d.id)).forEach(function (e) { e.drill = d; if (area === 'cut') Object.assign(e, placeOf(p, d, e, place)); list.push(e); }); });
     var angles = measures[area].filter(function (d) { return d.unit === '°'; });
     list.forEach(function (e, i) {
       e.i = i; e.time = clock(e.at); e.label = word + ' ' + (i + 1); e.full = e.label + ' · ' + e.drill.name; e.star = !!(e.pin && e.pin.star);
