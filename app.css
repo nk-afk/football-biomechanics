@@ -727,22 +727,31 @@ a.drill-card{text-decoration:none}
 /* left vs right */
 .side-gap{position:absolute;top:50%;height:4px;transform:translateY(-50%);background:var(--text-faint)}
 .side-wide{color:var(--text-strong);font-weight:var(--weight-semibold)}
-.cod{grid-template-columns:minmax(300px,380px) minmax(0,1fr);align-items:center}
+.cod{grid-template-columns:minmax(300px,336px) minmax(0,1fr);align-items:center}
 @media (min-width:1300px){.cod{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 /* NEW COMPONENT: cuts on a football pitch (.rc-field). Field lines as in the design system's .pitch-panel */
 .rc-field{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
-.rc-field svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);background:var(--bg-page)}
+.rc-field .fchips{gap:6px;margin-bottom:var(--space-1)}
+.rc-field .fchip{height:28px;padding:0 12px;border-color:transparent;border-radius:var(--radius-pill);background:var(--bg-page)}
+.rc-field .fchip.active{background:#27282B;color:var(--text)}
+.rf-svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);background:var(--bg-page)}
 .rf-head{display:flex;gap:var(--space-4);font-size:var(--text-xs);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .rf-dir{display:inline-flex;align-items:center;gap:var(--tight-gap);margin-left:auto;color:var(--text-soft)}
 .rf-lines{fill:none;stroke:rgba(255,255,255,.5)}
 .rf-lines *{stroke-width:.78px;vector-effect:non-scaling-stroke}
 .rf-lines .rf-spot{fill:rgba(255,255,255,.5);stroke:none}
-.rc-field .rc-ball{stroke:var(--bg-page);stroke-width:1px;vector-effect:non-scaling-stroke}
-.rc-field .rc-ball.cod-other{fill:color-mix(in srgb,var(--series-blue) 55%,var(--bg-page))}
-.rc-field .rc-ball.cod-high{fill:var(--series-blue)}
-.rc-field .rc-ball:hover{stroke:var(--text-strong);stroke-width:2px}
-.rf-key{display:inline-block;width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--series-blue) 55%,var(--bg-page))}
-.rf-key.high{background:var(--series-blue)}.rf-key.small{width:6px;height:6px}.rf-key.big{width:12px;height:12px}
+/* one cut: grey is normal, blue is what matters. .hit is the wider, unseen area that takes the mouse */
+.rf-cut{cursor:pointer;--c:#9A9AA3}
+.rf-cut.high{--c:var(--series-blue)}
+.rf-cut .hit{fill:transparent;stroke:none;pointer-events:all}
+.rf-cut path.hit{fill:none;stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke;pointer-events:stroke}
+.rf-dot{fill:var(--c)}
+.rf-arrow{fill:none;stroke:var(--c);stroke-width:2px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rf-cut.high .rf-arrow{stroke-width:3px}
+.rf-cut:hover{--c:var(--text-strong)}
+.rf-key{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9A9AA3}
+.rf-keya{width:16px;height:12px;fill:none;stroke:#9A9AA3;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rf-keya.high{stroke:var(--series-blue);stroke-width:2.2}
 @media (max-width:900px){.cod{grid-template-columns:minmax(0,1fr)}.drill-card.span-3{grid-column:span 6}}
 a.icon-btn{text-decoration:none}
 .page{min-width:0}

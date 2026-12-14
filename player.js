@@ -192,6 +192,11 @@
   }
   sectionEl.addEventListener('click', function (e) {
     if (watchFrom(e) || openDrill(e) || openOther(e)) return;
+    var pf = e.target.closest('[data-pitch]');                // the drill filter above the pitch: redraws the pitch only
+    if (pf) {
+      pf.closest('.rc-field').outerHTML = window.BioCharts.pitch({ events: B.eventsOf(pl, 'cut'), label: 'Where on the pitch the changes of direction happened', drill: pf.dataset.pitch });
+      sectionEl.querySelector('[data-pitch="' + pf.dataset.pitch + '"]').focus({ preventScroll: true }); return;
+    }
     var sp = e.target.closest('[data-span]'), ex = e.target.closest('[data-ex]');
     if (sp) { shown.span = +sp.dataset.span; renderSection(); return; }
     if (ex) { shown.ex = ex.dataset.ex; renderSection(); return; }

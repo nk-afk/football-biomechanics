@@ -295,11 +295,19 @@ window.BIO = (function () {
     var u = has(UP[e.what]) ? UP[e.what] + g(0.12) : depthOf(p) + (SHIFT[e.what] || 0) * 1.3 + g(0.15), v = (d.id === 'D1' ? 0.5 + (sideOf(p) - 0.5) * 0.7 : sideOf(p)) + g(sideOf(p) === 0.5 ? 0.17 : 0.13);
     return { x: a[0] + a[2] * inside(u), y: a[1] + a[3] * inside(v) };
   }
+  /* which way the player was running before the cut, in degrees (0 = attacking, clockwise): also simulated, from the action.
+     Turned on in steps when the arrow drawn from it would leave the pitch */
+  function facing(e, r) {
+    var h = (/^(Recovery|Tracking|Checking)/.test(e.what) ? 180 : 0) + (r() - 0.5) * 110, k;
+    function off(a) { var p = function (g, m) { var t = g * Math.PI / 180, x = e.x + m * Math.cos(t), y = e.y + m * Math.sin(t); return x < 0.5 || x > 104.5 || y < 0.5 || y > 67.5; }; return p(a + 180, 4.2) || p(a + (e.dir === 'L' ? -1 : 1) * e.angle, 5.8); }
+    for (k = 0; k < 12 && off(h); k++) h += 30;
+    return h;
+  }
   var MAKE = { cut: cutsIn, decel: stopsIn, landing: landingsIn, running: runsIn, strike: strikesIn };
   function eventsOf(p, area) {
     var k = p.id + '|' + area; if (EVENTS[k]) return EVENTS[k];
     var list = [], word = areas[area].event; word = word.charAt(0).toUpperCase() + word.slice(1);
-    drillsOf(p).forEach(function (d) { var place = rng(k + d.id + '|place'); MAKE[area](p, d, rng(k + d.id)).forEach(function (e) { e.drill = d; if (area === 'cut') Object.assign(e, placeOf(p, d, e, place)); list.push(e); }); });
+    drillsOf(p).forEach(function (d) { var place = rng(k + d.id + '|place'), face = rng(k + d.id + '|face'); MAKE[area](p, d, rng(k + d.id)).forEach(function (e) { e.drill = d; if (area === 'cut') { Object.assign(e, placeOf(p, d, e, place)); e.face = facing(e, face); } list.push(e); }); });
     var angles = measures[area].filter(function (d) { return d.unit === '°'; });
     list.forEach(function (e, i) {
       e.i = i; e.time = clock(e.at); e.label = word + ' ' + (i + 1); e.full = e.label + ' · ' + e.drill.name; e.star = !!(e.pin && e.pin.star);

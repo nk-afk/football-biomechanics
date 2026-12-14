@@ -8,7 +8,7 @@
    BioCharts.normalRows(o)  each measure: today against the player's normal, and players in the same position
    BioCharts.group(o)       each measure: every player in that position as a dot, this player filled
    BioCharts.sides(o)       each measure: left leg against right leg
-   BioCharts.pitch(o)       changes of direction on a football pitch, by intensity and how sharp the turn was
+   BioCharts.pitch(o)       changes of direction on a football pitch, hard cuts as arrows, o.drill for one drill
    BioCharts.bands(o)       one total split into ordered bands
    BioCharts.trend(o)       one measure, week by week, with the player's normal as a dashed line
    ============================================================================ */
@@ -104,20 +104,33 @@ window.BioCharts = (function () {
     }).join('') + '</div><div class="legend row rc-legend"><span class="legend-item"><span class="rc-key t-stock"></span>Left leg</span><span class="legend-item"><span class="rc-key ring"></span>Right leg</span></div>';
   }
 
-  /* ---- changes of direction on the pitch, attacking to the right: one dot where each cut happened. Brighter = high intensity,
-     bigger = a sharper turn. Field lines as in the design system's pitch panel ---- */
+  /* ---- changes of direction on the pitch, attacking to the right ------------------------------------------
+     Whole session: an arrow for each high-intensity cut, a grey dot for the others. One drill (o.drill): few enough to read,
+     so every cut is an arrow. An arrow bends the way the player turned, as sharply as they turned.
+     The drill buttons carry data-pitch; the page redraws the chart. Field lines as in the design system's pitch panel ---- */
   function pitch(o) {
-    var L = 105, H = 68, P = 3, n = function (g) { return o.events.filter(function (e) { return e.dir === g; }).length; }, ln = function (d) { return '<path d="' + d + '"/>'; };
+    var all = o.events, one = o.drill || 'all', events = all.filter(function (e) { return one === 'all' || e.drill.id === one; }), high = events.filter(function (e) { return e.band === 'high'; }), other = events.filter(function (e) { return e.band !== 'high'; });
+    var L = 105, H = 68, P = 3, n = function (g) { return events.filter(function (e) { return e.dir === g; }).length; }, ln = function (d) { return '<path d="' + d + '"/>'; };
     var box = function (x, w, h) { return '<rect x="' + x + '" y="' + (H - h) / 2 + '" width="' + w + '" height="' + h + '"/>'; };
     var field = '<rect x="0" y="0" width="' + L + '" height="' + H + '"/>' + ln('M52.5 0V68') + '<circle cx="52.5" cy="34" r="9.15"/>' + box(0, 16.5, 40.32) + box(L - 16.5, 16.5, 40.32) + box(0, 5.5, 18.32) + box(L - 5.5, 5.5, 18.32) + box(-1.8, 1.8, 7.32) + box(L, 1.8, 7.32) +
       ln('M16.5 26.69A9.15 9.15 0 0 1 16.5 41.31') + ln('M88.5 26.69A9.15 9.15 0 0 0 88.5 41.31') + ln('M0 1A1 1 0 0 0 1 0M104 0A1 1 0 0 0 105 1M0 67A1 1 0 0 1 1 68M104 68A1 1 0 0 1 105 67');
-    var dots = o.events.slice().sort(function (a, b) { return (a.band === 'high') - (b.band === 'high') || b.angle - a.angle; }).map(function (e) {                  // high intensity on top, and a small one never under a big one
-      var tip = e.full + ' · ' + lower(e.what) + ' · ' + e.angle + '° ' + U.legWord(e.dir) + (B.has(e.vals.cut_in) ? ', in at ' + f(e.vals.cut_in, 'km/h', 1) + ', out at ' + f(e.vals.cut_out, 'km/h', 1) : '');
-      return '<circle class="rc-ball cod-' + e.band + '" cx="' + e.x.toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="' + (1 + 0.95 * (Math.min(150, e.angle) - 45) / 105).toFixed(2) + '" data-i="' + e.i + '" data-area="cut" data-m="' + (e.measured && B.has(e.vals.cut_in_knee) ? 'cut_in_knee' : 'cut_in') + '"><title>' + esc(tip) + '</title></circle>';
-    }).join('');
-    return '<div class="rc-field"><div class="rf-head"><span>Left · ' + n('L') + '</span><span>Right · ' + n('R') + '</span><span class="rf-dir">Attacking <i class="ph ph-arrow-right"></i></span></div>' +
-      '<svg viewBox="' + [-P, -P, L + 2 * P, H + 2 * P].join(' ') + '" role="img" aria-label="' + esc(o.label) + '"><g class="rf-lines">' + field + '<circle class="rf-spot" cx="52.5" cy="34" r=".5"/><circle class="rf-spot" cx="11" cy="34" r=".5"/><circle class="rf-spot" cx="94" cy="34" r=".5"/></g>' + dots + '</svg>' +
-      '<div class="legend row"><span class="legend-item"><i class="rf-key high"></i>High intensity</span><span class="legend-item"><i class="rf-key"></i>Other cuts</span><span class="legend-item"><i class="rf-key small"></i><i class="rf-key big"></i>Sharper turn</span></div></div>';
+    function arrow(e, k) {                                                                    // in along the run, out along the new line; k = size
+      var a = e.face * Math.PI / 180, b = a + (e.dir === 'L' ? -1 : 1) * e.angle * Math.PI / 180, x = e.x + 3.6 * k * Math.cos(b), y = e.y + 3.6 * k * Math.sin(b), q = function (v) { return v.toFixed(2); };
+      var tip = function (t) { return q(x - 1.5 * k * Math.cos(b + t)) + ' ' + q(y - 1.5 * k * Math.sin(b + t)); };
+      return 'M' + q(e.x - 2.6 * k * Math.cos(a)) + ' ' + q(e.y - 2.6 * k * Math.sin(a)) + 'Q' + q(e.x) + ' ' + q(e.y) + ' ' + q(x) + ' ' + q(y) + 'M' + tip(0.55) + 'L' + q(x) + ' ' + q(y) + 'L' + tip(-0.55);
+    }
+    function mark(e) {
+      var hard = e.band === 'high', tip = e.full + ' · ' + lower(e.what) + ' · ' + e.angle + '° ' + U.legWord(e.dir) + (hard ? ' · high intensity' : '') + (B.has(e.vals.cut_in) ? ', in at ' + f(e.vals.cut_in, 'km/h', 1) + ', out at ' + f(e.vals.cut_out, 'km/h', 1) : ''), d = hard || one !== 'all' ? arrow(e, hard ? 1.6 : 1.3) : null;
+      return '<g class="rf-cut' + (hard ? ' high' : '') + '" data-i="' + e.i + '" data-area="cut" data-m="' + (e.measured && B.has(e.vals.cut_in_knee) ? 'cut_in_knee' : 'cut_in') + '"><title>' + esc(tip) + '</title>' +
+        (d ? '<path class="hit" d="' + d + '"/><path class="rf-arrow" d="' + d + '"/>' : '<circle class="hit" cx="' + e.x.toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="2"/><circle class="rf-dot" cx="' + e.x.toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="1"/>') + '</g>';
+    }
+    var ds = B.drills.filter(function (d) { return all.some(function (e) { return e.drill === d; }); });
+    var chip = function (id, name) { return '<button class="fchip' + (one === id ? ' active' : '') + '" type="button" data-pitch="' + id + '" aria-pressed="' + (one === id) + '">' + name + '</button>'; };
+    var key = function (cls, arrowed) { return arrowed ? '<svg class="rf-keya ' + cls + '" viewBox="0 0 16 12" aria-hidden="true"><path d="M2 10Q3 3 13 4M9.6 1.4L13 4L9.8 7"/></svg>' : '<i class="rf-key"></i>'; };
+    return '<div class="rc-field"><div class="fchips" role="group" aria-label="Which drill">' + chip('all', 'All') + ds.map(function (d) { return chip(d.id, d.short); }).join('') + '</div>' +
+      '<div class="rf-head"><span>Left · ' + n('L') + '</span><span>Right · ' + n('R') + '</span><span class="rf-dir">Attacking <i class="ph ph-arrow-right"></i></span></div>' +
+      '<svg class="rf-svg" viewBox="' + [-P, -P, L + 2 * P, H + 2 * P].join(' ') + '" role="img" aria-label="' + esc(o.label) + '"><g class="rf-lines">' + field + '<circle class="rf-spot" cx="52.5" cy="34" r=".5"/><circle class="rf-spot" cx="11" cy="34" r=".5"/><circle class="rf-spot" cx="94" cy="34" r=".5"/></g>' + other.map(mark).join('') + high.map(mark).join('') + '</svg>' +
+      '<div class="legend row"><span class="legend-item">' + key('high', true) + 'High intensity · ' + high.length + '</span><span class="legend-item">' + key('', one !== 'all') + 'Other cuts · ' + other.length + '</span></div></div>';
   }
 
   /* ---- band bar: one total split into ordered bands (sequential blue, light → dark) ---------- */
