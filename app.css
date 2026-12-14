@@ -853,6 +853,29 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .po-axis .now::after{left:-5px;top:6px}
 .po-ticks{position:relative;height:16px;margin-top:var(--space-4)}
 .po-ticks i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:var(--text-eyebrow);color:var(--text-soft);font-variant-numeric:tabular-nums}
+/* NEW COMPONENT: live play and stoppages (.lp-*) — propose for the design system ---
+   One bar for where the minutes went, two for how much the squad moved in them. Blue is the ball in play, greys are stoppages. */
+.lp{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-5)}
+.lp .live{background:var(--series-blue)}.lp .coach{background:#A1A1AA}.lp .other{background:#52525B}.lp .stop{background:#71717A}
+.lp-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);font-size:var(--text-sm);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.lp-head .po-q{margin:0}
+.lp-head.sub{margin-top:var(--space-2)}
+.lp-bar{display:flex;gap:2px;height:16px;border-radius:var(--space-1);overflow:hidden}
+.lp-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+.lp-keys > span{position:relative;padding-left:18px;font-size:var(--text-sm);color:var(--text-muted)}
+.lp-keys i{position:absolute;left:0;top:5px;width:10px;height:10px;border-radius:3px}
+.lp-keys b{display:block;margin-top:2px;font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.lp-rates{display:flex;flex-direction:column;gap:var(--space-4)}
+.lp-rate{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center}
+.lp-name{font-size:var(--text-sm);color:var(--text-muted)}
+.lp-name small{display:block;font-size:var(--text-xs);color:var(--text-soft)}
+.lp-plot{position:relative;display:flex;align-items:center;gap:var(--space-3);margin-right:52px}
+.lp-plot i{flex:none;height:10px;border-radius:4px}
+.lp-plot b{font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.lp-axis{height:16px}
+.lp-axis em{position:absolute;top:-8px;transform:translateX(-50%);font-style:normal;font-size:var(--text-eyebrow);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.lp-foot{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:auto;padding-top:var(--space-4);border-top:1px solid var(--separator);font-size:var(--text-sm);color:var(--text-muted)}
+.lp-foot b{font-weight:var(--weight-semibold);color:var(--text)}
 #kpis + #storyEffort{margin-top:var(--space-6);margin-bottom:0}
 #storySetup[hidden],#storyVideo[hidden],#storyEffort[hidden]{display:none}
 .story-video{display:flex;flex-direction:column;gap:var(--space-4)}
