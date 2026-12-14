@@ -796,9 +796,6 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 #kpis + #storyEffort{margin-top:var(--space-6);margin-bottom:0}
 #storySetup[hidden],#storyVideo[hidden],#storyEffort[hidden]{display:none}
 .story-video{display:flex;flex-direction:column;gap:var(--space-4)}
-/* NEW COMPONENT: still (.still) — a drill or an action as a picture. The play mark is a sign, not a button */
-.still{position:relative;aspect-ratio:16/9;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-page)}
-.still img{display:block;width:100%;height:100%;object-fit:cover}
 /* NEW COMPONENT: a player up close with the body lines and one measure drawn on (.posed) */
 .posed{display:block;width:100%;height:100%}
 .posed :is(line,path){fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
@@ -809,10 +806,16 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .ps-joint{fill:#fff;stroke:var(--series-blue);stroke-width:2.5;vector-effect:non-scaling-stroke}
 .ps-tag rect{fill:rgba(10,10,10,.82)}
 .ps-tag text{fill:#fff;font-family:var(--font);font-weight:700;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
-.rp-marks{margin-left:auto}
-.still-play{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
-.still-play::before{content:"";width:20px;height:22px;margin-left:4px;background:#0A0A0A;clip-path:polygon(0 0,100% 50%,0 100%)}
-.still .clip-dur{right:var(--space-3);bottom:var(--space-3);color:var(--text)}
+.ps-normal{stroke:#D4D4D8;stroke-width:3;opacity:.9}
+.ps-tag .sub{font-weight:500;fill:#D4D4D8}
+.replay-bar .rp-ghost{margin-left:auto}
+.rp-pic .posed{position:absolute;inset:0}
+/* the player over pictures (stillvideo.js): the empty video sits behind and still takes the clicks */
+.sv-img,.st-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sv-img,.rp-pic{pointer-events:none}
+.clip-player .cp-stage{overflow:hidden}
+.rp-pic{position:absolute;inset:0}
+.rp-slot .cp-big{display:none}          /* the bar's play button is enough; keep the player clear */
 .still-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-4)}
 .still-foot a.btn{text-decoration:none}
 .kpis[hidden]{display:none}
@@ -842,6 +845,7 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
 .cmp-side{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
 .cmp-stage{appearance:none;font:inherit;border:0;padding:0;cursor:pointer;position:relative;display:block;width:100%;aspect-ratio:4/3;max-height:340px;background:#000;border-radius:var(--radius-md);overflow:hidden}
+.cmp-bar{margin-top:var(--space-3)}
 .cmp-stage:hover{box-shadow:inset 0 0 0 1px var(--border)}
 .cmp-stage:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .cmp-stage svg{width:100%;height:100%;display:block}

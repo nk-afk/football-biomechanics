@@ -50,7 +50,7 @@
     $('breakMain').classList.toggle('side', all);
     $('sumTitle').textContent = all ? 'Whole session' : B.DRILL[cur].name;
     $('sumNote').textContent = all ? 'Squad averages and individual extremes' : F.join(St.has(cur) ? B.DRILL[cur].key : F.join('Squad averages', B.DRILL[cur].format), L.length < B.players.length ? L.length + ' of ' + B.players.length + ' players' : null);
-    var side = $('kpiSide'); $('kpis').hidden = all || !!side; $('kpis').innerHTML = ''; $('averages').hidden = !all; $('averages').innerHTML = all ? averages(L, t) : '';       // beside the picture, unless key moments sit there
+    var side = $('kpiSide'); $('kpis').hidden = all || !!side; $('kpis').innerHTML = ''; $('averages').hidden = !all; $('averages').innerHTML = all ? averages(L, t) : '';       // beside the video, unless key moments sit there
     if (all) return;
     (side || $('kpis')).innerHTML = [
       { n: F.num(Math.round(avg(L, 'distance'))), label: 'Distance, m', sub: 'per player' },
@@ -269,7 +269,7 @@
   var St = window.BioStory, story = St.bind($('storyVideo'));
   function renderStory() {
     var on = St.has(cur), all = cur === 'all'; ['storySetup', 'storyEffort'].forEach(function (id) { $(id).hidden = !on; }); $('storyVideo').hidden = all;
-    $('storySetup').innerHTML = on ? St.setup(cur) : ''; $('storyVideo').innerHTML = all ? '' : St.video(cur) + (on ? '' : '<div class="card span-4 stack"><span class="eyebrow">In this drill</span><div class="kpis kpis-2x2" id="kpiSide"></div></div>'); $('storyEffort').innerHTML = on ? St.effort(cur) : ''; $('storyChange').hidden = !on; $('storyChange').innerHTML = on ? St.change(cur) : ''; if (on) story.reset();
+    $('storySetup').innerHTML = on ? St.setup(cur) : ''; $('storyVideo').innerHTML = all ? '' : St.video(cur) + (on ? '' : '<div class="card span-4 stack"><span class="eyebrow">In this drill</span><div class="kpis kpis-2x2" id="kpiSide"></div></div>'); St.mount($('storyVideo')); $('storyEffort').innerHTML = on ? St.effort(cur) : ''; $('storyChange').hidden = !on; $('storyChange').innerHTML = on ? St.change(cur) : ''; if (on) story.reset();
   }
   function render() { renderSeg(); renderStory(); renderKpis(); renderHighs(); renderSquad(); }
   function keep() { var q = (cur === 'all' ? '' : '&drill=' + cur) + (show === 'load' ? '' : '&show=' + show); history.replaceState(null, '', 'index.html' + (q ? '?' + q.slice(1) : '')); }

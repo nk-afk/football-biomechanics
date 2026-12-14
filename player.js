@@ -1,7 +1,7 @@
 /* Player view · football. Same page as cricket: the video of one rep → that rep in numbers → the
    section behind it. Tabs: Movement & load · Drills · Biomechanics · Gym · Over time · Profile. */
 (function () {
-  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, Fd = window.BioFindings;
+  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, C = window.BioClip, Fd = window.BioFindings;
   var val = U.val, signed = U.signed, GROUPS = ['running', 'drills', 'biomech', 'gym', 'time'];
 
   var params = new URLSearchParams(location.search), order = B.players;
@@ -40,7 +40,7 @@
     view = v; renderFocus(v === 'profile' ? 'profile' : group);
     vProfile.hidden = v !== 'profile'; vSession.hidden = v !== 'session';
     [].forEach.call(viewSeg.children, function (b) { var on = b.dataset.view === v && (v === 'profile' || b.dataset.group === group); b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
-    if (v === 'profile') { history.replaceState(null, '', U.playerUrl(pl.id) + '&view=profile'); }
+    if (v === 'profile') { hero && hero.pause(); history.replaceState(null, '', U.playerUrl(pl.id) + '&view=profile'); }
     else if (hero) renderAll();
     if (!keepScroll) window.scrollTo(0, 0);
   }
@@ -54,14 +54,14 @@
   function renderGroup() {
     var area = hero.state.area, kind = B.KIND_LABEL[pl.role], foot = meta().foot, rows = B.measures[area].map(function (d) { var g = d.sided ? foot : null; return { def: d, leg: g, items: B.groupOf(pl, area, d.key, g), me: pl.id }; });
     document.getElementById('groupTitle').textContent = 'Against the other ' + kind;
-    document.getElementById('groupNote').textContent = B.areas[area].label + ' · session averages · filled dot: ' + pl.name + ' · select a measure to see it on the picture';
+    document.getElementById('groupNote').textContent = B.areas[area].label + ' · session averages · filled dot: ' + pl.name + ' · select a measure to see it on the video';
     document.getElementById('groupCard').innerHTML = window.BioCharts.group({ rows: rows });
   }
   groupSec.addEventListener('click', function (e) { var k = e.target.closest('[data-key]'); if (k && B.has(meta().vals[k.dataset.key])) { hero.select(k.dataset.key); toHero(); } });
   function heroOn() { return group === 'biomech'; }
   function setGroup(g) {
     group = g; sections = inGroup(g); if (groupOf(current.id) !== g) current = openerOf(g);
-    heroSec.hidden = !heroOn(); groupSec.hidden = !heroOn();
+    heroSec.hidden = !heroOn(); groupSec.hidden = !heroOn(); if (!heroOn() && typeof hero !== 'undefined' && hero) hero.pause();
     renderFocus(view === 'profile' ? 'profile' : g);
   }
   setGroup(group || groupOf(current.id));
@@ -116,7 +116,7 @@
     if (el.hidden) { el.innerHTML = ''; return; }
     if (g === 'running') {
       var e = Fd.runRep(pl), c = { i: e.i };
-      o = { n: val(m.topSpeed, '', 1).trim(), unit: 'top speed, km/h', what: 'Top speed <b>' + val(m.topSpeed, 'km/h', 1) + '</b> ' + U.drill(m.topSpeedIn, { long: true, tip: false }) + ' <span class="soft">' + e.what + ' · ' + m.pctPeak + '% of own best · ' + F.num(m.distance) + ' m covered today</span>', icon: 'play-circle', next: 'See the run', attr: 'data-watch="' + c.i + '" data-area="running" data-m="top_speed"' };
+      o = { n: val(m.topSpeed, '', 1).trim(), unit: 'top speed, km/h', what: 'Top speed <b>' + val(m.topSpeed, 'km/h', 1) + '</b> ' + U.drill(m.topSpeedIn, { long: true, tip: false }) + ' <span class="soft">' + e.what + ' · ' + m.pctPeak + '% of own best · ' + F.num(m.distance) + ' m covered today</span>', icon: 'play-circle', next: 'Watch the run', attr: 'data-watch="' + c.i + '" data-area="running" data-m="top_speed"' };
     } else o = { n: m.adMin.toFixed(1), unit: 'acc + dec per min', what: 'Hardest drill minute for minute ' + U.drill(m.adMinIn, { long: true, tip: false }) + ' <span class="soft">accelerations and decelerations, session average ' + m.avgAdMin.toFixed(1) + '</span>', icon: 'arrow-right', next: 'Open ' + m.adMinIn.name, attr: 'data-drill="' + m.adMinIn.id + '"' };
     el.innerHTML = '<div class="card fl-list"><a class="fl-row fl-self" href="#" ' + o.attr + '><span class="fl-media"><span class="fl-num"><b>' + o.n + '</b><span>' + o.unit + '</span></span></span><span class="fl-body"><span class="fl-what">' + o.what + '</span><span class="fl-do"><i class="ph ph-' + o.icon + '"></i>' + o.next + '</span></span><i class="ph ph-caret-right chev"></i></a></div>';
   }
@@ -130,6 +130,7 @@
         s.tab + (s.level !== 'normal' ? ' <span class="tab-dot ' + s.level + '"></span>' : '') + '</button>';
     }).join('');
     sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span });
+    C.mount(sectionEl); window.BioCompare.mount(sectionEl);
   }
 
   function renderAll() {
@@ -152,8 +153,8 @@
   momRows.addEventListener('click', function (e) { var b = e.target.closest('[data-key]'); if (b) hero.select(b.dataset.key); });
   tabs.addEventListener('click', function (e) { var t = e.target.closest('[data-section]'); if (t) openSection(t.dataset.section, heroOn()); });
 
-  /* ---- A clip, larger: on Biomechanics it opens in the large picture above; elsewhere in a dialog.
-     A picture opens as a picture, with the way to its angles underneath ---- */
+  /* ---- A clip, larger: on Biomechanics it plays in the video above; elsewhere it opens in a dialog.
+     A drill picture opens in its own player, with the way to its angles underneath ---- */
   var dlg = document.getElementById('clipDlg'), dlgHost = document.getElementById('clipHost'), popup = null;
   function repLabel(area, i) { var e = B.eventsOf(pl, area)[i]; return F.join(pl.name, e.drill.name, e.what); }
   function openClip(spec) {
@@ -166,9 +167,9 @@
   function openStill(spec) {
     var e = B.eventsOf(pl, spec.area)[spec.i]; popup = null;
     document.getElementById('clipDlgTitle').textContent = repLabel(spec.area, spec.i);
-    dlgHost.innerHTML = window.BioStills.html({ src: window.BioStills.of(spec.area, e), alt: e.what, time: e.time }) +
+    dlgHost.innerHTML = window.BioVideo.html({ set: [window.BioStills.of(spec.area, e)], len: window.BioMoments.actions[spec.area].duration, alt: e.what }) +
       (e.measured && sec(spec.area) ? '<div class="still-foot"><span class="soft">' + e.time + ' into the drill</span><a class="btn sm primary" href="' + U.repUrl(pl.id, spec.area, spec.i, spec.key)+ '">See the angles</a></div>' : '');
-    MeridianDialog.open(dlg);
+    window.BioVideo.mount(dlgHost); MeridianDialog.open(dlg);
   }
   dlg.addEventListener('close', function () { dlgHost.innerHTML = ''; popup = null; });
   function show(spec) {

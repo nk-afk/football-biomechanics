@@ -1,14 +1,16 @@
 /* ============================================================================
-   The picture of each drill, and the story of one drill, on the Sessions page
+   The player of each drill, and the story of one drill, on the Sessions page
    ----------------------------------------------------------------------------
-   .video(id)    every drill: its picture (stills.js). A drill in STORY also gets its timeline and key moments
+   .video(id)    every drill: the design-system player over its pictures (stillvideo.js, stills.js). A drill in STORY
+                 also gets its timeline and key moments
+   .mount(host)  starts the player after .video() is on the page
    .setup(id)    how it was set up                                                        (STORY only)
    .effort(id)   live play against stoppages, and the squad against a match               (STORY only)
    .change(id)   every player's average knee inward in this drill: how far it is from their own normal,
                  not a change over time                                                   (STORY only)
    .bind(host)   picking a moment
 
-   Nothing plays. Moments are the named reps in data.js, so their numbers always match the player's page.
+   Moments are the named reps in data.js, so their numbers always match the player's page.
    ============================================================================ */
 window.BioStory = (function () {
   var F = MeridianFormat, B = window.BIO, U = window.BioUI, C = window.BioCharts, val = U.val, has = B.has;
@@ -36,13 +38,15 @@ window.BioStory = (function () {
 
   function setup(id) { return '<div class="rpt-cond story-setup">' + STORY[id].setup.map(function (s) { return '<span><i class="ph ' + s[0] + '"></i><b>' + s[1] + '</b> ' + s[2] + '</span>'; }).join('') + '</div>'; }
 
-  function picture(id) { return P.html({ src: P.cover(id), alt: B.DRILL[id].name, time: F.clock(B.DRILL[id].min * 60) }); }
+/* o.still: room for a key moment's picture over the player */
+  function player(id, o) { var h = window.BioVideo.html({ set: P.reel(id), len: 60, alt: B.DRILL[id].name + ' video' }); return o && o.still ? h.replace('</div></div>', '<img class="st-still" alt="" hidden></div></div>') : h; }
+  function mount(host) { window.BioVideo.mount(host); }
 
   function video(id) {
-    if (!STORY[id]) return '<div class="card span-8 story-video">' + picture(id) + '</div>';
+    if (!STORY[id]) return '<div class="card span-8 story-video">' + player(id) + '</div>';
     var s = STORY[id], d = B.DRILL[id], M = momentsOf(id), pos = function (t) { return (100 * t / d.min).toFixed(2) + '%'; }, blocks = '', k, len = d.min / s.blocks;
     for (k = 0; k < s.blocks; k++) blocks += '<span class="st-block"><em>' + F.clock(k * len * 60) + '</em></span>';
-    return '<div class="card span-8 story-video" data-story="' + id + '">' + picture(id) +
+    return '<div class="card span-8 story-video" data-story="' + id + '">' + player(id, { still: true }) +
       '<div class="st-line"><div class="st-blocks">' + blocks + '</div>' + M.map(function (m, i) {
         return '<button class="st-mark" type="button" data-moment="' + i + '" style="left:' + pos(m.at) + '" data-tip="' + m.time + ' · ' + m.who.name + ' · ' + m.title + '" aria-label="' + m.time + ', ' + m.who.name + ', ' + m.title + '"></button>'; }).join('') + '<span class="st-end">' + F.clock(d.min * 60) + '</span></div>' +
       '<div class="st-cap"></div></div>' +
@@ -86,11 +90,11 @@ window.BioStory = (function () {
   function bind(host) {
     var cur = null;
     function show(i) {
-      var box = host.querySelector('[data-story]'); if (!box) return; var id = box.dataset.story, m = i === null ? null : momentsOf(id)[i], img = box.querySelector('.still img');
+      var box = host.querySelector('[data-story]'); if (!box) return; var id = box.dataset.story, m = i === null ? null : momentsOf(id)[i], img = box.querySelector('.st-still');
       cur = i;
-      img.src = m ? m.image : P.cover(id); img.alt = m ? m.title : B.DRILL[id].name; box.querySelector('.clip-dur').textContent = m ? m.time : F.clock(B.DRILL[id].min * 60);
+      if (m) { box.querySelector('video').pause(); img.src = m.image; } img.hidden = !m;
       box.querySelector('.st-cap').innerHTML = m
-        ? '<div><span class="row-title">' + m.title + '</span><span class="row-sub">' + F.join(m.time, m.who.name, m.line) + '</span></div><div class="cluster"><button class="btn sm" type="button" data-whole>Back to the drill</button><a class="btn sm primary" href="' + m.href + '">Open ' + m.who.name + '</a></div>'
+        ? '<div><span class="row-title">' + m.title + '</span><span class="row-sub">' + F.join(m.time, m.who.name, m.line) + '</span></div><div class="cluster"><button class="btn sm" type="button" data-whole>Back to the video</button><a class="btn sm primary" href="' + m.href + '">Open ' + m.who.name + '</a></div>'
         : '';
       [].forEach.call(host.querySelectorAll('[data-moment]'), function (b) { var on = m && +b.dataset.moment === i; b.classList.toggle('active', !!on); if (b.classList.contains('st-row')) b.setAttribute('aria-pressed', !!on); });
     }
@@ -101,5 +105,5 @@ window.BioStory = (function () {
     });
     return { reset: function () { show(null); }, show: show, current: function () { return cur; } };
   }
-  return { has: function (id) { return !!STORY[id]; }, matchOf: matchOf, setup: setup, video: video, effort: effort, change: change, bind: bind };
+  return { has: function (id) { return !!STORY[id]; }, matchOf: matchOf, setup: setup, video: video, mount: mount, effort: effort, change: change, bind: bind };
 })();

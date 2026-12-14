@@ -15,13 +15,13 @@ window.BioKino = (function () {
   function render(el, h) {
     hero = h; bind(el);
     var st = h.state, rows = h.rows(), meta = rows.meta[st.i] || {}, phases = h.phases();
-    el.style.display = phases.length > 1 ? '' : 'none';                        // a sprint is one moment: the large picture has it all
-    if (phases.length < 2) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="chart-head"><span class="eyebrow">Angles on the frames<span class="chart-unit">' + meta.full + ' · ' + phases.length + ' moments</span></span></div>' +
+    el.style.display = st.area === 'running' ? 'none' : '';                   // a sprint repeats the same step: the player has it all
+    if (st.area === 'running') { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="chart-head"><span class="eyebrow">Angles on the frames<span class="chart-unit">' + meta.full + ' · ' + phases.length + ' phases</span></span></div>' +
       '<div class="kino" style="--kino-n:' + phases.length + '">' + phases.map(function (m) {
         var here = rows.filter(function (r) { return h.momentOf(r.def.key).key === m.key && B.has(r.events[st.i]); }), can = here.filter(drawable);
         var on = can.filter(function (r) { return r.def.key === st.key; })[0] || can.filter(function (r) { return h.levelOf(r) === 'outside'; })[0] || can[0];
-        return '<div class="kino-ph" data-ph="' + m.key + '"><button class="kino-hit" type="button" data-moment="' + m.key + '" aria-label="Show ' + m.label.toLowerCase() + ' large"><span class="kino-img">' +
+        return '<div class="kino-ph" data-ph="' + m.key + '"><button class="kino-hit" type="button" data-moment="' + m.key + '" aria-label="Go to ' + m.label.toLowerCase() + ' in the video"><span class="kino-img">' +
             window.BioPosed.svg({ area: st.area, e: meta, moment: m.key, view: on ? window.BioMoments.viewFor(st.area, on.def.key) : 'front', key: on ? on.def.key : null, text: on ? U.read(on.def, on.events[st.i]) : '', lead: st.key, crop: 'tile' }) + '</span></button>' +
           '<span class="kino-cap"><span class="kino-top"><span class="kino-name">' + m.label + '</span><span class="kino-t num">' + h.momentSec(m.key).toFixed(2) + ' s</span></span>' +
           (here.length ? '<ul class="kino-ms">' + here.map(function (r) {

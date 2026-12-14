@@ -6,7 +6,7 @@
                               looks like a counterpress and 10v10 never borrows a picture from 11v11.
    BioStills.close(area, e, moment, view, key)   one player up close, for Biomechanics: { name, src, flip }. flip mirrors it, so the
                               planted (or striking) leg is the one the page says. posed.js draws the joints and the angle on it
-   BioStills.html(o)          the large version: { src, alt, time }. Nothing plays: the play mark is not a button.
+   BioStills.reel(drillId)    every picture of a drill, its cover first: what its player runs through
    The pictures show the kind of drill, never a named player. They live in media/, named by drill.
    To change one, replace the file or its name here: every page follows.
    ============================================================================ */
@@ -42,23 +42,31 @@ window.BioStills = (function () {
       D4: { app: 'blue-run-4', plant: 'blue-crouch-2', deep: 'blue-bend', exit: 'blue-stopped-2' },
       'Recovery run': { app: 'red-run', plant: 'red-plant', deep: 'red-crouch', exit: 'red-stopped' }
     },
-    landing: { D1: { air: 'blue-hop', contact: 'blue-crouch-2', up: 'blue-standing' } },
+    landing: { D1: { air: 'blue-hop', contact: 'blue-crouch-2', deep: 'blue-deep', up: 'blue-standing', side: 'blue-brake' } },
     strike: {
       D1: { app: 'blue-bend-2', support: 'blue-bend', contact: 'blue-pass', through: 'blue-follow' },
       D4: { app: 'red-turn', support: 'red-backswing', contact: 'red-shot', through: 'red-follow-2' },
       'Shot': { app: 'red-run', support: 'red-backswing', contact: 'red-shot', through: 'red-follow' }
     },
-    running: { D1: { run: 'blue-sprint-2' }, D2: { run: 'blue-run' }, D3: { run: 'red-run' }, D4: { run: 'blue-away-2' } }
+    running: {
+      D1: { ldown: 'blue-sprint-2', rdown: 'blue-run-5', ldown2: 'blue-run-2', rdown2: 'blue-run' },
+      D2: { ldown: 'blue-run-2', rdown: 'blue-run', ldown2: 'blue-plant', rdown2: 'blue-run-5' },
+      D3: { ldown: 'red-side', rdown: 'red-run', ldown2: 'red-side-2', rdown2: 'red-run-2' },
+      D4: { ldown: 'blue-plant', rdown: 'blue-run-5', ldown2: 'blue-run-2', rdown2: 'blue-run' }
+    }
   };
   /* Where a measure is drawn, the picture was chosen so that its real angle is near the numbers in that drill.
      The leg each picture plants. A rep on the other leg shows the picture mirrored; both feet down = no entry. Strikes are all right-footed */
   var LEG = { 'red-plant': 'L', 'red-turn': 'L', 'red-side': 'L', 'red-crouch': 'L', 'blue-plant': 'L', 'blue-plant-2': 'L', 'blue-side': 'L', 'blue-side-2': 'R' };
   function close(area, e, moment, view, key) {
-    var S = CLOSE[area][e.what] || CLOSE[area][e.drill.id], side = moment === 'plant' && view === 'side' && S.side, other = moment === 'other' && (S.other || S.plant), name = side || other || S[moment];
+    var S = CLOSE[area][e.what] || CLOSE[area][e.drill.id], side = moment === (area === 'landing' ? 'contact' : 'plant') && view === 'side' && S.side, other = moment === 'other' && (S.other || S.plant), name = side || other || S[moment];
     var leg = area === 'strike' ? 'R' : area === 'landing' || area === 'running' ? null : LEG[side || other || S.plant];
-    if (area === 'landing') return { name: name, src: url('close/' + name), flip: !!key && key.slice(-1) === 'L' };     // the marked knee is the one that comes in
+    if (area === 'landing') return { name: name, src: url('close/' + name), flip: !side && !!key && key.slice(-1) === 'L' };     // the marked knee is the one that comes in
     return { name: name, src: url('close/' + name), flip: !!leg && leg !== e.foot };
   }
-  function html(o) { return '<div class="still"><img src="' + o.src + '" alt="' + o.alt + '"><span class="still-play" aria-hidden="true"></span><span class="clip-dur">' + o.time + '</span></div>'; }
-  return { cover: cover, of: of, close: close, CLOSE: CLOSE, html: html, ACTION: ACTION };
+  function reel(id) {
+    var L = [COVER[id]]; Object.keys(ACTION[id]).forEach(function (k) { [].concat(ACTION[id][k]).forEach(function (n) { if (L.indexOf(n) < 0) L.push(n); }); });
+    return L.map(url);
+  }
+  return { cover: cover, of: of, close: close, CLOSE: CLOSE, reel: reel, ACTION: ACTION };
 })();
