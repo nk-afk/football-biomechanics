@@ -31,12 +31,19 @@
   --grey-400:#71717A;  /* captions: as readable on the lighter card as before */
 }
 
-/* one selected grey everywhere. The strip behind a tab group is the card colour (the page colour inside a card),
-   so the chosen tab stands out from it exactly as Sessions does in the nav bar */
-.nav-item.active,.segment .tab.active,.fchip.active,.chip-btn.on{background:var(--state-selected)}
+/* one selected grey for the nav, chips and rows */
+.nav-item.active,.fchip.active,.chip-btn.on{background:var(--state-selected)}
 .chip-btn.on{border-color:var(--state-selected)}
-.segment{background:var(--bg-surface)}
-.card .segment{background:var(--bg-page)}
+
+/* Tab group, from the user's own spec (14 Dec): a 44px bar, 32px tabs, the chosen one filled and outlined.
+   The font stays ours. Every .segment uses this; inside a card the bar takes the page colour to stay visible. */
+.segment{--tab-text:#A1A1AA;--tab-text-on:#E4E4E7;--tab-on:#27282B;--tab-line:#5C5C66;
+  gap:6px;padding:6px 8px;border-radius:10px;background:var(--bg-surface)}
+:is(.card,.rpt) .segment{background:var(--bg-page)}
+.segment .tab{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:32px;margin:0;padding:0 19px;border:1px solid transparent;border-radius:8px;
+  color:var(--tab-text);line-height:1;white-space:nowrap}
+.segment .tab:hover{color:var(--tab-text-on)}
+.segment .tab.active{background:var(--tab-on);border-color:var(--tab-line);color:var(--tab-text-on)}
 
 /* Page layout ------------------------------------------------------------ */
 .sample-note{margin-bottom:var(--grid-gap)}
@@ -160,7 +167,7 @@
 /* ============================================================================
    Replay
    ============================================================================ */
-.replay-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-height:var(--control-h-sm)}
+.replay-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);min-height:var(--control-h-sm);margin-bottom:var(--space-3)}
 .bp-dot.current{transform:translate(-50%,50%) scale(1.35);box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--accent)}
 
 /* NEW COMPONENT: skeleton replay — propose for the design system ------------
