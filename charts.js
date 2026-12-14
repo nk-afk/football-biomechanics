@@ -107,7 +107,7 @@ window.BioCharts = (function () {
   /* ---- changes of direction on the pitch, attacking to the right ------------------------------------------
      Whole session: an arrow for each high-intensity cut, a grey dot for the others. One drill (o.drill): few enough to read,
      so every cut is an arrow. An arrow bends the way the player turned, as sharply as they turned.
-     The drill buttons carry data-pitch; the page redraws the chart. Field lines as in the design system's pitch panel ---- */
+     The drill buttons are pitchChips. Field lines as in the design system's pitch panel ---- */
   function pitch(o) {
     var all = o.events, one = o.drill || 'all', events = all.filter(function (e) { return one === 'all' || e.drill.id === one; }), high = events.filter(function (e) { return e.band === 'high'; }), other = events.filter(function (e) { return e.band !== 'high'; });
     var L = 105, H = 68, P = 3, n = function (g) { return events.filter(function (e) { return e.dir === g; }).length; }, ln = function (d) { return '<path d="' + d + '"/>'; };
@@ -128,13 +128,15 @@ window.BioCharts = (function () {
       return '<g class="rf-cut' + (hard ? ' high' : '') + (e.i === o.picked ? ' picked' : '') + '" data-i="' + e.i + '" data-area="cut" data-m="' + (e.measured && B.has(e.vals.cut_in_knee) ? 'cut_in_knee' : 'cut_in') + '"><title>' + esc(tip) + '</title>' + (e.i === o.picked ? ring(e, d ? (hard ? 1.6 : 1.3) : 0) : '') +
         (d ? '<path class="hit" d="' + d + '"/><path class="rf-arrow" d="' + d + '"/>' : '<circle class="hit" cx="' + e.x.toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="2"/><circle class="rf-dot" cx="' + e.x.toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="1"/>') + '</g>';
     }
-    var ds = B.drills.filter(function (d) { return all.some(function (e) { return e.drill === d; }); });
-    var chip = function (id, name) { return '<button class="fchip' + (one === id ? ' active' : '') + '" type="button" data-pitch="' + id + '" aria-pressed="' + (one === id) + '">' + name + '</button>'; };
     var key = function (cls, arrowed) { return arrowed ? '<svg class="rf-keya ' + cls + '" viewBox="0 0 16 12" aria-hidden="true"><path d="M2 10Q3 3 13 4M9.6 1.4L13 4L9.8 7"/></svg>' : '<i class="rf-key"></i>'; };
-    return '<div class="rc-field"><div class="fchips" role="group" aria-label="Which drill">' + chip('all', 'All') + ds.map(function (d) { return chip(d.id, d.short); }).join('') + '</div>' +
-      '<div class="rf-head"><span>Turned left · ' + n('L') + '</span><span>Turned right · ' + n('R') + '</span><span class="rf-dir">Attacking <i class="ph ph-arrow-right"></i></span></div>' +
+    return '<div class="rc-field"><div class="rf-title"><b>' + (one === 'all' ? 'All drills' : B.DRILL[one].name) + ' · ' + events.length + (events.length === 1 ? ' cut' : ' cuts') + '</b><span class="rf-dir">Attacking <i class="ph ph-arrow-right"></i></span></div>' +
       '<svg class="rf-svg" viewBox="' + [-P, -P, L + 2 * P, H + 2 * P].join(' ') + '" role="img" aria-label="' + esc(o.label) + '"><g class="rf-lines">' + field + '<circle class="rf-spot" cx="52.5" cy="34" r=".5"/><circle class="rf-spot" cx="11" cy="34" r=".5"/><circle class="rf-spot" cx="94" cy="34" r=".5"/></g>' + other.map(mark).join('') + high.map(mark).join('') + '</svg>' +
-      '<div class="legend row"><span class="legend-item">' + key('high', true) + 'High intensity · ' + high.length + '</span><span class="legend-item">' + key('', one !== 'all') + 'Other cuts · ' + other.length + '</span></div></div>';
+      '<div class="legend row"><span class="legend-item">' + key('high', true) + 'High intensity · ' + high.length + '</span><span class="legend-item">' + key('', one !== 'all') + 'Other cuts · ' + other.length + '</span><span class="rf-turn">Turned left ' + n('L') + ' · right ' + n('R') + '</span></div><p class="rf-hint">Select a cut to review it below.</p></div>';
+  }
+  /* which drill the pitch shows: the buttons carry data-pitch, the page redraws */
+  function pitchChips(o) {
+    var one = o.drill || 'all', chip = function (id, name) { return '<button class="fchip' + (one === id ? ' active' : '') + '" type="button" data-pitch="' + id + '" aria-pressed="' + (one === id) + '">' + name + '</button>'; };
+    return '<div class="rc-field rf-pick"><span>Show on the pitch</span><div class="fchips" role="group" aria-label="Show on the pitch">' + chip('all', 'All') + B.drills.filter(function (d) { return o.events.some(function (e) { return e.drill === d; }); }).map(function (d) { return chip(d.id, d.short); }).join('') + '</div></div>';
   }
 
   /* ---- band bar: one total split into ordered bands (sequential blue, light → dark) ---------- */
@@ -173,5 +175,5 @@ window.BioCharts = (function () {
       '<div class="tr-now">' + S.map(function (s) { return '<span>' + (two ? '<i class="tr-key ' + s.cls + '"></i><em>' + s.name + '</em>' : '') + '<b' + (s.hit && !s.hit.better ? ' class="mr-out"' : '') + '>' + (t.id === 'step' ? U.signed(s.now, t.unit, 0) : f(s.now, t.unit, t.dp)) + '</b></span>'; }).join('') + '</div></div>';
     return '<div class="trend">' + head + plot + '</div>';
   }
-  return { reps: reps, drillRows: drillRows, matchRows: matchRows, normalRows: normalRows, group: group, sides: sides, pitch: pitch, bands: bands, trend: trend };
+  return { reps: reps, drillRows: drillRows, matchRows: matchRows, normalRows: normalRows, group: group, sides: sides, pitch: pitch, pitchChips: pitchChips, bands: bands, trend: trend };
 })();

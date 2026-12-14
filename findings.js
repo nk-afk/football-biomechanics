@@ -104,7 +104,7 @@ window.BioFindings = (function () {
   /* Movement, second part: changes of direction. What changed from normal leads; then the pitch, the drills, and the cut chosen on the pitch.
      ctx.cut = the chosen cut · ctx.pitch = the drill shown on the pitch */
   function cutsPart(p, m, by, cuts, cp, ch, ctx) {
-    var bh = bold(by, 'hi'), bc = bold(by, 'cod'), L = m.plantL, nL = B.normalOf(p, 'plantL'), than = p.rtp ? 'before the injury' : 'usual', up = cp ? (cp.by > 0 ? 'L' : 'R') : null;
+    var L = m.plantL, nL = B.normalOf(p, 'plantL'), than = p.rtp ? 'before the injury' : 'usual', up = cp ? (cp.by > 0 ? 'L' : 'R') : null;
     nL = has(nL) ? +U.norm(nL, '', 0) : null;                                                   // rounded first, so each leg's sum works and the two legs add up to 100
     var head = up ? 'More cuts planted on the ' + U.legWord(up) + ' leg than ' + than : ch ? (ch.by > 0 ? 'Faster' : 'Slower') + ' out of high-intensity cuts than ' + than : 'Both legs planted about as often as ' + than;
     var leg = function (g, v, n) { return legPanel(g, v, n, than, g === up ? (p.rtp ? 'rtp' : 'out') : ''); };
@@ -114,10 +114,8 @@ window.BioFindings = (function () {
       '<div class="mv-part">' + kpis([{ n: m.cod, label: 'Changes of direction', sub: B.movement(p, m.codIn.id).cod + ' in ' + m.codIn.name }, { n: m.hi, label: 'High-intensity cuts', sub: 'out of ' + m.cod + ' cuts' },
             has(m.hout) && { n: n1(m.hout), label: 'Exit speed after high-intensity cuts', good: ch && ch.better, sub: F.join('km/h', normSub(p, 'hout', '', 1)) }]) +
         '<p class="chart-note">The planted leg is the one the player pushes off from to turn.</p></div>' +
-      '<div class="mv-part mv-where"><div><h3 class="sub-title">Where they happened</h3><div id="mvPitch">' + pitchOf(p, ctx) + '</div></div>' +
-        '<div><h3 class="sub-title">Cuts by drill</h3>' + table(['Drill', 'Cuts', 'Planted left', 'High intensity', 'In, km/h', 'Out, km/h'], by.map(function (x) {
-          return { drill: x.drill.id, cells: [x.drill.short, bc(x, x.cod), pc(x.plantL), bh(x, x.hi), n1(x.cin), n1(x.cout)] };
-        })) + '<p class="chart-note">A cut is a turn of 45° or more, started at 14.4 km/h or faster. In and out are averages of every cut in the drill. Single cuts, where they happened and which way the player was facing are simulated to match each drill.</p></div></div>' +
+      '<div class="mv-part"><h3 class="sub-title">Where cuts happened</h3><div id="mvChips">' + chipsOf(p, ctx) + '</div><div class="mv-where"><div id="mvPitch">' + pitchOf(p, ctx) + '</div>' + cutsByDrill(p, m, by, up) + '</div>' +
+        '<p class="chart-note">A cut is a turn of 45° or more, started at 14.4 km/h or faster. Single cuts, where they happened and which way the player was facing are simulated to match each drill.</p></div>' +
       '<div class="mv-part" id="mvCut" aria-live="polite">' + cutOf(p, ctx) + '</div>');
   }
   /* one leg's share of the cuts: the sole of a boot, the share, what is usual for the player and the gap. tone: 'out' red, 'rtp' orange, nothing = grey */
@@ -129,6 +127,24 @@ window.BioFindings = (function () {
         (d ? (d > 0 ? '+' : '−') + Math.abs(d) + ' percentage point' + (Math.abs(d) === 1 ? '' : 's') : 'No change') + '</span></span>') + '</div></div>';
   }
   function pickedCut(p, ctx) { return B.eventsOf(p, 'cut')[ctx.cut] || cutRep(p) || B.eventsOf(p, 'cut')[0]; }
+  /* the drills side by side: each bar is its cuts, split by the leg planted. up = the leg used more than usual ('L', 'R' or null): the takeaway
+     then names the fewest drills that hold three quarters of that leg's cuts. Greys only: what is usual per drill is not known */
+  function cutsByDrill(p, m, by, up) {
+    var E = B.eventsOf(p, 'cut'), n = function (x, g) { return E.filter(function (e) { return e.drill === x.drill && e.foot === g; }).length; };
+    var R = by.filter(function (x) { return x.cod; }).map(function (x) { return { x: x, L: n(x, 'L'), R: n(x, 'R') }; }), top = peak(by, 'cod'), max = top.cod, most = R.filter(function (r) { return r.x.cod === max; }).map(function (r) { return r.x.drill.short; }),
+        say = most.join(' and ') + ' had the most cuts, ' + max + (most.length > 1 ? ' each, of ' : ' of ') + m.cod + '.';
+    if (up) {
+      var all = R.reduce(function (t, r) { return t + r[up]; }, 0), got = 0, picks = R.slice().sort(function (a, b) { return b[up] - a[up]; }).filter(function (r) { if (got >= 0.75 * all) return false; got += r[up]; return true; });
+      if (picks.length < R.length) say = got + ' of the ' + all + ' ' + U.legWord(up) + '-leg cuts came in ' + R.filter(function (r) { return picks.indexOf(r) > -1; }).map(function (r) { return r.x.drill.short; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.';
+    }
+    return '<div class="cb"><div class="rf-title"><b>Compare all drills</b><span class="cb-key"><span><i class="l"></i>Left leg</span><span><i></i>Right leg</span></span></div>' +
+      '<div class="cb-grid"><div class="cb-head"><span>Drill</span><span></span><span>Cuts</span><span>High intensity</span><span>In → out, km/h</span></div>' + R.map(function (r) {
+        var x = r.x;
+        return '<button class="cb-row" type="button" data-drill="' + x.drill.id + '"><span class="cb-name' + (x.cod === max ? ' top' : '') + '">' + x.drill.short + '</span><span class="cb-bar" aria-hidden="true"><i class="l" style="width:' + (100 * r.L / max).toFixed(1) + '%"></i><i style="width:' + (100 * r.R / max).toFixed(1) + '%"></i></span><b>' + x.cod + '</b><span class="cb-n">' + x.hi + '</span>' +
+          '<span class="cb-n">' + (has(x.cin) ? n1(x.cin) + ' → ' + or(n1(x.cout)) : F.MISSING) + '</span><span class="cb-sub">' + or(pc(x.plantL)) + ' on the left leg</span></button>';
+      }).join('') + '</div><p class="ld-foot"><b>' + say + '</b> In and out are the average speeds into and out of the cuts. Select a drill to open it.</p></div>';
+  }
+  function chipsOf(p, ctx) { return C.pitchChips({ events: B.eventsOf(p, 'cut'), drill: ctx.pitch }); }
   function pitchOf(p, ctx) { return C.pitch({ events: B.eventsOf(p, 'cut'), label: 'Where on the pitch the changes of direction happened', drill: ctx.pitch, picked: pickedCut(p, ctx).i }); }
   function cutOf(p, ctx) {
     var e = pickedCut(p, ctx), key = cutKey(e), fact = function (k, v) { return '<div class="pf-fact"><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
@@ -405,5 +421,5 @@ window.BioFindings = (function () {
       (s.coach || s.limits ? '<div class="rpt-callouts">' + (s.coach ? '<div class="rpt-call coach"><span class="eyebrow">For the coach</span><p>' + s.coach + '</p></div>' : '') + (s.limits ? '<div class="rpt-call limits"><span class="eyebrow">How to read it</span><p>' + s.limits + '</p></div>' : '') + '</div>' : '') +
     '</article>';
   }
-  return { forPlayer: forPlayer, render: render, furthest: furthest, quality: quality, QUALITY: QUALITY, cutKey: cutKey, cutRep: cutRep, pitchOf: pitchOf, cutOf: cutOf, stopRep: stopRep, runRep: runRep };
+  return { forPlayer: forPlayer, render: render, furthest: furthest, quality: quality, QUALITY: QUALITY, cutKey: cutKey, cutRep: cutRep, pitchOf: pitchOf, chipsOf: chipsOf, cutOf: cutOf, stopRep: stopRep, runRep: runRep };
 })();

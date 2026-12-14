@@ -184,7 +184,7 @@
     var o = e.target.closest('[data-open]'); if (!o || !sec(o.dataset.open)) return false;
     openSection(o.dataset.open, true); setView('session', true); (heroOn() ? heroSec : viewSeg).scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
   }
-  function drawCuts() { document.getElementById('mvPitch').innerHTML = Fd.pitchOf(pl, shown); document.getElementById('mvCut').innerHTML = Fd.cutOf(pl, shown); }
+  function drawCuts() { document.getElementById('mvChips').innerHTML = Fd.chipsOf(pl, shown); document.getElementById('mvPitch').innerHTML = Fd.pitchOf(pl, shown); document.getElementById('mvCut').innerHTML = Fd.cutOf(pl, shown); }
   sectionEl.addEventListener('click', function (e) {
     if (watchFrom(e) || openDrill(e) || openOther(e)) return;
     var pf = e.target.closest('[data-pitch]'), mark = e.target.closest('.rf-cut');
