@@ -16,12 +16,23 @@
   function avg(list, k) { return B.mean(list.map(function (r) { return r.m[k]; })); }
   function best(list, f, low) { var R = list.filter(function (x) { return has(f(x)); }); return R.length ? R.reduce(function (a, b) { return (low ? f(b) < f(a) : f(b) > f(a)) ? b : a; }) : null; }
 
-  /* ---- overview: the drills, in order, with what the squad averaged in each ---- */
+  /* ---- overview: the drills, in order, each measure as a bar. All per minute, because the drills run from 15 to
+     30 minutes and a total would only reward the longest. One scale per measure, the same on all four cards. ---- */
+  var SNAP = [
+    { label: 'm per min', dp: 0, get: function (m) { return m.mpm; } },
+    { label: 'acc + dec per min', dp: 1, get: function (m) { return m.adMin; } },
+    { label: 'm above 19.8 km/h, per min', dp: 1, get: function (m) { return has(m.above) ? m.above / m.min : null; } },
+    { label: 'changes of direction, per min', dp: 2, get: function (m) { return has(m.cod) ? m.cod / m.min : null; } }
+  ];
+  function scaleTop(v) { var k = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].filter(function (x) { return x * k >= v * 1.08; })[0] * k; }   // a round number with room above the tallest bar
   function renderDrills() {
-    $('drillCards').innerHTML = B.drills.map(function (d) {
-      var L = B.players.map(function (p) { return B.movement(p, d.id); }).filter(Boolean), a = function (k) { return B.mean(L.map(function (x) { return x[k]; })); };
-      return '<a class="card span-3 stack drill-card" href="index.html?drill=' + d.id + '#breakdown" data-drill="' + d.id + '"><span class="toolbar"><span class="row-title">' + d.name + '</span><span class="soft">' + d.min + ' min</span></span>' +
-        '<span class="row-sub">' + d.goal + '</span><span class="drill-nums"><span><b>' + Math.round(a('mpm')) + '</b> m per min</span><span><b>' + a('adMin').toFixed(1) + '</b> acc + dec per min</span><span><b>' + Math.round(a('above')) + '</b> m above 19.8 km/h</span><span><b>' + Math.round(a('cod')) + '</b> changes of direction</span></span><span class="link drill-go">View drill breakdown<i class="ph ph-arrow-down"></i></span></a>';
+    var V = SNAP.map(function (q) { return B.drills.map(function (d) { return B.mean(B.players.map(function (p) { var m = B.movement(p, d.id); return m ? q.get(m) : null; }).filter(has)); }); });
+    var top = V.map(function (r) { return scaleTop(Math.max.apply(null, r)); });
+    $('drillCards').innerHTML = B.drills.map(function (d, j) {
+      return '<a class="card span-6 stack drill-card" href="index.html?drill=' + d.id + '#breakdown" data-drill="' + d.id + '"><span class="snap-head"><span class="row-title">' + d.name + '</span><span class="pill outline">' + d.min + ' min</span></span>' +
+        '<span class="row-sub">' + d.goal + '</span><span class="snap">' + SNAP.map(function (q, i) {
+          return '<span class="snap-m"><span class="snap-plot"><span class="snap-y" aria-hidden="true"><i>' + F.num(top[i], { dp: top[i] < 1 ? 1 : 0 }) + '</i><i>0</i></span><span class="snap-track"><span class="snap-bar" style="height:' + (100 * V[i][j] / top[i]).toFixed(1) + '%"><b>' + F.num(V[i][j], { dp: q.dp }) + '</b></span></span></span><span class="snap-k">' + q.label + '</span></span>';
+        }).join('') + '</span><span class="link drill-go">View drill breakdown<i class="ph ph-arrow-down-right"></i></span></a>';
     }).join('');
   }
   function renderSeg() {
@@ -33,7 +44,8 @@
     $('sumTitle').textContent = all ? 'Whole session' : B.DRILL[cur].name;
     $('sumNote').textContent = all ? 'Squad averages, with the drill that added the most' : F.join(St.has(cur) ? B.DRILL[cur].key : F.join('Squad averages', B.DRILL[cur].format), L.length < B.players.length ? L.length + ' of ' + B.players.length + ' players' : null);
     var most = function (k) { return all ? 'Most in ' + U.drill(B.drills.reduce(function (m, d) { var f = function (x) { return B.mean(B.players.map(function (p) { var y = B.movement(p, x.id); return y ? y[k] : null; })); }; return f(d) > f(m) ? d : m; })) : 'per player'; };
-    $('kpis').innerHTML = [
+    var side = $('kpiSide'); $('kpis').hidden = !!side; $('kpis').innerHTML = '';       // beside the video, unless key moments sit there
+    (side || $('kpis')).innerHTML = [
       { n: F.num(Math.round(avg(L, 'distance'))), label: 'Distance, m', sub: most('distance') },
       { n: Math.round(avg(L, 'above')), label: 'Above 19.8 km/h, m', sub: most('above') },
       { n: Math.round(avg(L, 'ad')), label: 'Accelerations + decelerations', sub: most('ad') },
@@ -119,11 +131,11 @@
     $('showSeg').innerHTML = [['load', 'Load'], ['movement', 'Movement'], ['biomech', 'Biomechanics']].map(function (c) { return '<button class="tab' + (show === c[0] ? ' active' : '') + '" type="button" data-show="' + c[0] + '" aria-pressed="' + (show === c[0]) + '">' + c[1] + '</button>'; }).join('');
     $('roleChips').innerHTML = [['all', 'All', B.players.length]].concat(Object.keys(B.roles).map(function (k) { return [k, B.roles[k] + 's', B.players.filter(function (p) { return p.role === k; }).length]; })).map(function (c) { return '<button class="fchip' + (role === c[0] ? ' active' : '') + '" type="button" data-role="' + c[0] + '" aria-pressed="' + (role === c[0]) + '">' + c[1] + ' · ' + c[2] + '</button>'; }).join('');
   }
-  /* ---- what happened in the drill: setup, video and moments, tempo, against a match (drills that have a story) ---- */
+  /* ---- what happened in the drill: its video; and, for a drill with a story, setup, moments, tempo, against a match ---- */
   var St = window.BioStory, story = St.bind($('storyVideo'));
   function renderStory() {
-    var on = St.has(cur); ['storySetup', 'storyVideo', 'storyEffort'].forEach(function (id) { $(id).hidden = !on; });
-    $('storySetup').innerHTML = on ? St.setup(cur) : ''; $('storyVideo').innerHTML = on ? St.video(cur) : ''; $('storyEffort').innerHTML = on ? St.effort(cur) : ''; $('storyChange').hidden = !on; $('storyChange').innerHTML = on ? St.change(cur) : ''; if (on) story.reset();
+    var on = St.has(cur), all = cur === 'all'; ['storySetup', 'storyEffort'].forEach(function (id) { $(id).hidden = !on; }); $('storyVideo').hidden = all;
+    $('storySetup').innerHTML = on ? St.setup(cur) : ''; $('storyVideo').innerHTML = all ? '' : St.video(cur) + (on ? '' : '<div class="card span-4 stack"><span class="eyebrow">In this drill</span><div class="kpis kpis-2x2" id="kpiSide"></div></div>'); St.mount($('storyVideo')); $('storyEffort').innerHTML = on ? St.effort(cur) : ''; $('storyChange').hidden = !on; $('storyChange').innerHTML = on ? St.change(cur) : ''; if (on) story.reset();
   }
   function render() { renderSeg(); renderStory(); renderKpis(); renderHighs(); renderTable(); }
   function keep() { var q = (cur === 'all' ? '' : '&drill=' + cur) + (show === 'load' ? '' : '&show=' + show); history.replaceState(null, '', 'index.html' + (q ? '?' + q.slice(1) : '')); }

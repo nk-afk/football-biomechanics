@@ -18,9 +18,9 @@ window.BioClip = (function () {
   }
   function rowOf(id, area, vs, key) { return prof(id, area, vs).filter(function (r) { return r.def.key === key; })[0]; }
   function vals(id, area, vs, i) { var o = {}; prof(id, area, vs).forEach(function (r) { o[r.def.key] = r.events[i]; }); o._foot = prof(id, area).meta[i].foot; return o; }
-  /* ---- Real footage (clips/footage.js, local only) --------------------------------------------- *
-     A player can have real clips standing in for reps (rep i → clip i mod n). Where a player has
-     footage for an area, every thumbnail, the hero and the kinogram play it instead of the figure. */
+  /* ---- Real footage (clips/footage.js) --------------------------------------------------------- *
+     A clip stands in for one rep of one player (clip.rep); that rep's thumbnail, the hero and the kinogram
+     play it instead of the figure. A clip without a rep is shared out over all of them (rep i → clip i mod n). */
   function FOOT() { var f = window.BIO_FOOTAGE; return f && f.clips && f.assign ? f : null; }
   var footIdx = null;
   function footList(pid, area) {
@@ -29,7 +29,7 @@ window.BioClip = (function () {
     if (!footIdx) { footIdx = {}; f.clips.forEach(function (c) { footIdx[c.id] = c; }); }
     return f.assign[pid].map(function (id) { return footIdx[id]; }).filter(function (c) { return c && c.area === area; });
   }
-  function footFor(pid, area, i) { var L = footList(pid, area); return L.length ? L[(+i || 0) % L.length] : null; }
+  function footFor(pid, area, i) { var L = footList(pid, area).filter(function (c) { return c.rep === undefined || c.rep === +i; }); return L.length ? L[(+i || 0) % L.length] : null; }
   function momentKey(area, key) {
     var t = K.overlayTime(area, key), cur = K.actions[area].moments[0];
     K.actions[area].moments.forEach(function (m) { if (t >= m.t - 0.02) cur = m; });

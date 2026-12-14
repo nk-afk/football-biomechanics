@@ -19,7 +19,7 @@ window.BioReplay = (function () {
   var B = window.BIO, K = window.Skeleton, U = window.BioUI;
 
   function create(host, ctx) {
-    var C = window.BioClip, FOOT = C && C.FOOT && C.FOOT();          // real clips per player (clips/footage.js, local only)
+    var C = window.BioClip, FOOT = C && C.FOOT && C.FOOT();          // real clips (clips/footage.js)
     var st = { pl: ctx.pl, area: null, vs: ctx.vs || 'pace', i: 0, key: null, view: 'side', ghost: true, t: 0, footage: true };
     var rows = [], byKey = {}, act = null, dur = 0, el = null, video = null, svg = null, hint = null, tag = null, lastMoment = null;
     var built = '', clip = null;
@@ -31,7 +31,7 @@ window.BioReplay = (function () {
     var seg = host.querySelector('.rp-views'), slot = host.querySelector('.rp-slot'), note = host.querySelector('.rp-note'), ghostSw = host.querySelector('.rp-ghost');
     var VIEW_LABEL = function (v) { return v === 'side' ? 'Side-on' : 'Front-on'; };
 
-    function hasFootage() { return !!FOOT && C.footList(st.pl.id, st.area).length > 0; }
+    function hasFootage() { return !!FOOT && !!C.footFor(st.pl.id, st.area, st.i); }
     function mode() { return hasFootage() && st.footage ? 'footage' : 'figure'; }
     function n() { return rows.length ? rows[0].events.length : 0; }
     function foot() { return rows.meta[st.i].foot; }
@@ -123,19 +123,17 @@ window.BioReplay = (function () {
 
     function renderViews() {
       var real = mode() === 'footage';
-      // where a player has real footage it replaces the figure entirely; otherwise the figure views as before
-      var opts = hasFootage() ? [{ v: 'footage', label: 'Real footage', on: true }]
-        : act.views.map(function (v) { return { v: v, label: VIEW_LABEL(v), on: v === st.view }; });
+      // a rep with footage opens on it; the figure stays one click away, for what one camera cannot show (knee inward)
+      var opts = (hasFootage() ? [{ v: 'footage', label: 'Video', on: real }] : [])
+        .concat(act.views.map(function (v) { return { v: v, label: VIEW_LABEL(v), on: !real && v === st.view }; }));
       seg.hidden = opts.length < 2;
       seg.innerHTML = opts.map(function (o) {
         return '<button class="tab' + (o.on ? ' active' : '') + '" type="button" data-view="' + o.v + '">' + o.label + '</button>';
       }).join('');
       ghostSw.style.display = real || !normalPose() ? 'none' : '';
-      tag.textContent = real ? 'Real footage · ' + clip.view.toLowerCase() : rows.meta[st.i].drill.name + ' · ' + VIEW_LABEL(st.view).toLowerCase();
+      tag.textContent = real ? 'Sample footage · ' + clip.view.toLowerCase() : rows.meta[st.i].drill.name + ' · ' + VIEW_LABEL(st.view).toLowerCase();
       note.hidden = !real;
-      if (real) note.innerHTML = '<i class="ph ph-video-camera"></i><span>Real footage from a ' + FOOT.kind.toLowerCase() + ' on ' + MeridianFormat.date(FOOT.recorded) +
-        ' (' + clip.who + ', ' + clip.at + ' into the video), standing in for this rep. The numbers are still sample data until ' +
-        st.pl.name + '’s own sessions are filmed, and the moments are estimated from the footage.</span>';
+      if (real) note.innerHTML = '<i class="ph ph-video-camera"></i><span>Sample footage from another training session, faces blurred, standing in for this ' + B.areas[st.area].event + '. The numbers beside it are demo data. Knee inward cannot be seen from this camera: choose Front-on.</span>';
     }
     function useViewFor(key) { st.view = K.viewFor(st.area, key); }
     function changed() { lastMoment = null; if (ctx.onChange) ctx.onChange(st); }
@@ -168,7 +166,7 @@ window.BioReplay = (function () {
       pause: function () { if (video) video.pause(); },
       /* for the kinogram */
       phases: function () { return act.moments; },
-      clipFor: function () { return hasFootage() ? C.footFor(st.pl.id, st.area, st.i) : null; },
+      clipFor: function () { return mode() === 'footage' ? C.footFor(st.pl.id, st.area, st.i) : null; },
       momentSec: function (key) {
         var m = act.moments.filter(function (x) { return x.key === key; })[0];
         return mode() === 'footage' ? footSec(key) : m.t * dur;

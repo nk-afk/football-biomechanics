@@ -6,7 +6,8 @@
    (annotate still screenshots, never the moving video), and the
    measures taken at that phase underneath. Picking a measure draws it on its
    frame; selecting a frame moves the hero video there.
-   Joints come from clips/poses2d.js (MediaPipe on each still).
+   Joints come from clips/footage.js (MediaPipe on each still). A clip with `read` shows the angles read
+   from its own frames, never the rep's demo numbers drawn on somebody else's body.
 
    BioKino.render(el, hero)     draw for the hero's current rep
    BioKino.mark(el, momentKey)  highlight the phase the video is on
@@ -33,7 +34,8 @@ window.BioKino = (function () {
     var P = window.BIO_POSES2D, poses = P && clip ? P.frames[clip.id] || {} : {};
     var tiles = phases.map(function (m) {
       var here = rows.filter(function (r) { return hero.momentOf(r.def.key).key === m.key && r.events[st.i] !== null; });
-      var lm = poses[m.key], ok = !!(lm && plausible(lm));
+      var lm = poses[m.key], read = clip && clip.read, ok = !!(lm && (read || plausible(lm)));
+      if (read) return frameTile(m, clip, lm, ok, hero);
       var drawable = ok ? here.filter(function (r) { return DRAW[r.def.key]; }) : [];
       if (st.key !== lastKey && DRAW[st.key] && here.some(function (r) { return r.def.key === st.key; })) sel[m.key] = st.key;   // a measure picked beside the video
       var on = drawable.filter(function (r) { return r.def.key === sel[m.key]; })[0] || drawable[0];
@@ -62,8 +64,7 @@ window.BioKino = (function () {
     el.innerHTML = '<div class="chart-head"><span class="eyebrow">Angles on the frames<span class="chart-unit">' +
         meta.full + ' · ' + phases.length + ' phases</span></span></div>' +
       '<div class="kino" style="--kino-n:' + phases.length + '">' + tiles + '</div>' +
-      (clip ? '<p class="rp-note"><i class="ph ph-images"></i><span>The real clip at each phase (' + clip.who + ', ' + clip.at + ' into the video), standing in for this rep. ' +
-        'Joints are detected on each frame; pick a measure to draw it. The numbers are still sample data for this rep.</span></p>' : '');
+      (clip ? '<p class="rp-note"><i class="ph ph-images"></i><span>Joints are found on each frame of the sample clip and the angles read from them, flat to the picture and from one raised camera, so they are estimates. Pick an angle to draw it.</span></p>' : '');
 
     // draw each figure, then crop the viewBox to the body so it fills its tile
     [].forEach.call(el.querySelectorAll('.kino-ph'), function (b, k) {
@@ -74,6 +75,21 @@ window.BioKino = (function () {
       K.draw(svg, st.area, key ? K.viewFor(st.area, key.key) : K.actions[st.area].views[0], m.t, vals, { selected: key && key.key, showOverlay: !!key, noLabel: true });
       fit(svg);
     });
+  }
+
+  /* one phase of a clip with its own readings: the still, the joints that were seen, and the angles read from them */
+  function frameTile(m, clip, lm, ok, hero) {
+    var L = clip.read[m.key] || [], on = L.filter(function (r) { return m.key + r.draw === sel[m.key]; })[0] || L[0];
+    var ov = ok ? '<svg class="kino-ov" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' +
+        BONES.filter(function (bn) { return lm[bn[0]][2] >= 0.3 && lm[bn[1]][2] >= 0.3; }).map(function (bn) { return line(pt(lm, bn[0]), pt(lm, bn[1]), 'ov-bone'); }).join('') +
+        (on ? draw(on.draw, lm, on.v + '°') : '') + '</svg>' : '';
+    return '<div class="kino-ph" data-ph="' + m.key + '"><button class="kino-hit" type="button" data-moment="' + m.key + '" aria-label="Go to ' + m.label.toLowerCase() + ' in the video">' +
+      '<span class="kino-img"><img src="' + clip.frames[m.key] + '" alt="" loading="lazy">' + ov + '</span></button>' +
+      '<span class="kino-cap"><span class="kino-top"><span class="kino-name">' + m.label + '</span><span class="kino-t num">' + hero.momentSec(m.key).toFixed(2) + ' s</span></span>' +
+      '<ul class="kino-ms">' + L.map(function (r) {
+        return '<li class="kino-m' + (on === r ? ' on' : '') + ' pick" role="button" tabindex="0" data-pick="' + m.key + '" data-key="' + m.key + r.draw + '" aria-pressed="' + (on === r) + '">' +
+          '<span class="kino-mn"><i class="kino-radio"></i>' + r.label + '</span><span class="kino-mv">' + r.v + '°</span></li>';
+      }).join('') + '</ul></span></div>';
   }
 
   /* ---- drawing on a still (360×450, joints normalised; POSES.keep order:
