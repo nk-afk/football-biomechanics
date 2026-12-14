@@ -29,7 +29,7 @@
     { label: 'm above 19.8 km/h', dp: 1, get: function (m) { return has(m.above) ? m.above / m.min : null; } },
     { label: 'changes of direction', dp: 2, get: function (m) { return has(m.cod) ? m.cod / m.min : null; } }
   ];
-  function scaleTop(v) { var k = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].filter(function (x) { return x * k >= v * 1.08; })[0] * k; }   // a round number with room above the tallest bar
+  function scaleTop(v) { var k = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12].filter(function (x) { return x * k >= v * 1.08; })[0] * k; }   // a round number with room above the tallest bar
   function renderDrills() {
     var V = SNAP.map(function (q) { return B.drills.map(function (d) { return B.mean(B.players.map(function (p) { var m = B.movement(p, d.id); return m ? q.get(m) : null; }).filter(has)); }); });
     var top = V.map(function (r) { return scaleTop(Math.max.apply(null, r)); });
@@ -164,16 +164,75 @@
     if (show === 'movement') return [NUM('Changes of direction', function (r) { return r.m.cod; }, { k: 'cod' }), NUM('Planted left', function (r) { return r.m.plantL; }, { text: function (v) { return has(v) ? v + '%' : F.MISSING; }, hot: all ? 'plantL' : null }), NUM('High-intensity cuts', function (r) { return r.m.hi; }, { k: 'hi' }),
       NUM('Into cuts, km/h', function (r) { return r.m.cin; }, { text: n1 }), NUM('Out of cuts, km/h', function (r) { return r.m.cout; }, { text: n1 }), NUM('Top speed, km/h', function (r) { return r.m.topSpeed; }, { k: 'topSpeed', text: n1 }), NUM('Braking, m/s²', function (r) { return r.m.maxDecel; }, { k: 'maxDecel', text: function (v) { return has(v) ? '−' + n1(v) : F.MISSING; } })];
     var HEAD = { cut_in_knee: 'Knee inward at plant', cut_knee: 'Knee bend at plant', cut_trunk: 'Trunk lean at plant', dec_knee: 'Knee bend, braking', lan_in: 'Knee inward, landing', lan_knee: 'Knee bend, landing', str_knee: 'Support knee, ball contact', str_trunk: 'Trunk lean, ball contact', run_trunk: 'Trunk lean, top speed', run_step: 'Step length, L − R' };
-    return Fd.QUALITY.filter(function (q) { return B.players.some(function (p) { var x = Fd.quality(p, q, all ? null : cur); return x.pair ? has(x.l) || has(x.r) : has(x.v); }) && !(all && (q === 'str_trunk' || q === 'cut_trunk' || q === 'lan_knee')); }).map(function (q) {
+    return bioKeys().map(function (q) {
       var x0 = Fd.quality(B.players[0], q);
       return { head: HEAD[q] + ', ' + x0.unit + (x0.pair ? ', left / right' : ''), pair: x0.pair, q: q, get: function (r) { var x = Fd.quality(r.p, q, all ? null : cur); return x.pair ? Math.max(has(x.l) ? x.l : -1, has(x.r) ? x.r : -1) : x.v; },
         html: function (r) { var x = Fd.quality(r.p, q, all ? null : cur); return x.pair ? U.heatPair(x.l, x.r, x.nL, x.nR) : has(x.v) ? (q === 'run_step' ? U.signed(x.v, '', 0).trim() : U.heat(x.v, x.n)) : F.MISSING; } };
     });
   }
+  function bioKeys() { var all = cur === 'all'; return Fd.QUALITY.filter(function (q) { return B.players.some(function (p) { var x = Fd.quality(p, q, all ? null : cur); return x.pair ? has(x.l) || has(x.r) : has(x.v); }) && !(all && (q === 'str_trunk' || q === 'cut_trunk' || q === 'lan_knee')); }); }
+  function playerLink(p) { return U.playerUrl(p.id) + (cur !== 'all' ? '&g=drills&s=drill-' + cur : show === 'biomech' ? '&g=biomech' + (Fd.forPlayer(p).some(function (s) { return s.id === 'cut'; }) ? '&s=cut' : '') : '&g=running&s=' + (show === 'load' && p.gps ? 'load' : 'movement')); }
+
+  /* ---- the squad as position boards: one measure, ranked inside each position, on one scale. The table keeps every measure ---- */
+  var view = was.view === 'table' ? 'table' : 'boards', meas = Object.assign({ load: 'above', movement: 'cod', biomech: 'cut_in_knee' }, was.meas);
+  function one(id, name, sub, unit, f, o) { return Object.assign({ id: id, name: name, sub: sub, unit: unit, dp: 0, read: function (r) { var v = f(r); return { v: v }; } }, o || {}); }
+  function measures() {
+    var all = cur === 'all', m = function (k) { return function (r) { return r.m[k]; }; };
+    if (show === 'load') return [one('above', 'High-speed running', 'Metres above 19.8 km/h', 'm', m('above'), { k: 'above', said: 'high-speed distance' }), one('distance', 'Distance', 'Metres covered', 'm', m('distance'), { k: 'distance', said: 'distance' }), one('mpm', 'Distance per minute', 'Metres for every minute played', 'm', function (r) { return all ? r.m.avgMpm : r.m.mpm; }),
+      one('sprint', 'Sprinting', 'Metres above 25.2 km/h', 'm', m('sprint'), { k: 'sprint', said: 'sprint distance' }), one('accels', 'Accelerations', 'Number of accelerations', '', m('accels'), { k: 'accels', said: 'accelerations' }), one('decels', 'Decelerations', 'Number of decelerations', '', m('decels'), { k: 'decels', said: 'decelerations' }),
+      one('adMin', 'Accelerations + decelerations', 'For every minute played', '', function (r) { return all ? r.m.avgAdMin : r.m.adMin; }, { dp: 2 })];
+    if (show === 'movement') return [one('cod', 'Changes of direction', 'Number of changes of direction', '', m('cod'), { k: 'cod', said: 'changes of direction' }), one('hi', 'High-intensity cuts', 'Number of high-intensity cuts', '', m('hi'), { k: 'hi', said: 'high-intensity cuts' }), one('plantL', 'Cuts planted on the left', 'Share of all changes of direction', '%', m('plantL')),
+      one('cin', 'Speed into cuts', 'Average, km/h', 'km/h', m('cin'), { dp: 1 }), one('cout', 'Speed out of cuts', 'Average, km/h', 'km/h', m('cout'), { dp: 1 }), one('topSpeed', 'Top speed', 'Fastest moment, km/h', 'km/h', m('topSpeed'), { dp: 1 }), one('maxDecel', 'Hardest braking', 'Strongest deceleration, m/s²', 'm/s²', m('maxDecel'), { dp: 1, minus: true })];
+    var NAME = { cut_in_knee: 'Knee inward at foot plant', cut_knee: 'Knee bend at foot plant', cut_trunk: 'Trunk lean at foot plant', dec_knee: 'Knee bend when braking', lan_in: 'Knee inward on landing', lan_knee: 'Knee bend on landing', str_knee: 'Support-knee bend at ball contact', str_trunk: 'Trunk lean at ball contact', run_trunk: 'Trunk lean at top speed', run_step: 'Step length, left minus right' };
+    return bioKeys().map(function (q) {
+      var x0 = Fd.quality(B.players[0], q);
+      return { id: q, name: NAME[q], unit: x0.unit, dp: 0, bio: true, signed: q === 'run_step', sub: q === 'run_step' ? 'Centimetres, average' : 'Degrees, average' + (x0.pair ? ', on the leg furthest from normal' : ''), read: function (r) {
+        var x = Fd.quality(r.p, q, all ? null : cur); if (!x.pair) return { v: x.v, n: q === 'run_step' ? null : x.n };
+        var legs = [{ v: x.l, n: x.nL, leg: 'L' }, { v: x.r, n: x.nR, leg: 'R' }].filter(function (e) { return has(e.v); }), far = function (e) { return has(e.n) ? Math.abs(e.v - e.n) : -1; };
+        return legs.sort(function (a, b) { return far(b) - far(a) || b.v - a.v; })[0] || { v: null }; } };
+    });
+  }
+  function boardTop(v) { var k = Math.pow(10, Math.floor(Math.log10(v))); return Math.round([1, 1.2, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12].filter(function (x) { return x * k >= v * 1.03; })[0] * k * 100) / 100; }
+  function select(host, value, opts) {                                            // the design system's Select, redrawn only when its list changes
+    var key = opts.map(function (o) { return o[0]; }).join(); if (host.dataset.key === key && host.firstChild.dropdown.value === value) return; host.dataset.key = key;
+    host.innerHTML = '<div class="dropdown" data-dropdown data-align="right" data-value="' + value + '"><button class="dd-btn wide" type="button"><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button><div class="dd-menu">' + opts.map(function (o) { return '<button class="dd-opt" type="button" data-value="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    window.MeridianDropdown.init(host.firstChild);
+  }
+  function renderBoards() {
+    var M = measures(), m = M.filter(function (x) { return x.id === meas[show]; })[0] || M[0], all = cur === 'all';
+    var R = data().map(function (r) { return Object.assign({ p: r.p, m: r.m }, m.read(r)); }), V = R.filter(function (r) { return has(r.v); });
+    var top = m.unit === '%' ? 100 : boardTop(Math.max.apply(null, V.map(function (r) { return Math.max(Math.abs(r.v), r.n || 0); })) || 1), at = function (v) { return (100 * Math.abs(v) / top).toFixed(1) + '%'; };
+    var text = function (r) { return (m.minus ? '−' : '') + (m.signed ? U.signed(r.v, m.unit, 0) : val(r.v, m.unit, m.dp)) + (r.leg ? ' ' + U.legWord(r.leg) : ''); };
+    select($('measPick'), m.id, M.map(function (x) { return [x.id, x.name]; })); $('boardTitle').textContent = m.name; $('boardSub').textContent = m.sub;
+    $('boardScale').textContent = 'Same scale on all three boards · 0–' + F.num(top, { dp: top % 1 ? 1 : 0 }) + (m.unit ? (m.unit === '°' || m.unit === '%' ? '' : ' ') + m.unit : '') + (V.some(function (r) { return has(r.n); }) ? ' · the mark is the player’s own normal' : '');
+    $('boardGrid').innerHTML = Object.keys(B.roles).map(function (k) {
+      var G = R.filter(function (r) { return r.p.role === k; }).sort(function (a, b) { return (has(b.v) ? Math.abs(b.v) : -1) - (has(a.v) ? Math.abs(a.v) : -1) || a.p.code.localeCompare(b.p.code); });
+      return '<div class="card span-4 pb"><div class="pb-head"><span class="row-title">' + B.roles[k] + 's</span><span class="soft">' + G.length + (G.length === 1 ? ' player' : ' players') + '</span></div>' + G.map(function (r) {
+        var st = B.statusOf(r.p), on = has(r.v);
+        return '<a class="pb-row' + (st === 'outside' ? ' flag' : '') + '" href="' + playerLink(r.p) + '"><span class="pb-name">' + r.p.name + '</span><b>' + (on ? text(r) : F.MISSING) + '</b><span class="pb-sub">' + r.p.pos.replace(', playing ', ' · ') + (st === 'normal' ? '' : ' · <em class="' + U.LEVEL[st].badge + '">' + U.LEVEL[st].long + '</em>') + '</span>' +
+          (on ? '<span class="pb-bar" aria-hidden="true"><i style="width:' + at(r.v) + '"></i>' + (has(r.n) ? '<u style="left:' + at(r.n) + '"></u>' : '') + '</span>' : '<span class="pb-none">' + (show === 'load' && !r.p.gps ? 'No load data · ' + r.m.min + ' min' : 'Not measured') + '</span>') + '</a>';
+      }).join('') + '</div>';
+    }).join('');
+    /* where most of it happened: one sentence for the whole squad */
+    var say = '';
+    if (all && m.k) {
+      var n = {}; V.forEach(function (r) { var d = r.m[m.k + 'In']; if (d && r.v) n[d.id] = (n[d.id] || 0) + 1; });
+      var best1 = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0], of = V.filter(function (r) { return r.v; }).length;
+      if (best1) say = B.DRILL[best1].name + ' added the most ' + m.said + ' for ' + (n[best1] === of ? 'every player with data.' : n[best1] + ' of the ' + of + ' players with data.');
+    }
+    $('boardNote').textContent = say; $('boardNote').hidden = !say;
+  }
+  function renderSquad() {
+    renderTable(); renderBoards(); var b = view === 'boards';
+    $('boards').hidden = !b; $('measPick').hidden = !b; $('tableBox').hidden = b; $('tableChips').hidden = b;
+    if (b) $('squadNote').textContent = 'Compare players' + (cur === 'all' ? '' : ' in ' + B.DRILL[cur].name) + ' · select a player to open their session';
+    select($('viewPick'), view, [['boards', 'Position boards'], ['table', 'Full table']]);
+  }
+
   function renderTable() {
     var all = cur === 'all', L = data().filter(function (r) { return role === 'all' || r.p.role === role; }), C = columns();
     if (sort) { var c = C[sort.c]; L = L.slice().sort(function (a, b) { var x = c ? c.get(a) : a.p.code, y = c ? c.get(b) : b.p.code; if (c) { x = has(x) ? x : -Infinity; y = has(y) ? y : -Infinity; return (x - y) * sort.d; } return x.localeCompare(y) * sort.d; }); }
-    var link = function (p) { return U.playerUrl(p.id) + (!all ? '&g=drills&s=drill-' + cur : show === 'biomech' ? '&g=biomech' + (Fd.forPlayer(p).some(function (s) { return s.id === 'cut'; }) ? '&s=cut' : '') : '&g=running&s=' + (show === 'load' && p.gps ? 'load' : 'movement')); };
+    var link = playerLink;
     $('squadHead').innerHTML = '<tr>' + [{ head: 'Player' }].concat(C).map(function (c, i) { var on = sort && sort.c === i - 1; return '<th class="sortable' + (i ? ' num' : '') + (on ? ' sorted' : '') + '" data-c="' + (i - 1) + '" tabindex="0" aria-sort="' + (on ? (sort.d > 0 ? 'ascending' : 'descending') : 'none') + '">' + c.head + '<span class="sort-ic"><i class="ph ' + (on ? (sort.d > 0 ? 'ph-caret-up' : 'ph-caret-down') : 'ph-caret-up-down') + '"></i></span></th>'; }).join('') + '</tr>';
     $('squadBody').innerHTML = L.map(function (r) {
       var p = r.p, st = B.statusOf(p);
@@ -193,7 +252,7 @@
     var on = St.has(cur), all = cur === 'all'; ['storySetup', 'storyEffort'].forEach(function (id) { $(id).hidden = !on; }); $('storyVideo').hidden = all;
     $('storySetup').innerHTML = on ? St.setup(cur) : ''; $('storyVideo').innerHTML = all ? '' : St.video(cur) + (on ? '' : '<div class="card span-4 stack"><span class="eyebrow">In this drill</span><div class="kpis kpis-2x2" id="kpiSide"></div></div>'); St.mount($('storyVideo')); $('storyEffort').innerHTML = on ? St.effort(cur) : ''; $('storyChange').hidden = !on; $('storyChange').innerHTML = on ? St.change(cur) : ''; if (on) story.reset();
   }
-  function render() { renderSeg(); renderStory(); renderKpis(); renderHighs(); renderTable(); }
+  function render() { renderSeg(); renderStory(); renderKpis(); renderHighs(); renderSquad(); }
   function keep() { var q = (cur === 'all' ? '' : '&drill=' + cur) + (show === 'load' ? '' : '&show=' + show); history.replaceState(null, '', 'index.html' + (q ? '?' + q.slice(1) : '')); }
   /* the view, the position and, where the new drill has that column too, the sorting all stay as they were */
   function choose(id) {
@@ -230,7 +289,9 @@
   $('drillCards').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(b.dataset.drill); } });
   $('look').addEventListener('click', function (e) { var b = e.target.closest('[data-look]'); if (b) pickLook(b.dataset.look); });
   $('drillSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b && b.dataset.drill !== cur) pick(b.dataset.drill); });
-  $('showSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-show]'); if (b) { show = b.dataset.show; sort = null; keep(); renderTable(); } });
+  $('showSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-show]'); if (b) { show = b.dataset.show; sort = null; keep(); renderSquad(); } });
+  $('measPick').addEventListener('change', function (e) { meas[show] = e.detail.value; renderBoards(); });
+  $('viewPick').addEventListener('change', function (e) { view = e.detail.value; renderSquad(); });
   $('roleChips').addEventListener('click', function (e) { var b = e.target.closest('[data-role]'); if (b) { role = b.dataset.role; renderTable(); } });
   function sortBy(e) { var th = e.target.closest('th[data-c]'); if (!th) return; var c = +th.dataset.c; sort = sort && sort.c === c ? { c: c, d: -sort.d } : { c: c, d: c < 0 ? 1 : -1 }; renderTable(); }
   $('squadHead').addEventListener('click', sortBy);
@@ -240,6 +301,6 @@
   $('squadBody').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); });
   renderDrills(); renderLook(); render();
   if (St.has(cur) && was.moment !== null && was.moment !== undefined) story.show(was.moment);
-  U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null, look: look }; });
+  U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null, look: look, view: view, meas: meas }; });
   U.settle(place);
 })();

@@ -1066,6 +1066,31 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .rg-foot{display:flex;justify-content:space-between;gap:var(--space-4);margin-top:auto;padding-top:var(--space-3);font-size:var(--text-xs);color:var(--text-muted)}
 .rg-foot span:last-child{text-align:right}
 
+/* NEW COMPONENT: position boards (.pb-*) — propose for the design system ---
+   One measure, ranked inside each position, on one scale. Grey bars; blue is
+   the player who changed from normal. The mark on a bar is their own normal. */
+.pb-chips{display:inline-flex;align-items:center;gap:var(--label-gap)}
+.pb-chips[hidden],#measPick[hidden]{display:none}
+.pb-picks{display:flex;gap:var(--label-gap);margin-left:auto}
+.pb-top{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);margin:var(--space-5) 0 var(--space-4)}
+.pb-top .sub-title{margin:0;font-size:var(--text-lg)}
+.pb{display:flex;flex-direction:column;padding:var(--space-5)}
+.pb-head{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:var(--space-4);margin-bottom:var(--space-2);border-bottom:1px solid var(--separator)}
+.pb-head .row-title{font-size:var(--text-lg)}
+.pb-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:var(--space-3);align-items:center;margin:0 calc(-1 * var(--space-2));padding:var(--space-3) var(--space-2);border-radius:var(--radius-sm);text-decoration:none;color:inherit}
+.pb-row:hover{background:var(--state-hover)}
+.pb-row:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.pb-name{font-size:var(--text-base);font-weight:var(--weight-semibold);color:var(--text)}
+.pb-row b{grid-row:1 / span 2;grid-column:2;font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.pb-sub{grid-column:1;font-size:var(--text-xs);color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-sub em{font-style:normal}
+.pb-sub .review{color:var(--status-review)}.pb-sub .partial{color:var(--status-partial)}.pb-sub .plan{color:var(--status-plan)}
+.pb-bar{grid-column:1 / -1;position:relative;height:5px;margin-top:var(--space-2);border-radius:3px;background:var(--track)}
+.pb-bar i{display:block;height:100%;min-width:3px;border-radius:3px;background:#7C7C85}
+.pb-row.flag .pb-bar i{background:var(--series-blue)}
+.pb-bar u{position:absolute;top:-3px;width:2px;height:11px;margin-left:-1px;border-radius:1px;background:var(--text-strong);box-shadow:0 0 0 1px var(--bg-surface)}
+.pb-none{grid-column:1 / -1;margin-top:var(--space-1);font-size:var(--text-xs);color:var(--text-soft)}
+
 /* page title in the header row, on the same centre line as the logo beside it */
 .app-header.titled{justify-content:space-between;margin-top:calc((var(--sidebar-logo-h) - var(--header-h)) / 2);margin-bottom:0}
 .app-header.titled .ph-title{margin:0;font-size:var(--text-2xl);font-weight:var(--weight-bold);letter-spacing:-.01em;line-height:1.2;color:var(--text)}
