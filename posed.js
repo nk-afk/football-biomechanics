@@ -39,10 +39,15 @@ window.BioPosed = (function () {
   function turn(c, p, deg) { var a = deg * Math.PI / 180, x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]; }
   /* p turned around c towards the direction of q by deg (away from it when deg is below zero) */
   function towards(c, p, q, deg) { var cr = (p[0] - c[0]) * (q[1] - c[1]) - (p[1] - c[1]) * (q[0] - c[0]); return turn(c, p, cr > 0 ? deg : -deg); }
+  /* a box with smoothed corners, as corners.css draws them: the curve runs r along each side */
+  function smooth(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2); var k = r * 0.091, X = x + w, Y = y + h, q = function () { return [].map.call(arguments, n).join(' '); };
+    return 'M' + q(x + r, y) + 'H' + n(X - r) + 'C' + q(X - k, y, X, y + k, X, y + r) + 'V' + n(Y - r) + 'C' + q(X, Y - k, X - k, Y, X - r, Y) + 'H' + n(x + r) + 'C' + q(x + k, Y, x, Y - k, x, Y - r) + 'V' + n(y + r) + 'C' + q(x, y + k, x + k, y, x + r, y) + 'Z';
+  }
   function tag(at, text, box, u, left, sub) {
     var w = (Math.max(text.length * 8.4, (sub || '').length * 5.8) + 16) * u, h = (sub ? 38 : 24) * u, x = left ? at[0] - w - 12 * u : at[0] + 12 * u, y = at[1] - h - 6 * u;
     x = Math.max(box[0] + 4 * u, Math.min(box[0] + box[2] - w - 4 * u, x)); y = Math.max(box[1] + 4 * u, y);
-    return '<g class="ps-tag"><rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '" rx="' + n(6 * u) + '"/><text x="' + n(x + w / 2) + '" y="' + n(y + (sub ? 13 * u : h / 2)) + '" font-size="' + n(14 * u) + '">' + text + '</text>' +
+    return '<g class="ps-tag"><path d="' + smooth(x, y, w, h, 12 * u) + '"/><text x="' + n(x + w / 2) + '" y="' + n(y + (sub ? 13 * u : h / 2)) + '" font-size="' + n(14 * u) + '">' + text + '</text>' +
       (sub ? '<text class="sub" x="' + n(x + w / 2) + '" y="' + n(y + 28 * u) + '" font-size="' + n(11 * u) + '">' + sub + '</text>' : '') + '</g>';
   }
   function legOf(key, e) { var s = key.slice(-1); return key.indexOf('lan_') === 0 ? s : key === 'str_knee' ? (e.foot === 'L' ? 'R' : 'L') : e.foot; }
