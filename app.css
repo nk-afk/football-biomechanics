@@ -91,7 +91,7 @@
 .area-ic{border-radius:var(--radius-sm);color:var(--text-muted)}
 .area-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--grid-gap)}
 .area-bar .tabs{flex:1}
-.page-head .ph-actions .num{font-size:var(--text-sm);min-width:52px;text-align:center}
+.ph-actions .num{font-size:var(--text-sm);min-width:52px;text-align:center}
 
 /* NEW COMPONENT: measure tile — propose for the design system ---------------
    One measure against the player's own normal: moment · name · value ·
@@ -473,6 +473,13 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 
 /* Profile view (player page) + Players table */
 .view-bar{margin:calc(-1 * var(--space-2)) 0 var(--header-gap)}
+/* player page: the player block starts level with the logo, session and search beside it; previous / next share the tabs' row */
+.pl-top{display:flex;justify-content:space-between;gap:var(--space-6)}
+.pl-top .page-head{flex:1;min-width:0}
+.pl-top .back{height:var(--sidebar-logo-h)}
+.pl-top .app-header{flex:none;align-self:flex-start;margin-top:calc((var(--sidebar-logo-h) - var(--header-h)) / 2)}
+.view-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
+.view-bar .ph-actions{display:flex;flex:none;align-items:center;gap:var(--label-gap)}
 .view-bar .segment .tab{display:inline-flex;align-items:center;gap:var(--tight-gap)}
 .pf-id{display:flex;align-items:center;gap:var(--space-3)}
 .pf-ava{width:52px;height:52px;border-radius:var(--radius-md);background:var(--bg-elevated);display:grid;place-items:center;font-weight:var(--weight-bold);color:var(--text-strong)}
