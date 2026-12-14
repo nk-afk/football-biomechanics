@@ -8,21 +8,22 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=18">
+<link rel="stylesheet" href="app.css?v=20">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
 <script src="design-system/clip-player.js"></script>
-<script src="demo-data.js?v=18"></script>
-<script src="data.js?v=18"></script>
-<script src="common.js?v=18"></script>
-<script src="skeleton.js?v=18"></script>
-<script src="clips.js?v=18"></script>
-<script src="charts.js?v=18"></script>
-<script src="findings.js?v=18"></script>
-<script src="attention.js?v=18"></script>
-<script src="drillstory.js?v=18"></script>
+<script src="design-system/dropdown.js"></script>
+<script src="demo-data.js?v=20"></script>
+<script src="data.js?v=20"></script>
+<script src="common.js?v=20"></script>
+<script src="skeleton.js?v=20"></script>
+<script src="clips.js?v=20"></script>
+<script src="charts.js?v=20"></script>
+<script src="findings.js?v=20"></script>
+<script src="attention.js?v=20"></script>
+<script src="drillstory.js?v=20"></script>
 </head>
 <body>
 <div class="app">
@@ -38,19 +39,20 @@
   </aside>
 
   <main class="page">
-    <header class="app-header">
-      <span class="ctx" id="ctx"></span>
+    <header class="app-header titled">
+      <h1 class="ph-title">Sessions</h1>
+      <div class="dropdown" id="sessionPick" data-align="right">
+        <button class="dd-btn" type="button" aria-label="Choose a session"><i class="ph ph-calendar-dots"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
+        <div class="dd-menu"></div>
+      </div>
     </header>
-
-    <div class="page-head">
-      <div class="ph-row"><h1 class="ph-title">Sessions</h1></div>
-      <span class="ph-sub" id="pageSub"></span>
-    </div>
+    <div class="page-head"><span class="ph-sub" id="pageSub"></span></div>
 
     <!-- Session overview: always the whole session, whatever is chosen in the breakdown -->
     <section class="page-section">
-      <div class="sec-head"><h2 class="sec-title">What the squad did</h2><span class="soft">Four drills · squad averages per minute</span><span class="soft snap-note">Each measure has its own scale, the same on all four cards</span></div>
+      <div class="sec-head"><h2 class="sec-title">What the squad did</h2><span class="soft">Four drills · squad averages per minute</span></div>
       <div class="grid" id="drillCards"></div>
+      <p class="chart-note snap-note">Each measure has its own scale, the same on all four cards.</p>
     </section>
 
     <section class="page-section">
@@ -99,6 +101,6 @@
 </div>
 
 
-<script src="sessions.js?v=18"></script>
+<script src="sessions.js?v=20"></script>
 </body>
 </html>

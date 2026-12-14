@@ -48,6 +48,8 @@ window.BIO = (function () {
 
   /* ---- The session and its drills ------------------------------------------- */
   var session = { id: 'F03', name: 'Training F03', title: 'Training F03', type: 'Practice session', phase: 'Practice session', venue: 'Training ground', elapsed: 107, minutes: 88, gym: 'Gym G03' };
+  /* the sessions to choose from. F01 and F02 are placeholders: add a workbook for one and set ready to true */
+  var sessions = [{ id: session.id, type: session.type, title: session.title, ready: true }, { id: 'F02', type: 'Practice session', title: 'Training F02' }, { id: 'F01', type: 'Practice session', title: 'Training F01' }];
   var drills = [
     { id: 'D1', name: 'Warm-up & 3v2', short: '3v2', start: 0, min: 30, format: 'Activation, then 3v2 waves to goal', area: 'Half-pitch', key: 'Landing on the hurdle hops, and passing',
       goal: 'Raise intensity, then attack the 3v2 at speed so the carrier commits a defender.',
@@ -336,7 +338,7 @@ window.BIO = (function () {
   function squadMedian(f) { return median(players.map(f)); }
 
   return {
-    NOISE: NOISE, session: session, drills: drills, DRILL: DRILL, drillsOf: drillsOf, areas: areas, roles: roles, players: players, measures: measures, DEF: DEF, CAM: CAM, TRACK: TRACK, exercises: SHEET.exercises, rtp: SHEET.rtp,
+    NOISE: NOISE, session: session, sessions: sessions, drills: drills, DRILL: DRILL, drillsOf: drillsOf, areas: areas, roles: roles, players: players, measures: measures, DEF: DEF, CAM: CAM, TRACK: TRACK, exercises: SHEET.exercises, rtp: SHEET.rtp,
     RANK: { outside: 3, rtp: 2, better: 1, normal: 0 }, byId: byId, kindOf: kindOf, KIND_LABEL: KIND_LABEL, weeksOf: weeksOf, normalOf: normalOf, nowOf: nowOf, changesOf: changesOf, statusOf: statusOf,
     movement: movement, eventsOf: eventsOf, measuredOf: measuredOf, profile: profile, rowOf: rowOf, drillValue: drillValue, groupOf: groupOf, squadMedian: squadMedian, mean: mean, median: median, sum: sum, round: round, top: top, has: has
   };

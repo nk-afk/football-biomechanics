@@ -898,18 +898,26 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 /* NEW COMPONENT: drill snapshot — propose for the design system -------------
    Four measures of one drill as bars (.snap-*). Each measure keeps one scale
    across all the cards beside it, so the same bar can be compared by eye.  */
+.snap-card{display:flex;flex-direction:column;padding:var(--space-5)}
 .snap-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
-.snap-head .row-title{font-size:var(--text-md)}
-.snap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
-.snap-m{display:flex;flex-direction:column;gap:var(--space-2);min-width:0;text-align:center}
-.snap-plot{position:relative;display:flex;justify-content:center;height:70px;margin-top:16px}                /* the margin is room for the number on the tallest bar */
+.snap-head .row-title{font-size:var(--text-lg)}
+.snap-card .row-sub{margin-top:var(--space-2);padding-bottom:var(--space-10)}                     /* the number on the tallest bar rises into this space */
+.snap{display:grid;grid-template-columns:repeat(2,minmax(0,.9fr)) repeat(2,minmax(0,1.1fr));gap:var(--space-2);margin:auto 0 var(--space-5)}   /* auto: bars line up across a row even if one goal wraps. The last two columns have the longer labels */
+.snap-m{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;text-align:center}
+.snap-plot{position:relative;display:flex;justify-content:center;height:110px}
 .snap-y{position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
 .snap-y i{font-style:normal;font-size:var(--text-eyebrow);line-height:1;color:var(--text-faint);font-variant-numeric:tabular-nums}
 .snap-track{position:relative;width:36px;height:100%;display:flex;align-items:flex-end}
 .snap-track::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--separator)}
 .snap-bar{position:relative;display:block;width:100%;min-height:3px;border-radius:4px;background:var(--series-blue)}
-.snap-bar b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;padding:0 4px;font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:1.1;
+.snap-bar b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:var(--space-1);padding:0 4px;font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:1.1;
   color:var(--text-strong);font-variant-numeric:tabular-nums;background:var(--bg-surface);border-radius:4px;white-space:nowrap}
 .drill-card:hover .snap-bar b{background:transparent}
-.snap-k{font-size:var(--text-xs);line-height:var(--leading-snug);color:var(--text-soft)}
-.snap-note{margin-left:auto}
+.snap-k{white-space:nowrap;font-size:var(--text-xs);line-height:var(--leading-snug);color:var(--text-muted)}
+.snap-k small{display:block;font-size:inherit;color:var(--text-soft)}
+.snap-card .drill-go{padding-top:var(--space-4)}
+.snap-note{margin:var(--space-4) 0 0}
+
+/* page title in the header row, on the same centre line as the logo beside it */
+.app-header.titled{justify-content:space-between;margin-top:calc((var(--sidebar-logo-h) - var(--header-h)) / 2);margin-bottom:0}
+.app-header.titled .ph-title{margin:0;font-size:var(--text-2xl);font-weight:var(--weight-bold);letter-spacing:-.01em;line-height:1.2;color:var(--text)}

@@ -8,7 +8,12 @@
   U.setNav();
   var Q = new URLSearchParams(location.search), cur = Q.get('drill'); if (!B.DRILL[cur]) cur = 'all';
   var show = ['load', 'movement', 'biomech'].indexOf(Q.get('show')) > -1 ? Q.get('show') : 'load', place = U.placeBack(), was = (place && place.state) || {}, role = was.role || 'all', sort = was.sort || null;
-  $('ctx').textContent = F.join(S.type, S.title);
+  /* which session: one line per recorded session. Only the ones with data can be chosen */
+  $('sessionPick').dataset.value = S.id;
+  $('sessionPick').querySelector('.dd-menu').innerHTML = '<div class="dd-group">Practice sessions</div>' + B.sessions.map(function (x) {
+    return '<button class="dd-opt" type="button" data-value="' + x.id + '"' + (x.ready ? '' : ' disabled') + '>' + F.join(x.type, x.title) + (x.ready ? '' : '<span class="dd-sub">No data yet</span>') + '</button>';
+  }).join('');
+  window.MeridianDropdown.init($('sessionPick'));
   $('pageSub').textContent = F.join(S.title, B.players.length + ' players', S.minutes + ' min of drills in a ' + S.elapsed + ' min session', S.venue);
   function n0(v) { return has(v) ? F.num(v) : F.MISSING; }
   function n1(v) { return has(v) ? F.num(v, { dp: 1 }) : F.MISSING; }
@@ -19,19 +24,19 @@
   /* ---- overview: the drills, in order, each measure as a bar. All per minute, because the drills run from 15 to
      30 minutes and a total would only reward the longest. One scale per measure, the same on all four cards. ---- */
   var SNAP = [
-    { label: 'm per min', dp: 0, get: function (m) { return m.mpm; } },
-    { label: 'acc + dec per min', dp: 1, get: function (m) { return m.adMin; } },
-    { label: 'm above 19.8 km/h, per min', dp: 1, get: function (m) { return has(m.above) ? m.above / m.min : null; } },
-    { label: 'changes of direction, per min', dp: 2, get: function (m) { return has(m.cod) ? m.cod / m.min : null; } }
+    { label: 'metres', dp: 0, get: function (m) { return m.mpm; } },
+    { label: 'acc + dec', dp: 1, get: function (m) { return m.adMin; } },
+    { label: 'm above 19.8 km/h', dp: 1, get: function (m) { return has(m.above) ? m.above / m.min : null; } },
+    { label: 'changes of direction', dp: 2, get: function (m) { return has(m.cod) ? m.cod / m.min : null; } }
   ];
   function scaleTop(v) { var k = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].filter(function (x) { return x * k >= v * 1.08; })[0] * k; }   // a round number with room above the tallest bar
   function renderDrills() {
     var V = SNAP.map(function (q) { return B.drills.map(function (d) { return B.mean(B.players.map(function (p) { var m = B.movement(p, d.id); return m ? q.get(m) : null; }).filter(has)); }); });
     var top = V.map(function (r) { return scaleTop(Math.max.apply(null, r)); });
     $('drillCards').innerHTML = B.drills.map(function (d, j) {
-      return '<a class="card span-6 stack drill-card" href="index.html?drill=' + d.id + '#breakdown" data-drill="' + d.id + '"><span class="snap-head"><span class="row-title">' + d.name + '</span><span class="pill outline">' + d.min + ' min</span></span>' +
+      return '<a class="card span-6 drill-card snap-card" href="index.html?drill=' + d.id + '#breakdown" data-drill="' + d.id + '"><span class="snap-head"><span class="row-title">' + d.name + '</span><span class="pill outline">' + d.min + ' min</span></span>' +
         '<span class="row-sub">' + d.goal + '</span><span class="snap">' + SNAP.map(function (q, i) {
-          return '<span class="snap-m"><span class="snap-plot"><span class="snap-y" aria-hidden="true"><i>' + F.num(top[i], { dp: top[i] < 1 ? 1 : 0 }) + '</i><i>0</i></span><span class="snap-track"><span class="snap-bar" style="height:' + (100 * V[i][j] / top[i]).toFixed(1) + '%"><b>' + F.num(V[i][j], { dp: q.dp }) + '</b></span></span></span><span class="snap-k">' + q.label + '</span></span>';
+          return '<span class="snap-m"><span class="snap-plot"><span class="snap-y" aria-hidden="true"><i>' + F.num(top[i], { dp: top[i] < 1 ? 1 : 0 }) + '</i><i>0</i></span><span class="snap-track"><span class="snap-bar" style="height:' + (100 * V[i][j] / top[i]).toFixed(1) + '%"><b>' + F.num(V[i][j], { dp: q.dp }) + '</b></span></span></span><span class="snap-k">' + q.label + '<small>per min</small></span></span>';
         }).join('') + '</span><span class="link drill-go">View drill breakdown<i class="ph ph-arrow-down-right"></i></span></a>';
     }).join('');
   }
