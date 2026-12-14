@@ -64,7 +64,7 @@ window.BioKino = (function () {
     el.innerHTML = '<div class="chart-head"><span class="eyebrow">Angles on the frames<span class="chart-unit">' +
         meta.full + ' · ' + phases.length + ' phases</span></span></div>' +
       '<div class="kino" style="--kino-n:' + phases.length + '">' + tiles + '</div>' +
-      (clip ? '<p class="rp-note"><i class="ph ph-images"></i><span>Joints are found on each frame of the sample clip and the angles read from them, flat to the picture and from one raised camera, so they are estimates. Pick an angle to draw it.</span></p>' : '');
+      (clip ? '<p class="rp-note"><i class="ph ph-images"></i><span>Joints are found on each frame of the clip and the angles read from them, flat to the picture and from one raised camera, so they are estimates. Pick an angle to draw it.</span></p>' : '');
 
     // draw each figure, then crop the viewBox to the body so it fills its tile
     [].forEach.call(el.querySelectorAll('.kino-ph'), function (b, k) {

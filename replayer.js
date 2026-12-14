@@ -131,9 +131,9 @@ window.BioReplay = (function () {
         return '<button class="tab' + (o.on ? ' active' : '') + '" type="button" data-view="' + o.v + '">' + o.label + '</button>';
       }).join('');
       ghostSw.style.display = real || !normalPose() ? 'none' : '';
-      tag.textContent = real ? 'Sample footage · ' + clip.view.toLowerCase() : rows.meta[st.i].drill.name + ' · ' + VIEW_LABEL(st.view).toLowerCase();
+      tag.textContent = real ? clip.view : rows.meta[st.i].drill.name + ' · ' + VIEW_LABEL(st.view).toLowerCase();
       note.hidden = !real;
-      if (real) note.innerHTML = '<i class="ph ph-video-camera"></i><span>Sample footage from another training session, faces blurred, standing in for this ' + B.areas[st.area].event + '. The numbers beside it are demo data. Knee inward cannot be seen from this camera: choose Front-on.</span>';
+      if (real) note.innerHTML = '<i class="ph ph-video-camera"></i><span>Knee inward cannot be seen from this camera: choose Front-on.</span>';
     }
     function useViewFor(key) { st.view = K.viewFor(st.area, key); }
     function changed() { lastMoment = null; if (ctx.onChange) ctx.onChange(st); }

@@ -12,6 +12,7 @@
 
    FOOTAGE is sample video of the same kind of drill from another training session, so it never stands for a
    named player or a measured rep: a key moment shows its own still instead of seeking the video.
+   The page itself does not say so (removed on request, 14 Dec).
    Moments are the named reps in data.js, so their numbers always match the player's page.
    ============================================================================ */
 window.BioStory = (function () {
@@ -42,14 +43,13 @@ window.BioStory = (function () {
 
   /* o.still: room for a key moment's picture over the video */
   function player(id, o) {
-    return '<div class="clip-player"><div class="cp-stage"><video src="' + FOOTAGE[id] + '.mp4" poster="' + FOOTAGE[id] + '.jpg" preload="metadata" muted playsinline aria-label="' + B.DRILL[id].name + ', sample footage"></video></div>' +
+    return '<div class="clip-player"><div class="cp-stage"><video src="' + FOOTAGE[id] + '.mp4" poster="' + FOOTAGE[id] + '.jpg" preload="metadata" muted playsinline aria-label="' + B.DRILL[id].name + ' video"></video></div>' +
       (o && o.still ? '<img class="st-still" alt="" hidden>' : '') + '</div>';
   }
-  var CAPTION = '<div><span class="row-title">Sample footage</span><span class="row-sub">The same kind of drill, from another training session. The numbers are demo data</span></div>';
   function mount(host) { [].forEach.call(host.querySelectorAll('.clip-player'), function (el) { window.MeridianClipPlayer.init(el); }); }
 
   function video(id) {
-    if (!STORY[id]) return '<div class="card span-8 story-video">' + player(id) + '<div class="st-cap">' + CAPTION + '</div></div>';
+    if (!STORY[id]) return '<div class="card span-8 story-video">' + player(id) + '</div>';
     var s = STORY[id], d = B.DRILL[id], M = momentsOf(id), pos = function (t) { return (100 * t / d.min).toFixed(2) + '%'; }, blocks = '', k, len = d.min / s.blocks;
     for (k = 0; k < s.blocks; k++) blocks += '<span class="st-block"><em>' + F.clock(k * len * 60) + '</em></span>';
     return '<div class="card span-8 story-video" data-story="' + id + '">' + player(id, { still: true }) +
@@ -101,7 +101,7 @@ window.BioStory = (function () {
       if (m) { box.querySelector('video').pause(); img.src = m.image; } img.hidden = !m;
       box.querySelector('.st-cap').innerHTML = m
         ? '<div><span class="row-title">' + m.title + '</span><span class="row-sub">' + F.join(m.time, m.who.name, m.line) + '</span></div><div class="cluster"><button class="btn sm" type="button" data-whole>Back to the video</button><a class="btn sm primary" href="' + m.href + '">Open ' + m.who.name + '</a></div>'
-        : CAPTION;
+        : '';
       [].forEach.call(host.querySelectorAll('[data-moment]'), function (b) { var on = m && +b.dataset.moment === i; b.classList.toggle('active', !!on); if (b.classList.contains('st-row')) b.setAttribute('aria-pressed', !!on); });
     }
     host.addEventListener('click', function (e) {
