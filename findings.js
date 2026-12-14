@@ -308,13 +308,13 @@ window.BioFindings = (function () {
     var c = s.clip; if (!c) return '<p class="rpt-answer">' + s.a + '</p>';
     var e = B.eventsOf(ctx.pl, c.area)[c.i];
     return '<div class="rpt-lead"><p class="rpt-answer">' + s.a + '</p>' + window.BioClip.thumb({ id: ctx.pl.id, area: c.area, i: c.i, key: c.key, button: true, title: s.clipTitle, tag: U.drill(e.drill, { tip: false }),
-      meta: (s.clipTitle.indexOf(e.what) < 0 ? e.what + ' · ' : '') + e.time + ' into the drill', label: 'Watch ' + s.clipTitle }) + '</div>';
+      still: s.group !== 'biomech', meta: (s.clipTitle.indexOf(e.what) < 0 ? e.what + ' · ' : '') + e.time + ' into the drill', label: 'Open ' + s.clipTitle }) + '</div>';
   }
   function render(s, ctx) {
     return '<article class="rpt" data-section="' + s.id + '"><header class="rpt-head"><div class="rpt-q"><span class="eyebrow">' + s.tab + '</span><h3 class="rpt-title">' + s.q + '</h3></div><div class="rpt-tags">' + U.tag(s.level, { quiet: true }) + '</div></header>' +
       leadOf(s, ctx) + s.body(ctx) +
-      (s.clips && s.clips.length ? '<div class="rpt-block"><div class="rpt-bhead"><span class="eyebrow">' + (s.clipsHead || 'Moments to watch') + '</span>' + (s.clipsNote ? '<span class="soft">' + s.clipsNote + '</span>' : '') + '</div><div class="grid rpt-clips">' +
-        s.clips.map(function (c) { return '<div class="span-3">' + window.BioClip.thumb({ id: ctx.pl.id, area: c.area, i: c.i, key: c.key, button: true, title: c.title, meta: c.meta, label: 'Play ' + c.title }) + '</div>'; }).join('') + '</div></div>' : '') +
+      (s.clips && s.clips.length ? '<div class="rpt-block"><div class="rpt-bhead"><span class="eyebrow">' + (s.clipsHead || 'Key moments') + '</span>' + (s.clipsNote ? '<span class="soft">' + s.clipsNote + '</span>' : '') + '</div><div class="grid rpt-clips">' +
+        s.clips.map(function (c) { return '<div class="span-3">' + window.BioClip.thumb({ id: ctx.pl.id, area: c.area, i: c.i, key: c.key, button: true, title: c.title, meta: c.meta, still: s.group !== 'biomech', label: 'Open ' + c.title }) + '</div>'; }).join('') + '</div></div>' : '') +
       (s.coach || s.limits ? '<div class="rpt-callouts">' + (s.coach ? '<div class="rpt-call coach"><span class="eyebrow">For the coach</span><p>' + s.coach + '</p></div>' : '') + (s.limits ? '<div class="rpt-call limits"><span class="eyebrow">How to read it</span><p>' + s.limits + '</p></div>' : '') + '</div>' : '') +
     '</article>';
   }

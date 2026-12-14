@@ -1,33 +1,28 @@
 /* ============================================================================
-   The video of each drill, and the story of one drill, on the Sessions page
+   The picture of each drill, and the story of one drill, on the Sessions page
    ----------------------------------------------------------------------------
-   .video(id)    every drill: a minute of it in the design-system player. A drill in STORY also gets its
-                 timeline and key moments
-   .mount(host)  starts the player after .video() is on the page
+   .video(id)    every drill: its picture (stills.js). A drill in STORY also gets its timeline and key moments
    .setup(id)    how it was set up                                                        (STORY only)
    .effort(id)   live play against stoppages, and the squad against a match               (STORY only)
    .change(id)   every player's average knee inward in this drill: how far it is from their own normal,
                  not a change over time                                                   (STORY only)
    .bind(host)   picking a moment
 
-   FOOTAGE is sample video of the same kind of drill from another training session, so it never stands for a
-   named player or a measured rep: a key moment shows its own still instead of seeking the video.
-   The page itself does not say so (removed on request, 14 Dec).
-   Moments are the named reps in data.js, so their numbers always match the player's page.
+   Nothing plays. Moments are the named reps in data.js, so their numbers always match the player's page.
    ============================================================================ */
 window.BioStory = (function () {
   var F = MeridianFormat, B = window.BIO, U = window.BioUI, C = window.BioCharts, val = U.val, has = B.has;
-  var FOOTAGE = { D1: 'media/drill-d1', D2: 'media/drill-d2', D3: 'media/drill-d3', D4: 'media/drill-d4' };      // .mp4 and its .jpg poster
+  var P = window.BioStills;
   var STORY = {
     D3: {
       setup: [['ph-timer', 'Played', '3 × 9 min, 2 min rest'], ['ph-rectangle', 'Pitch', '75 × 55 m'], ['ph-users-three', 'Space', '188 m² per player'], ['ph-soccer-ball', 'Ball in play', '66%']],
       blocks: 3,
       tempo: { live: 17.9, coach: 5.5, other: 3.6, liveRate: 112, stoppedRate: 42, stops: 6, longest: 66 },
       moments: [
-        { p: 'p17', area: 'cut', key: 'cut_in_knee', image: 'clips/p17-cut.jpg', title: 'One cut on the left leg, knee 26° inward', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } },
-        { p: 'u01', area: 'cut', key: 'cut_in_knee', image: 'media/d3-0832.jpg', title: 'Sharp cut on the way back from injury', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn, right foot planted'; } },
-        { p: 'p13', area: 'decel', key: 'dec_peak', image: 'media/d3-0849.jpg', title: 'Hardest stop of the session', text: function (e) { return '23.7 → 6.1 km/h in 0.96 s · −' + val(e.vals.dec_peak, 'm/s²', 1); } },
-        { p: 'p05', area: 'cut', key: 'cut_out', image: 'media/d3-2054.jpg', title: 'High-intensity cut, quick out of it', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } }
+        { p: 'p17', area: 'cut', key: 'cut_in_knee', title: 'One cut on the left leg, knee 26° inward', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } },
+        { p: 'u01', area: 'cut', key: 'cut_in_knee', title: 'Sharp cut on the way back from injury', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn, right foot planted'; } },
+        { p: 'p13', area: 'decel', key: 'dec_peak', title: 'Hardest stop of the session', text: function (e) { return '23.7 → 6.1 km/h in 0.96 s · −' + val(e.vals.dec_peak, 'm/s²', 1); } },
+        { p: 'p05', area: 'cut', key: 'cut_out', title: 'High-intensity cut, quick out of it', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } }
       ]
     }
   };
@@ -35,24 +30,19 @@ window.BioStory = (function () {
   function momentsOf(id) {
     return STORY[id].moments.map(function (m) {
       var p = B.byId(m.p), e = B.eventsOf(p, m.area).filter(function (x) { return x.star && x.drill.id === id; })[0];
-      return Object.assign({ who: p, e: e, at: e.at, time: e.time, line: m.text(e), href: U.repUrl(p.id, m.area, e.i, m.key) }, m);
+      return Object.assign({ who: p, e: e, at: e.at, time: e.time, image: P.of(m.area, e), line: m.text(e), href: U.repUrl(p.id, m.area, e.i, m.key) }, m);
     });
   }
 
   function setup(id) { return '<div class="rpt-cond story-setup">' + STORY[id].setup.map(function (s) { return '<span><i class="ph ' + s[0] + '"></i><b>' + s[1] + '</b> ' + s[2] + '</span>'; }).join('') + '</div>'; }
 
-  /* o.still: room for a key moment's picture over the video */
-  function player(id, o) {
-    return '<div class="clip-player"><div class="cp-stage"><video src="' + FOOTAGE[id] + '.mp4" poster="' + FOOTAGE[id] + '.jpg" preload="metadata" muted playsinline aria-label="' + B.DRILL[id].name + ' video"></video></div>' +
-      (o && o.still ? '<img class="st-still" alt="" hidden>' : '') + '</div>';
-  }
-  function mount(host) { [].forEach.call(host.querySelectorAll('.clip-player'), function (el) { window.MeridianClipPlayer.init(el); }); }
+  function picture(id) { return P.html({ src: P.cover(id), alt: B.DRILL[id].name, time: F.clock(B.DRILL[id].min * 60) }); }
 
   function video(id) {
-    if (!STORY[id]) return '<div class="card span-8 story-video">' + player(id) + '</div>';
+    if (!STORY[id]) return '<div class="card span-8 story-video">' + picture(id) + '</div>';
     var s = STORY[id], d = B.DRILL[id], M = momentsOf(id), pos = function (t) { return (100 * t / d.min).toFixed(2) + '%'; }, blocks = '', k, len = d.min / s.blocks;
     for (k = 0; k < s.blocks; k++) blocks += '<span class="st-block"><em>' + F.clock(k * len * 60) + '</em></span>';
-    return '<div class="card span-8 story-video" data-story="' + id + '">' + player(id, { still: true }) +
+    return '<div class="card span-8 story-video" data-story="' + id + '">' + picture(id) +
       '<div class="st-line"><div class="st-blocks">' + blocks + '</div>' + M.map(function (m, i) {
         return '<button class="st-mark" type="button" data-moment="' + i + '" style="left:' + pos(m.at) + '" data-tip="' + m.time + ' · ' + m.who.name + ' · ' + m.title + '" aria-label="' + m.time + ', ' + m.who.name + ', ' + m.title + '"></button>'; }).join('') + '<span class="st-end">' + F.clock(d.min * 60) + '</span></div>' +
       '<div class="st-cap"></div></div>' +
@@ -96,11 +86,11 @@ window.BioStory = (function () {
   function bind(host) {
     var cur = null;
     function show(i) {
-      var box = host.querySelector('[data-story]'); if (!box) return; var id = box.dataset.story, m = i === null ? null : momentsOf(id)[i], img = box.querySelector('.st-still');
+      var box = host.querySelector('[data-story]'); if (!box) return; var id = box.dataset.story, m = i === null ? null : momentsOf(id)[i], img = box.querySelector('.still img');
       cur = i;
-      if (m) { box.querySelector('video').pause(); img.src = m.image; } img.hidden = !m;
+      img.src = m ? m.image : P.cover(id); img.alt = m ? m.title : B.DRILL[id].name; box.querySelector('.clip-dur').textContent = m ? m.time : F.clock(B.DRILL[id].min * 60);
       box.querySelector('.st-cap').innerHTML = m
-        ? '<div><span class="row-title">' + m.title + '</span><span class="row-sub">' + F.join(m.time, m.who.name, m.line) + '</span></div><div class="cluster"><button class="btn sm" type="button" data-whole>Back to the video</button><a class="btn sm primary" href="' + m.href + '">Open ' + m.who.name + '</a></div>'
+        ? '<div><span class="row-title">' + m.title + '</span><span class="row-sub">' + F.join(m.time, m.who.name, m.line) + '</span></div><div class="cluster"><button class="btn sm" type="button" data-whole>Back to the drill</button><a class="btn sm primary" href="' + m.href + '">Open ' + m.who.name + '</a></div>'
         : '';
       [].forEach.call(host.querySelectorAll('[data-moment]'), function (b) { var on = m && +b.dataset.moment === i; b.classList.toggle('active', !!on); if (b.classList.contains('st-row')) b.setAttribute('aria-pressed', !!on); });
     }
@@ -111,5 +101,5 @@ window.BioStory = (function () {
     });
     return { reset: function () { show(null); }, show: show, current: function () { return cur; } };
   }
-  return { has: function (id) { return !!STORY[id]; }, matchOf: matchOf, setup: setup, video: video, mount: mount, effort: effort, change: change, bind: bind };
+  return { has: function (id) { return !!STORY[id]; }, matchOf: matchOf, setup: setup, video: video, effort: effort, change: change, bind: bind };
 })();

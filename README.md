@@ -7,6 +7,6 @@ All data is demo data. Recorded numbers live in `demo-data.js`, generated from t
 
 Single reps (one cut, one stop) are simulated in `data.js` so there is something to replay. They average to the workbook's numbers for each drill. A blank in the workbook means not measured and shows as a dash.
 
-Every drill on Sessions has a minute of sample footage (`media/drill-d1…d4`), listed as FOOTAGE in `drillstory.js`. It shows the same kind of drill from another training session, so it never stands for a named player or a measured rep. 11v11 also has key moments, live play against stoppages, and a comparison with a match; the other stills in `media/` are stand-ins.
+Every drill and clip card shows a still from `media/`, chosen by drill and by action in `stills.js`. Nothing plays. To change a picture, replace the file or its name there and every page follows. 11v11 also has key moments, live play against stoppages, and a comparison with a match.
 
-Player 17 has one real clip (`clips/`), standing in for the named 11v11 cut. Faces and tattoos are blurred. The angles on its freeze frames are read from the frames themselves and are estimates; the numbers beside the video are demo data. Every other rep and player uses the drawn figure.
+Biomechanics uses the drawn figure, so the angles always match the numbers beside it.

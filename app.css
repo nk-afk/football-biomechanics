@@ -641,6 +641,8 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .sq-ms{font-size:var(--text-xs);color:var(--text-soft)}
 
 /* real footage in a clip thumbnail (clips/footage.js, local only) */
+.clip-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-still] .clip-dur{color:var(--text)}
 .clip-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--bg-page)}
 
 /* ---- Angles on the frames: one measure drawn on each real still ---------------------------- */
@@ -836,7 +838,14 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 #kpis + #storyEffort{margin-top:var(--space-6);margin-bottom:0}
 #storySetup[hidden],#storyVideo[hidden],#storyEffort[hidden]{display:none}
 .story-video{display:flex;flex-direction:column;gap:var(--space-4)}
-.st-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* NEW COMPONENT: still (.still) — a drill or an action as a picture. The play mark is a sign, not a button */
+.still{position:relative;aspect-ratio:16/9;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-page)}
+.still img{display:block;width:100%;height:100%;object-fit:cover}
+.still-play{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.still-play::before{content:"";width:20px;height:22px;margin-left:4px;background:#0A0A0A;clip-path:polygon(0 0,100% 50%,0 100%)}
+.still .clip-dur{right:var(--space-3);bottom:var(--space-3);color:var(--text)}
+.still-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-4)}
+.still-foot a.btn{text-decoration:none}
 .kpis[hidden]{display:none}
 .st-line{position:relative;margin:var(--space-2) 44px 0 0;height:30px}
 .st-blocks{display:flex;gap:3px}

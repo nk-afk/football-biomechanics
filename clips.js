@@ -4,9 +4,9 @@
    One cut / hard stop / landing / run as a video thumbnail: the skeleton
    frozen at the moment that matters, the measure drawn on it, a circular
    play button, the moment + length, and a caption underneath. Hover plays it.
-   With footage, the still becomes the video poster and hover plays the clip.
+   o.still: the picture of that action (stills.js) instead of the figure. It does not play.
 
-   BioClip.thumb(o)  → HTML       o: { id, area, vs, i, key, title, meta, badge:{cls,text}, href | button:true }
+   BioClip.thumb(o)  → HTML       o: { id, area, vs, i, key, title, meta, badge:{cls,text}, href | button:true, still:true }
    BioClip.mount(scope)           draws every unmounted [data-clip] in scope
    ============================================================================ */
 window.BioClip = (function () {
@@ -46,15 +46,15 @@ window.BioClip = (function () {
   function thumb(o) {
     var tag = o.button ? 'button' : o.plain ? 'span' : 'a';           // plain = inside another link (e.g. a player card)
     var attrs = o.button ? ' type="button"' : o.plain ? '' : ' href="' + o.href + '"';
-    var fc = footFor(o.id, o.area, o.i), dur = MeridianFormat.clock(fc ? fc.duration : K.actions[o.area].duration);
+    var pic = o.still && window.BioStills ? B.eventsOf(B.byId(o.id), o.area)[o.i] : null, fc = pic ? null : footFor(o.id, o.area, o.i), dur = MeridianFormat.clock(fc ? fc.duration : K.actions[o.area].duration);
     return '<' + tag + ' class="clip' + (o.size ? ' ' + o.size : '') + (o.active ? ' active' : '') + '"' + attrs +
-      ' data-clip data-id="' + o.id + '" data-area="' + o.area + '" data-vs="' + (o.vs || 'pace') + '" data-i="' + o.i + '" data-m="' + o.key + '"' +
+      ' data-clip' + (pic ? ' data-still' : '') + ' data-id="' + o.id + '" data-area="' + o.area + '" data-vs="' + (o.vs || 'pace') + '" data-i="' + o.i + '" data-m="' + o.key + '"' +
       (o.label ? ' aria-label="' + o.label + '"' : '') + '>' +
-      '<span class="clip-stage">' + (fc
+      '<span class="clip-stage">' + (pic ? '<img class="clip-img" src="' + window.BioStills.of(o.area, pic) + '" alt="" loading="lazy">' : fc
         ? '<video class="clip-vid" muted playsinline preload="metadata" poster="' + fc.poster + '" src="' + fc.src + '" data-t="' + footSec(fc, momentKey(o.area, o.key)) + '" aria-hidden="true"></video>'
         : '<svg class="rp-svg" viewBox="40 36 560 315" aria-hidden="true"></svg>') +
         '<span class="clip-play" aria-hidden="true"></span>' +
-        '<span class="clip-moment">' + momentLabel(o.area, o.key) + '</span><span class="clip-dur">' + dur + '</span></span>' +
+        (pic ? '' : '<span class="clip-moment">' + momentLabel(o.area, o.key) + '</span>') + '<span class="clip-dur">' + dur + '</span></span>' +
       (o.title || o.meta ? '<span class="clip-cap">' +
         '<span class="clip-top"><span class="clip-title">' + (o.title || '') + '</span>' + (o.tag || (o.badge ? '<span class="badge ' + o.badge.cls + '">' + o.badge.text + '</span>' : '')) + '</span>' +
         (o.meta ? '<span class="clip-meta">' + o.meta + '</span>' : '') + '</span>' : '') +
@@ -88,7 +88,7 @@ window.BioClip = (function () {
 
   function mount(scope) {
     [].forEach.call((scope || document).querySelectorAll('[data-clip]:not([data-drawn])'), function (el) {
-      el.setAttribute('data-drawn', '');
+      el.setAttribute('data-drawn', ''); if (el.hasAttribute('data-still')) return;
       still(el);
       el.addEventListener('mouseenter', function () { play(el); });
       el.addEventListener('mouseleave', stop);
