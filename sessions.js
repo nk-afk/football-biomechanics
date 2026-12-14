@@ -53,7 +53,7 @@
       if (p.rtp) facts.push(fact('Rehab stage', '', W[W.length - 1].stage.replace(/ \(.*/, '').replace(' · ', ', ')));
       return '<a class="card span-4 stack look-card" href="' + U.playerUrl(p.id) + '&s=' + x.open + '"><div class="lk-top"><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.pos + '</span></div></div>' + U.tag(x.status) + '</div>' + facts.join('') + '</a>';
     }).join('');
-    $('lookNote').textContent = 'Moved from their own normal, in training or the gym. The other ' + (B.players.length - L.length) + ' are within theirs';
+    $('lookNote').textContent = 'Whole-session and gym figures against each player’s own normal. The other ' + (B.players.length - L.length) + ' are within theirs';
     var M = [['distance', 'refMpm', 'Distance'], ['above', 'refHs', 'High-speed running'], ['ad', 'refAd', 'Accelerations and decelerations']].map(function (m) { return { label: m[2], rows: B.drills.map(function (d) { return { drill: d, v: St.matchOf(d.id)(m[0], m[1]) }; }) }; });
     var short = M.filter(function (m) { return m.rows.every(function (r) { return r.v < 95; }); }).map(function (m) { return m.label.toLowerCase(); });
     $('match').innerHTML = M.map(function (m) { return '<div class="card span-4 stack"><span class="eyebrow">' + m.label + '</span>' + window.BioCharts.drillRows({ unit: '%', dp: 0, max: 120, mark: 100, rows: m.rows }) + '</div>'; }).join('');
@@ -84,7 +84,7 @@
     /* only inside a drill: across a session the highest angle is often just that player's normal, and Who needs a look shows the real changes */
     if (!all) html += angles('Knee inward at foot plant', 'cut_in_knee') + angles('Knee inward on landing', 'lan_in') + angles('Knee bend when braking', 'dec_knee') + angles('Support-knee bend at ball contact', 'str_knee');
     $('highs').innerHTML = html;
-    $('highsNote').textContent = (all ? 'Whole session' : B.DRILL[cur].name) + ' · the tag is the drill it happened in · select one to open it';
+    $('highsNote').textContent = (all ? 'Whole session' : B.DRILL[cur].name) + ' · the tag is the drill it happened in' + (all ? '' : ' · angles are drill averages') + ' · select one to open it';
   }
 
   /* ---- every player: load, movement or biomechanics, for the session or one drill ---- */
@@ -113,7 +113,7 @@
         C.map(function (c) { var v = c.get(r), hot = c.hot && !p.rtp && B.changesOf(p).some(function (x) { return x.key === c.hot; }); return '<td class="num">' + (c.html ? c.html(r) : hot ? '<b class="mr-out">' + c.text(v) + '</b>' : c.text(v)) + (all && c.k && has(v) && r.m[c.k + 'In'] ? '<div class="pc-sub">' + U.drill(r.m[c.k + 'In']) + '</div>' : '') + '</td>'; }).join('') + '</tr>';
     }).join('') + '<tr class="squad-foot"><td>' + (role === 'all' ? 'Squad' : B.roles[role] + 's') + ', median</td>' + C.map(function (c) {
       var md = function (f) { return B.median(L.map(f)); }; return '<td class="num">' + (c.pair ? U.pair(md(function (r) { return Fd.quality(r.p, c.q, all ? null : cur).l; }), md(function (r) { return Fd.quality(r.p, c.q, all ? null : cur).r; })) : c.q === 'run_step' ? U.signed(md(c.get), '', 0).trim() : c.text ? c.text(md(c.get)) : n0(md(c.get))) + '</td>'; }).join('') + '</tr>';
-    $('squadNote').textContent = show === 'biomech' ? (all ? 'Session averages' : 'In ' + B.DRILL[cur].name + ' · key action: ' + B.DRILL[cur].key.toLowerCase()) + '. A dash means too far from the camera to measure, never zero'
+    $('squadNote').textContent = show === 'biomech' ? (all ? 'Session averages' : 'Averages in ' + B.DRILL[cur].name + ' · key action: ' + B.DRILL[cur].key.toLowerCase()) + '. A dash means too far from the camera to measure, never zero'
       : all ? 'The tag under each number is the drill where most of it happened' : 'In ' + B.DRILL[cur].name + ' only';
     $('heatKey').hidden = show !== 'biomech';
     $('showSeg').innerHTML = [['load', 'Load'], ['movement', 'Movement'], ['biomech', 'Biomechanics']].map(function (c) { return '<button class="tab' + (show === c[0] ? ' active' : '') + '" type="button" data-show="' + c[0] + '" aria-pressed="' + (show === c[0]) + '">' + c[1] + '</button>'; }).join('');
@@ -127,19 +127,28 @@
   }
   function render() { renderSeg(); renderStory(); renderKpis(); renderHighs(); renderTable(); }
   function keep() { var q = (cur === 'all' ? '' : '&drill=' + cur) + (show === 'load' ? '' : '&show=' + show); history.replaceState(null, '', 'index.html' + (q ? '?' + q.slice(1) : '')); }
-  function choose(id) { cur = id; sort = null; keep(); render(); }
+  /* the view, the position and, where the new drill has that column too, the sorting all stay as they were */
+  function choose(id) {
+    var head = sort && sort.c >= 0 ? columns()[sort.c].head : null; cur = id;
+    if (head) { var c = columns().map(function (x) { return x.head; }).indexOf(head); sort = c < 0 ? null : { c: c, d: sort.d }; }
+    keep(); render();
+  }
   function focusSeg() { $('drillSeg').querySelector('.active').focus({ preventScroll: true }); }
-  /* Switching inside the breakdown: the selector does not move, and the part being read (say, the squad table)
-     stays under it although every drill has a different length. A part the new drill lacks gives way to the next one. */
+  /* Switching inside the breakdown: the selector does not move, and the section being read (the one filling most
+     of the screen) stays where it is, although every drill has a different length. A section the new drill does
+     not have gives way to the breakdown summary. */
   function pick(id) {
     var bar = $('breakBar'), parts = [].slice.call(document.querySelectorAll('#breakdown [data-part]')), y = window.scrollY, top = function (el) { return el.getBoundingClientRect().top; };
-    var line = bar.getBoundingClientRect().bottom, pinned = top(bar) < 1, at = -1, off = 0;
-    if (pinned) { parts.forEach(function (p, i) { if (!p.hidden && (at < 0 || top(p) <= line + 48)) at = i; }); off = top(parts[at]) - line; }
+    var line = bar.getBoundingClientRect().bottom, pinned = top(bar) < 1, at = null, off = 0, most = 0;
+    if (pinned) {
+      parts.forEach(function (p) { if (p.hidden) return; var r = p.getBoundingClientRect(), seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, line); if (seen > most) { most = seen; at = p; } });
+      at = at || parts[parts.length - 1]; off = top(at) - line;
+    }
     choose(id); focusSeg();
     if (pinned) {
-      while (parts[at].hidden) { at++; off = 0; }
-      if (-off > parts[at].offsetHeight - 120) off = 0;                                   // read further down than this drill's part goes: start at its top
-      y = window.scrollY + top(parts[at]) - line - off;
+      if (at.hidden) { at = parts[0]; off = 0; }
+      if (-off > at.offsetHeight - 120) off = 0;                                          // read further down than this drill's section goes: start at its top
+      y = Math.max(window.scrollY + top(at) - line - off, window.scrollY + top(parts[0]) - line);   // never back up into the overview
     }
     window.scrollTo({ top: y, behavior: 'instant' });
   }

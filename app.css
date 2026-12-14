@@ -845,6 +845,8 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .dv-none{position:absolute;bottom:50%;transform:translate(-50%,-4px);font-size:var(--text-xs);color:var(--text-faint)}
 .dv-x{display:flex;margin:0 52px 0 0;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
 .dv-x span{flex:1;text-align:center}
+.dv-x em{display:block;font-style:normal;font-weight:var(--weight-medium);color:var(--text-faint)}
+.dv-x .out em{color:var(--text-muted)}
 .dv-x .out{color:var(--text-strong);font-weight:var(--weight-semibold)}
 /* ---- Shaded squad table: one hue, stronger the further from normal ---- */
 .heat{display:inline-block;min-width:30px;padding:3px 6px;border-radius:5px;text-align:center}
@@ -885,6 +887,8 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
    A part of a page with its own selector. The bar pins to the top only while
    its section is on screen; everything inside the section follows it.      */
 .breakdown{scroll-margin-top:var(--page-pad-top);overflow-anchor:none}
+/* room for the last section to sit under the pinned bar even when a filter makes it short */
+.breakdown > [data-part]:last-child{min-height:calc(100vh - var(--space-8))}
 .break-title{margin:0;font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text)}
 .break-bar{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--space-3);
   margin:0 calc(-1 * var(--page-pad-x)) var(--space-5);padding:var(--space-3) var(--page-pad-x);

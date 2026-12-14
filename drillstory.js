@@ -4,7 +4,7 @@
    .setup(id)    how it was set up
    .video(id)    the recording, the drill's timeline and its key moments
    .effort(id)   live play against stoppages, and the squad against a match
-   .change(id)   every player's knee inward in this drill against their own normal
+   .change(id)   every player's average knee inward in this drill: how far it is from their own normal, not a change over time
    .bind(host)   picking a moment, pressing play
 
    VIDEO TO COME: image is a stand-in. Set `src` on the drill (one recording of the whole drill,
@@ -20,7 +20,7 @@ window.BioStory = (function () {
       blocks: 3,
       tempo: { live: 17.9, coach: 5.5, other: 3.6, liveRate: 112, stoppedRate: 42, stops: 6, longest: 66 },
       moments: [
-        { p: 'p17', area: 'cut', key: 'cut_in_knee', image: 'media/d3-0435.jpg', title: 'Cut on the left leg, knee 26° inward', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } },
+        { p: 'p17', area: 'cut', key: 'cut_in_knee', image: 'media/d3-0435.jpg', title: 'One cut on the left leg, knee 26° inward', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } },
         { p: 'u01', area: 'cut', key: 'cut_in_knee', image: 'media/d3-0832.jpg', title: 'Sharp cut on the way back from injury', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn, right foot planted'; } },
         { p: 'p13', area: 'decel', key: 'dec_peak', image: 'media/d3-0849.jpg', title: 'Hardest stop of the session', text: function (e) { return '23.7 → 6.1 km/h in 0.96 s · −' + val(e.vals.dec_peak, 'm/s²', 1); } },
         { p: 'p05', area: 'cut', key: 'cut_out', image: 'media/d3-2054.jpg', title: 'High-intensity cut, quick out of it', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } }
@@ -75,12 +75,12 @@ window.BioStory = (function () {
     var plot = '<div class="dv-plot"><span class="dv-band" style="bottom:' + y(-N) + '%;height:' + (y(N) - y(-N)) + '%"></span><span class="dv-zero"></span>' + [N, 0, -N].map(function (v) { return '<span class="tr-y" style="bottom:' + y(v) + '%">' + (v ? U.signed(v, '°', 0) : 'Normal') + '</span>'; }).join('') +
       rows.map(function (r, i) {
         var x = 100 * (i + 0.5) / n, b = r.b, w = 100 / n; if (!b) return '<span class="dv-none" style="left:' + x + '%" data-tip="' + r.p.name + ' · not measured in this drill">–</span>';
-        var far = Math.abs(b.by) >= N, e = window.BioFindings.furthest(r.p, KEY, { drill: B.DRILL[id], leg: b.g }), tip = r.p.name + ' · ' + U.legWord(b.g) + ' leg ' + val(b.v, '°', 0) + ' · ' + U.normWord(r.p).toLowerCase() + ' ' + U.norm(b.n, '°', 0);
+        var far = Math.abs(b.by) >= N, e = window.BioFindings.furthest(r.p, KEY, { drill: B.DRILL[id], leg: b.g }), tip = r.p.name + ' · ' + U.legWord(b.g) + ' leg · drill average ' + val(b.v, '°', 0) + ' · ' + U.normWord(r.p).toLowerCase() + ' ' + U.norm(b.n, '°', 0);
         return '<a class="dv-hit' + (far ? ' out' : '') + '" href="' + U.repUrl(r.p.id, 'cut', e.i, KEY) + '" style="left:' + (x - w / 2) + '%;width:' + w + '%" data-tip="' + tip + '" aria-label="' + tip + '"><span class="dv-stem" style="bottom:' + Math.min(y(0), y(b.by)) + '%;height:' + Math.abs(y(b.by) - y(0)) + '%"></span><span class="dv-dot" style="bottom:' + y(b.by) + '%"></span>' + (far ? '<b class="dv-num" style="bottom:' + y(b.by) + '%">' + U.signed(Math.round(b.by), '°', 0) + '</b>' : '') + '</a>';
-      }).join('') + '</div><div class="dv-x">' + rows.map(function (r) { return '<span' + (out.indexOf(r) > -1 ? ' class="out"' : '') + '>' + r.p.code + '</span>'; }).join('') + '</div>';
-    return '<div class="sec-head"><h3 class="sec-title">Knee angle change in this drill</h3><span class="soft">Knee inward at foot plant in ' + B.DRILL[id].name + ', against each player’s own normal</span></div><div class="card stack"><p class="dv-say">' +
-      (!out.length ? 'Nobody has moved 8° or more from normal.' : out.map(function (r) { return '<b>' + r.p.name + '</b>, ' + val(r.b.v, '°', 0) + ' on the ' + U.legWord(r.b.g) + ' leg against ' + U.norm(r.b.n, '°', 0) + ' normally'; }).join('; ') + '. ' + (out.length === 1 ? 'Everyone else measured is inside the band.' : 'The others are inside the band.')) + '</p>' + plot +
-      '<p class="chart-note">Each line is the leg furthest from normal. Inside the band is measurement noise. Player U01 is compared with before the injury. Select a player to see the cut.</p></div>';
+      }).join('') + '</div><div class="dv-x">' + rows.map(function (r) { return '<span' + (out.indexOf(r) > -1 ? ' class="out"' : '') + '>' + r.p.code + (r.b ? '<em>' + (r.b.g === 'L' ? 'Left' : 'Right') + '</em>' : '') + '</span>'; }).join('') + '</div>';
+    return '<div class="sec-head"><h3 class="sec-title">Knee inward at foot plant</h3><span class="soft">' + B.DRILL[id].name + ' · Compared with each player’s own normal</span></div><div class="card stack"><p class="dv-say">' +
+      (!out.length ? 'Nobody averaged 8° or more from their own normal.' : out.map(function (r) { return '<b>' + r.p.name + '</b>’s ' + U.legWord(r.b.g) + ' knee averaged ' + val(r.b.v, '°', 0) + ' inward in this drill, against ' + U.norm(r.b.n, '°', 0) + (r.p.rtp ? ' before the injury' : ' normally'); }).join('; ') + '. ' + (out.length === 1 ? 'Everyone else measured is inside the band.' : 'The others are inside the band.')) + '</p>' + plot +
+      '<p class="chart-note">Each dot is a player’s average over the cuts measured in this drill, on the leg furthest from normal. Normal is the player’s own average from 7 to 4 weeks ago; for Player U01, before the injury. Inside the band is measurement noise. Select a player to see one of those cuts, which can read higher or lower than the average.</p></div>';
   }
 
   function bind(host) {
