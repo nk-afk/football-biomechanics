@@ -104,7 +104,7 @@ window.BioFindings = (function () {
   /* Movement, second part: changes of direction. What changed from normal leads; then the pitch, the drills, and the cut chosen on the pitch.
      ctx.cut = the chosen cut · ctx.pitch = the drill shown on the pitch */
   function cutsPart(p, m, by, cuts, cp, ch, ctx) {
-    var bh = bold(by, 'hi'), bc = bold(by, 'cod'), L = m.plantL, nL = B.normalOf(p, 'plantL'), than = p.rtp ? 'before the injury' : 'normal', up = cp ? (cp.by > 0 ? 'L' : 'R') : null;
+    var bh = bold(by, 'hi'), bc = bold(by, 'cod'), L = m.plantL, nL = B.normalOf(p, 'plantL'), than = p.rtp ? 'before the injury' : 'usual', up = cp ? (cp.by > 0 ? 'L' : 'R') : null;
     nL = has(nL) ? +U.norm(nL, '', 0) : null;                                                   // rounded first, so each leg's sum works and the two legs add up to 100
     var head = up ? 'More cuts planted on the ' + U.legWord(up) + ' leg than ' + than : ch ? (ch.by > 0 ? 'Faster' : 'Slower') + ' out of high-intensity cuts than ' + than : 'Both legs planted about as often as ' + than;
     var leg = function (g, v, n) { return legPanel(g, v, n, than, g === up ? (p.rtp ? 'rtp' : 'out') : ''); };
@@ -112,7 +112,7 @@ window.BioFindings = (function () {
       '<p class="mv-say">' + head + '</p>' +
       (has(L) ? '<div class="lg-two">' + leg('L', L, nL) + leg('R', 100 - L, nL === null ? null : 100 - nL) + '</div>' : '') +
       '<div class="mv-part">' + kpis([{ n: m.cod, label: 'Changes of direction', sub: B.movement(p, m.codIn.id).cod + ' in ' + m.codIn.name }, { n: m.hi, label: 'High-intensity cuts', sub: 'out of ' + m.cod + ' cuts' },
-            has(m.hout) && { n: n1(m.hout), label: 'Exit speed after high-intensity cuts', good: ch && ch.better, sub: F.join('km/h', normSub(p, 'hout', '', 1)) }]) +
+            has(m.hout) && { n: n1(m.hout), label: 'Exit speed after high-intensity cuts', good: ch && ch.better, sub: F.join('km/h', (normSub(p, 'hout', '', 1) || '').replace('normal', 'usual') || null) }]) +
         '<p class="chart-note">The planted leg is the one the player pushes off from to turn.</p></div>' +
       '<div class="mv-part mv-where"><div><h3 class="sub-title">Where they happened</h3><div id="mvPitch">' + pitchOf(p, ctx) + '</div></div>' +
         '<div><h3 class="sub-title">Cuts by drill</h3>' + table(['Drill', 'Cuts', 'Planted left', 'High intensity', 'In, km/h', 'Out, km/h'], by.map(function (x) {
@@ -120,12 +120,12 @@ window.BioFindings = (function () {
         })) + '<p class="chart-note">A cut is a turn of 45° or more, started at 14.4 km/h or faster. In and out are averages of every cut in the drill. Single cuts, where they happened and which way the player was facing are simulated to match each drill.</p></div></div>' +
       '<div class="mv-part" id="mvCut" aria-live="polite">' + cutOf(p, ctx) + '</div>');
   }
-  /* one leg's share of the cuts: the sole of a boot, the share, the player's normal and the gap. tone: 'out' red, 'rtp' orange, nothing = grey */
+  /* one leg's share of the cuts: the sole of a boot, the share, what is usual for the player and the gap. tone: 'out' red, 'rtp' orange, nothing = grey */
   function legPanel(g, v, n, than, tone) {
     var d = n === null ? null : v - n, studs = [[22, 22], [39, 23], [16, 41], [33, 43], [46, 40], [28, 60], [23, 104], [38, 104], [24, 122], [37, 122]];
     return '<div class="lg' + (tone ? ' ' + tone : '') + '"><svg class="lg-foot' + (g === 'R' ? ' right' : '') + '" viewBox="0 0 60 140" aria-hidden="true"><path d="M33 3C46 3 55 14 55 31C55 45 51 54 47 64C43 74 42 82 44 94C46 107 48 121 42 130C37 138 23 138 18 130C12 121 13 108 13 96C13 82 10 72 7 60C3 46 4 30 10 18C15 8 23 3 33 3Z"/>' +
       studs.map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="3.4"/>'; }).join('') + '</svg>' +
-      '<div><span class="lg-name">' + (g === 'L' ? 'Left' : 'Right') + ' leg</span><b class="lg-num">' + v + '%</b>' + (d === null ? '' : '<span class="lg-row"><span class="lg-norm">' + (than === 'normal' ? 'Normal ' : 'Before the injury ') + n + '%</span><span class="lg-gap">' +
+      '<div><span class="lg-name">' + (g === 'L' ? 'Left' : 'Right') + ' leg</span><b class="lg-num">' + v + '%</b>' + (d === null ? '' : '<span class="lg-row"><span class="lg-norm">' + (than === 'usual' ? 'Usual ' : 'Before the injury ') + n + '%</span><span class="lg-gap">' +
         (d ? (d > 0 ? '+' : '−') + Math.abs(d) + ' percentage point' + (Math.abs(d) === 1 ? '' : 's') : 'No change') + '</span></span>') + '</div></div>';
   }
   function pickedCut(p, ctx) { return B.eventsOf(p, 'cut')[ctx.cut] || cutRep(p) || B.eventsOf(p, 'cut')[0]; }
