@@ -4,6 +4,32 @@
    NEW COMPONENT should be proposed for the design system (§6.5).
    ============================================================================ */
 
+/* Colour trial ------------------------------------------------------------
+   Page #09090B, cards and nav bar #18181B. Only this project: the shared
+   design system keeps its own values. The tones that sit on a card move up
+   with it by the same step, so lines, bar tracks and controls stay as visible
+   as before. Delete this block to go back.                                */
+:root{
+  --ink-950:#09090B;   /* page                        */
+  --ink-900:#18181B;   /* cards, nav bar              */
+  --ink-930:#161619;   /* inset tile                  */
+  --ink-800:#1F1F22;   /* insets, row hover           */
+  --ink-450:#222225;   /* separator                   */
+  --ink-870:#232326;   /* thin bar track              */
+  --ink-750:#242427;   /* quiet fill                  */
+  --ink-700:#27272A;   /* dropdown, buttons, selected */
+  --ink-480:#28282B;   /* inset outline               */
+  --ink-550:#2D2D30;   /* bar track                   */
+  --ink-600:#2E2E31;   /* hover                       */
+  --ink-500:#303033;   /* border                      */
+  --ink-520:#343437;   /* chip outline                */
+  --ink-470:#37373A;   /* quiet chart bar             */
+  --ink-400:#424245;   /* disabled line               */
+  --ink-420:#4A4A4D;   /* outline pill                */
+  --state-pressed:#36363B;
+  --grey-400:#71717A;  /* captions: as readable on the lighter card as before */
+}
+
 /* Page layout ------------------------------------------------------------ */
 .sample-note{margin-bottom:var(--grid-gap)}
 .col{display:flex;flex-direction:column;gap:var(--grid-gap);min-width:0}
