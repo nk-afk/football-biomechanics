@@ -16,7 +16,6 @@
 
   /* ---- Header ----------------------------------------------------------------------- */
   document.title = pl.name + ' · Football Biomechanics · Meridian';
-  document.getElementById('ctx').textContent = F.join(S.type, S.title);
   document.getElementById('title').innerHTML = pl.name + (pl.name.indexOf(pl.code) < 0 ? ' <span class="ph-code">' + pl.code + '</span>' : '') + ' ' + U.tag(B.statusOf(pl), { quiet: true });
   document.getElementById('sub').textContent = F.join(pl.pos, S.title, B.drillsOf(pl).length + ' of ' + B.drills.length + ' drills', B.movement(pl).min + ' min', pl.gps ? null : 'video only, no GPS');
   var idx = order.indexOf(pl);
