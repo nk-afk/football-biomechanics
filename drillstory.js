@@ -60,14 +60,15 @@ window.BioStory = (function () {
   }
   function effort(id) {
     var t = STORY[id].tempo, pct = matchOf(id), whole = B.mean(B.players.map(function (p) { var m = B.movement(p, id); return m && has(m.distance) ? m.distance / m.min : null; }));
-    /* Where the minutes went, then how much the squad moved in them. Blue is the ball in play; stoppages are greys */
-    var all = t.live + t.coach + t.other, stop = F.num(t.coach + t.other, { dp: 1 }), MAX = 120, parts = [['live', 'Ball live', t.live], ['coach', 'Coach stops', t.coach], ['other', 'Other stoppages', t.other]];
-    var rate = function (cls, name, sub, v) { return '<div class="lp-rate"><span class="lp-name">' + name + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="lp-plot"><i class="' + cls + '" style="width:' + (100 * v / MAX).toFixed(1) + '%"></i><b>' + v + '</b></span></div>'; };
-    return '<div class="card span-6 lp"><div class="lp-head"><h4 class="po-q">Live play and stoppages</h4><span>' + F.join(B.DRILL[id].min + ' min', Math.round(100 * t.live / all) + '% live') + '</span></div>' +
-        '<div class="lp-bar">' + parts.map(function (p) { return '<span class="' + p[0] + '" style="width:' + (100 * p[2] / all).toFixed(1) + '%" data-tip="' + p[1] + ' · ' + F.num(p[2], { dp: 1 }) + ' min · ' + Math.round(100 * p[2] / all) + '%"></span>'; }).join('') + '</div>' +
-        '<div class="lp-keys">' + parts.map(function (p) { return '<span><i class="' + p[0] + '"></i>' + p[1] + '<b>' + F.num(p[2], { dp: 1 }) + ' min</b></span>'; }).join('') + '</div>' +
-        '<div class="lp-head sub"><span>Movement rate · m/min</span><span>Whole drill · ' + Math.round(whole) + '</span></div>' +
-        '<div class="lp-rates">' + rate('live', 'Live', '', t.liveRate) + rate('stop', 'Stopped', stop + ' min', t.stoppedRate) + '<div class="lp-rate lp-axis" aria-hidden="true"><span></span><span class="lp-plot"><em style="left:0">0</em><em style="left:50%">60</em><em style="left:100%">120</em></span></div></div>' +
+    /* Where the minutes went (the ring), then how much the squad moved in them (the line, 0 to 120). Blue is the ball in play; stoppages are greys */
+    var all = t.live + t.coach + t.other, stop = F.num(t.coach + t.other, { dp: 1 }), parts = [['live', 'Ball live', t.live], ['coach', 'Coach stops', t.coach], ['other', 'Other stoppages', t.other]];
+    var R = 42, C2 = 2 * Math.PI * R, done = 0, at = function (v) { return (100 * v / 120).toFixed(1) + '%'; };
+    var ring = parts.map(function (p) { var len = C2 * p[2] / all, o = '<circle class="' + p[0] + '" cx="50" cy="50" r="' + R + '" stroke-dasharray="' + (len - 0.8).toFixed(2) + ' ' + C2.toFixed(2) + '" stroke-dashoffset="' + (-done).toFixed(2) + '"><title>' + p[1] + ' · ' + Math.round(100 * p[2] / all) + '%</title></circle>'; done += len; return o; }).join('');
+    return '<div class="card span-6 lp"><div class="lp-head"><h4 class="po-q">Live play and stoppages</h4><span>' + B.DRILL[id].min + '-minute drill</span></div>' +
+        '<div class="lp-time"><div class="lp-ring"><svg viewBox="0 0 100 100" aria-hidden="true">' + ring + '</svg><span><b>' + Math.round(100 * t.live / all) + '%</b>ball live</span></div>' +
+        '<div class="lp-keys">' + parts.map(function (p) { return '<div><i class="' + p[0] + '"></i><span>' + p[1] + '</span><b>' + F.num(p[2], { dp: 1 }) + ' min</b></div>'; }).join('') + '<div class="lp-sum"><span>Stopped total · ' + stop + ' min</span></div></div></div>' +
+        '<div class="lp-move"><span>Movement rate · m/min</span><div class="lp-track"><span class="run" style="left:' + at(t.stoppedRate) + ';right:' + at(120 - t.liveRate) + '"></span><span class="whole" style="left:' + at(whole) + '"><em>Whole drill · ' + Math.round(whole) + '</em></span>' +
+          '<span class="pt stop" style="left:' + at(t.stoppedRate) + '"><em>Stopped · ' + t.stoppedRate + '</em></span><span class="pt live" style="left:' + at(t.liveRate) + '"><em>Live · ' + t.liveRate + '</em></span></div></div>' +
         '<div class="lp-foot"><b>' + t.stops + ' coach stops</b><span>Longest coach stop · ' + t.longest + ' s</span></div></div>' +
       '<div class="card span-6 stack"><span class="eyebrow">Against a match, per minute</span>' +
         C.matchRows([{ label: 'Distance', v: pct('distance', 'refMpm') }, { label: 'High-speed running', v: pct('above', 'refHs') }, { label: 'Accelerations + decelerations', v: pct('ad', 'refAd') }]) +
