@@ -71,10 +71,11 @@
       return '<a class="card span-4 stack look-card" href="' + U.playerUrl(p.id) + '&s=' + x.open + '"><div class="lk-top"><div class="cell-player"><span class="pc-ava">' + p.short + '</span><div><span class="pc-name">' + p.name + '</span><span class="pc-sub">' + p.pos + '</span></div></div>' + U.tag(x.status) + '</div>' + facts.join('') + '</a>';
     }).join('');
     $('lookNote').textContent = 'Whole-session and gym figures against each player’s own normal. The other ' + (B.players.length - L.length) + ' are within theirs';
-    var M = [['distance', 'refMpm', 'Distance'], ['above', 'refHs', 'High-speed running'], ['ad', 'refAd', 'Accelerations and decelerations']].map(function (m) { return { label: m[2], rows: B.drills.map(function (d) { return { drill: d, v: St.matchOf(d.id)(m[0], m[1]) }; }) }; });
-    var short = M.filter(function (m) { return m.rows.every(function (r) { return r.v < 95; }); }).map(function (m) { return m.label.toLowerCase(); });
-    $('match').innerHTML = M.map(function (m) { return '<div class="card span-4 stack"><span class="eyebrow">' + m.label + '</span>' + window.BioCharts.drillRows({ unit: '%', dp: 0, max: 120, mark: 100, rows: m.rows }) + '</div>'; }).join('');
-    $('matchNote').textContent = 'Per minute, the line is match level (100%)' + (short.length ? '. No drill got there for ' + short.join(' or ') : '');
+    var M = [['distance', 'refMpm', 'Distance'], ['above', 'refHs', 'High-speed running'], ['ad', 'refAd', 'Accelerations + decelerations']].map(function (m) { return { label: m[2], rows: B.drills.map(function (d) { return { label: d.name, v: St.matchOf(d.id)(m[0], m[1]) }; }) }; });
+    $('match').innerHTML = M.map(function (m) { return '<div class="card span-4 match-card"><span class="row-title">' + m.label + '</span>' + window.BioCharts.matchRows(m.rows) + '</div>'; }).join('');
+    /* the takeaway: every measure no drill took to match rate, and the drill that came closest */
+    var short = M.filter(function (m) { return m.rows.every(function (r) { return r.v < 100; }); }).map(function (m) { var c = m.rows.reduce(function (a, b) { return b.v > a.v ? b : a; }); return 'No drill reached match rate for ' + m.label.toLowerCase() + '. ' + c.label + ' came closest, at ' + c.v + '%.'; });
+    $('matchSay').textContent = short.length ? short.join(' ') : 'At least one drill reached match rate on every measure.';
   }
 
   /* ---- highs and lows: each row opens the player, or the rep itself ---- */

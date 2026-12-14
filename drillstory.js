@@ -70,7 +70,7 @@ window.BioStory = (function () {
     return '<div class="card span-6 stack"><span class="eyebrow">Live play and stoppages</span><div class="kpis st-kpis">' + k(t.liveRate, 'm per min, ball live', t.live + ' min') + k(t.stoppedRate, 'm per min, stopped', F.num(t.coach + t.other, { dp: 1 }) + ' min') + k(Math.round(whole), 'm per min, whole drill', B.DRILL[id].min + ' min') + '</div>' +
         C.bands({ unit: 'min', dp: 1, parts: [{ label: 'Ball live', v: t.live }, { label: 'Coach stops', sub: t.stops + ' stops, longest ' + t.longest + ' s', v: t.coach }, { label: 'Other stoppages', v: t.other }].reverse() }) + '</div>' +
       '<div class="card span-6 stack"><span class="eyebrow">Against a match, per minute</span>' +
-        C.drillRows({ unit: '%', dp: 0, max: 120, mark: 100, rows: [{ label: 'Distance', v: pct('distance', 'refMpm') }, { label: 'High-speed running, above 19.8 km/h', v: pct('above', 'refHs') }, { label: 'Accelerations and decelerations', v: pct('ad', 'refAd') }] }) +
+        C.matchRows([{ label: 'Distance', v: pct('distance', 'refMpm') }, { label: 'High-speed running', v: pct('above', 'refHs') }, { label: 'Accelerations + decelerations', v: pct('ad', 'refAd') }]) +
         '<p class="chart-note">The line is 100%: what the squad does in a match over the same time.</p></div>';
   }
 

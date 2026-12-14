@@ -52,6 +52,16 @@ window.BioCharts = (function () {
     }).join('') + '</div>';
   }
 
+  /* ---- per-minute rates as a share of a match: one line at 100% runs through every row (.mb) ---- */
+  function matchRows(rows) {
+    var top = Math.max(125, 25 * Math.ceil(Math.max.apply(null, rows.map(function (r) { return r.v || 0; })) / 25)), at = function (v) { return (100 * v / top).toFixed(2) + '%'; };
+    return '<div class="mb-box"><div class="mb"><span class="mb-top"><b style="left:' + at(100) + '">Match · 100%</b></span>' + rows.map(function (r, i) {
+      var row = 'grid-row:' + (i + 2);                                                  // fixed rows: the match line shares the bars' cells
+      return '<span class="mb-k" style="' + row + '">' + r.label + '</span><span class="mb-track" style="' + row + '"><span style="width:' + at(r.v || 0) + '"></span></span><span class="mb-v" style="' + row + '">' + f(r.v, '%', 0) + '</span>';
+    }).join('') + '<span class="mb-line" style="grid-row:2 / span ' + rows.length + '" aria-hidden="true"><i style="left:' + at(100) + '"></i></span>' +
+      '<span class="mb-axis" style="grid-row:' + (rows.length + 2) + '" aria-hidden="true">' + [0, 50, 100, top].map(function (v) { return '<i' + (v === 100 ? ' class="match"' : v === top ? ' class="end"' : '') + ' style="left:' + at(v) + '">' + v + '%</i>'; }).join('') + '</span></div></div>';
+  }
+
   /* ---- each measure today against the player's normal (one line per leg where legs are kept apart) ---- */
   function normalRows(o) {
     var lines = [];
@@ -145,5 +155,5 @@ window.BioCharts = (function () {
       '<div class="tr-now">' + S.map(function (s) { return '<span>' + (two ? '<i class="tr-key ' + s.cls + '"></i><em>' + s.name + '</em>' : '') + '<b' + (s.hit && !s.hit.better ? ' class="mr-out"' : '') + '>' + (t.id === 'step' ? U.signed(s.now, t.unit, 0) : f(s.now, t.unit, t.dp)) + '</b></span>'; }).join('') + '</div></div>';
     return '<div class="trend">' + head + plot + '</div>';
   }
-  return { reps: reps, drillRows: drillRows, normalRows: normalRows, group: group, sides: sides, radar: radar, bands: bands, trend: trend };
+  return { reps: reps, drillRows: drillRows, matchRows: matchRows, normalRows: normalRows, group: group, sides: sides, radar: radar, bands: bands, trend: trend };
 })();

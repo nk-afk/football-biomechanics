@@ -918,6 +918,27 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .snap-card .drill-go{padding-top:var(--space-4)}
 .snap-note{margin:var(--space-4) 0 0}
 
+/* NEW COMPONENT: match bars — propose for the design system -----------------
+   Rates as a share of a match (.mb-*). Name, bar and number share one centre
+   line; the amber line at 100% runs through every row.                     */
+.match-card{padding:var(--space-5)}
+.match-card .row-title{display:block;margin-bottom:var(--space-5);font-size:var(--text-lg)}
+.mb-box{container-type:inline-size}
+.mb{display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(44px,max-content);column-gap:var(--space-3);align-items:center}
+.mb-top{grid-column:2;position:relative;height:22px}
+.mb-top b{position:absolute;top:0;transform:translateX(-50%);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--series-amber);white-space:nowrap}
+.mb-k{grid-column:1;height:52px;display:flex;align-items:center;font-size:var(--text-sm);color:var(--text-muted)}
+.mb-track{grid-column:2;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.mb-track > span{display:block;height:100%;min-width:3px;border-radius:4px;background:var(--series-blue)}
+.mb-v{grid-column:3;text-align:right;font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.mb-line{grid-column:2;align-self:stretch;position:relative;pointer-events:none}
+.mb-line i{position:absolute;top:0;bottom:0;border-left:1px dashed var(--series-amber)}
+.mb-axis{grid-column:2;position:relative;height:16px;margin-top:var(--space-3)}
+.mb-axis i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:var(--text-eyebrow);color:var(--text-faint);font-variant-numeric:tabular-nums}
+.mb-axis i.match{color:var(--series-amber)}
+@container (max-width:330px){.mb-axis i.end{display:none}}                  /* no room beside 100% */
+.match-say{margin:var(--grid-gap) 0 0;padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg);background:var(--bg-surface);font-size:var(--text-base);color:var(--text)}
+
 /* page title in the header row, on the same centre line as the logo beside it */
 .app-header.titled{justify-content:space-between;margin-top:calc((var(--sidebar-logo-h) - var(--header-h)) / 2);margin-bottom:0}
 .app-header.titled .ph-title{margin:0;font-size:var(--text-2xl);font-weight:var(--weight-bold);letter-spacing:-.01em;line-height:1.2;color:var(--text)}
