@@ -550,8 +550,8 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .tsp-best > span:last-child{margin-top:auto}
 .tsp > .tsp-what{padding-left:var(--space-6);border-left:1px solid var(--separator)}
 .tsp-what > span{margin-top:var(--space-1)}
-.tsp-what .btn{align-self:flex-start;margin-top:auto}
-.tsp-play{width:14px;height:14px;background:currentColor;-webkit-mask:var(--play-tri) center/contain no-repeat;mask:var(--play-tri) center/contain no-repeat}
+.tsp > .clip-stage{appearance:none;width:100%;padding:0;border:0;cursor:pointer}
+.tsp > .clip-stage:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .fl-list{padding:0}
 .fl-row:first-child{border-top-left-radius:var(--radius-md);border-top-right-radius:var(--radius-md)}
 .fl-row:last-child{border-bottom-left-radius:var(--radius-md);border-bottom-right-radius:var(--radius-md)}
