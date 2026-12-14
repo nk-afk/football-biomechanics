@@ -8,20 +8,20 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="demo-data.js?v=10"></script>
-<script src="data.js?v=10"></script>
-<script src="common.js?v=10"></script>
-<script src="skeleton.js?v=10"></script>
-<script src="clips.js?v=10"></script>
-<script src="charts.js?v=10"></script>
-<script src="findings.js?v=10"></script>
-<script src="attention.js?v=10"></script>
-<script src="drillstory.js?v=10"></script>
+<script src="demo-data.js?v=11"></script>
+<script src="data.js?v=11"></script>
+<script src="common.js?v=11"></script>
+<script src="skeleton.js?v=11"></script>
+<script src="clips.js?v=11"></script>
+<script src="charts.js?v=11"></script>
+<script src="findings.js?v=11"></script>
+<script src="attention.js?v=11"></script>
+<script src="drillstory.js?v=11"></script>
 </head>
 <body>
 <div class="app">
@@ -46,52 +46,58 @@
       <span class="ph-sub" id="pageSub"></span>
     </div>
 
+    <!-- Session overview: always the whole session, whatever is chosen in the breakdown -->
     <section class="page-section">
-      <div class="sec-head"><h2 class="sec-title">What the squad did</h2><span class="soft">Four drills, squad averages. Select one to see only that drill</span></div>
+      <div class="sec-head"><h2 class="sec-title">What the squad did</h2><span class="soft">Four drills, squad averages</span></div>
       <div class="grid" id="drillCards"></div>
     </section>
 
-    <section class="page-section" id="lookSec" hidden>
+    <section class="page-section">
       <div class="sec-head"><h2 class="sec-title">Who needs a look</h2><span class="soft" id="lookNote"></span></div>
       <div class="grid" id="look"></div>
     </section>
 
     <section class="page-section">
-      <div class="area-bar"><div class="segment" id="drillSeg" role="group" aria-label="Drill"></div></div>
-      <div class="sec-head"><h2 class="sec-title" id="sumTitle"></h2><span class="soft" id="sumNote"></span></div>
-      <div id="storySetup"></div>
-      <div class="grid" id="storyVideo"></div>
-      <div class="kpis" id="kpis"></div>
-      <div class="grid" id="storyEffort"></div>
-    </section>
-
-    <section class="page-section" id="matchSec" hidden>
       <div class="sec-head"><h2 class="sec-title">Each drill against a match</h2><span class="soft" id="matchNote"></span></div>
       <div class="grid" id="match"></div>
     </section>
 
-    <section class="page-section">
-      <div class="sec-head"><h2 class="sec-title">Highs and lows</h2><span class="soft" id="highsNote"></span></div>
-      <div class="grid" id="highs"></div>
-    </section>
+    <!-- Performance breakdown: one selector, and everything inside this section follows it -->
+    <section class="page-section breakdown" id="breakdown" aria-labelledby="breakTitle">
+      <div class="sec-head"><h2 class="break-title" id="breakTitle">Performance breakdown</h2><span class="soft">Choose the whole session or one drill. Everything below follows it</span></div>
+      <div class="break-bar" id="breakBar"><span class="soft" id="breakLabel">Showing</span><div class="segment" id="drillSeg" role="group" aria-labelledby="breakLabel"></div></div>
 
-    <section class="page-section" id="storyChange" hidden></section>
+      <section class="page-section" data-part>
+        <div class="sec-head"><h3 class="sec-title" id="sumTitle"></h3><span class="soft" id="sumNote"></span></div>
+        <div id="storySetup"></div>
+        <div class="grid" id="storyVideo"></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid" id="storyEffort"></div>
+      </section>
 
-    <section class="page-section">
-      <div class="sec-head"><h2 class="sec-title">Squad</h2><span class="soft" id="squadNote"></span></div>
-      <div class="filter-bar"><div class="segment" role="group" aria-label="What to show" id="showSeg"></div><span class="fb-sep"></span><div class="fchips" role="group" aria-label="Position" id="roleChips"></div></div>
-      <div class="heat-key" id="heatKey" hidden><span class="soft">Shaded by how far each angle is from the player’s own normal</span><span class="heat h1">over 3°</span><span class="heat h2">5° or more</span><span class="heat h3">8° or more, changed</span></div>
-      <div class="table-wrap squad-wrap">
-        <table class="dtable">
-          <thead id="squadHead"></thead>
-          <tbody id="squadBody"></tbody>
-        </table>
-      </div>
+      <section class="page-section" data-part>
+        <div class="sec-head"><h3 class="sec-title">Highs and lows</h3><span class="soft" id="highsNote"></span></div>
+        <div class="grid" id="highs"></div>
+      </section>
+
+      <section class="page-section" id="storyChange" data-part hidden></section>
+
+      <section class="page-section" data-part>
+        <div class="sec-head"><h3 class="sec-title">Squad</h3><span class="soft" id="squadNote"></span></div>
+        <div class="filter-bar"><div class="segment" role="group" aria-label="What to show" id="showSeg"></div><span class="fb-sep"></span><div class="fchips" role="group" aria-label="Position" id="roleChips"></div></div>
+        <div class="heat-key" id="heatKey" hidden><span class="soft">Shaded by how far each angle is from the player’s own normal</span><span class="heat h1">over 3°</span><span class="heat h2">5° or more</span><span class="heat h3">8° or more, changed</span></div>
+        <div class="table-wrap squad-wrap">
+          <table class="dtable">
+            <thead id="squadHead"></thead>
+            <tbody id="squadBody"></tbody>
+          </table>
+        </div>
+      </section>
     </section>
   </main>
 </div>
 
 
-<script src="sessions.js?v=10"></script>
+<script src="sessions.js?v=11"></script>
 </body>
 </html>

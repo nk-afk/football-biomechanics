@@ -694,6 +694,8 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 /* drill card: a button that opens or filters to one drill */
 .drill-card{appearance:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;justify-content:flex-start}
 .drill-card:hover{background:var(--state-hover)}
+a.drill-card{text-decoration:none}
+.drill-go{font-size:var(--text-sm);padding-top:var(--space-3);border-top:1px solid var(--separator)}
 .drill-card.active{background:var(--state-selected)}
 .drill-card:focus-visible,.rpt-table tr[data-drill]:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .drill-card .row-sub{line-height:var(--leading-snug)}
@@ -878,3 +880,12 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .lk-num{white-space:nowrap;font-variant-numeric:tabular-nums}
 .lk-num b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text-strong)}
 .lk-num b.mr-out{color:var(--status-review)}
+
+/* NEW COMPONENT: breakdown — propose for the design system ------------------
+   A part of a page with its own selector. The bar pins to the top only while
+   its section is on screen; everything inside the section follows it.      */
+.breakdown{scroll-margin-top:var(--page-pad-top);overflow-anchor:none}
+.break-title{margin:0;font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text)}
+.break-bar{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--space-3);
+  margin:0 calc(-1 * var(--page-pad-x)) var(--space-5);padding:var(--space-3) var(--page-pad-x);
+  background:var(--bg-page);border-bottom:1px solid var(--separator)}

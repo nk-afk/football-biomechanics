@@ -1,6 +1,8 @@
-/* Sessions · one practice session: what the squad did (the drills), the highs and lows with the
-   drill behind each, and every player. The drill switch (?drill=D1…D4) changes the numbers and the
-   squad table; the table itself switches between load, movement and biomechanics (?show=). */
+/* Sessions · one practice session, in two parts.
+   Session overview: what the squad did, who needs a look, each drill against a match. Drawn once, always
+   the whole session. A drill card only jumps to the breakdown with that drill chosen.
+   Performance breakdown: one selector (?drill=D1…D4, pinned while its section is on screen) sets everything
+   inside it; the squad table also switches between load, movement and biomechanics (?show=). */
 (function () {
   var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, Fd = window.BioFindings, A = window.BioAttention, val = U.val, has = B.has, $ = function (id) { return document.getElementById(id); };
   U.setNav();
@@ -14,13 +16,15 @@
   function avg(list, k) { return B.mean(list.map(function (r) { return r.m[k]; })); }
   function best(list, f, low) { var R = list.filter(function (x) { return has(f(x)); }); return R.length ? R.reduce(function (a, b) { return (low ? f(b) < f(a) : f(b) > f(a)) ? b : a; }) : null; }
 
-  /* ---- the drills, in order, with what the squad averaged in each ---- */
+  /* ---- overview: the drills, in order, with what the squad averaged in each ---- */
   function renderDrills() {
     $('drillCards').innerHTML = B.drills.map(function (d) {
       var L = B.players.map(function (p) { return B.movement(p, d.id); }).filter(Boolean), a = function (k) { return B.mean(L.map(function (x) { return x[k]; })); };
-      return '<button class="card span-3 stack drill-card' + (cur === d.id ? ' active' : '') + '" type="button" data-drill="' + d.id + '" aria-pressed="' + (cur === d.id) + '"><span class="toolbar"><span class="row-title">' + d.name + '</span><span class="soft">' + d.min + ' min</span></span>' +
-        '<span class="row-sub">' + d.goal + '</span><span class="drill-nums"><span><b>' + Math.round(a('mpm')) + '</b> m per min</span><span><b>' + a('adMin').toFixed(1) + '</b> acc + dec per min</span><span><b>' + Math.round(a('above')) + '</b> m above 19.8 km/h</span><span><b>' + Math.round(a('cod')) + '</b> changes of direction</span></span></button>';
+      return '<a class="card span-3 stack drill-card" href="index.html?drill=' + d.id + '#breakdown" data-drill="' + d.id + '"><span class="toolbar"><span class="row-title">' + d.name + '</span><span class="soft">' + d.min + ' min</span></span>' +
+        '<span class="row-sub">' + d.goal + '</span><span class="drill-nums"><span><b>' + Math.round(a('mpm')) + '</b> m per min</span><span><b>' + a('adMin').toFixed(1) + '</b> acc + dec per min</span><span><b>' + Math.round(a('above')) + '</b> m above 19.8 km/h</span><span><b>' + Math.round(a('cod')) + '</b> changes of direction</span></span><span class="link drill-go">View drill breakdown<i class="ph ph-arrow-down"></i></span></a>';
     }).join('');
+  }
+  function renderSeg() {
     $('drillSeg').innerHTML = [{ id: 'all', name: 'Whole session' }].concat(B.drills).map(function (d) { return '<button class="tab' + (d.id === cur ? ' active' : '') + '" type="button" data-drill="' + d.id + '" aria-pressed="' + (d.id === cur) + '">' + d.name + '</button>'; }).join('');
   }
 
@@ -39,9 +43,8 @@
     ].map(function (k) { return '<div class="kpi"><div class="kpi-num">' + k.n + '</div><div class="kpi-label">' + k.label + '</div><div class="kpi-sub">' + k.sub + '</div></div>'; }).join('');
   }
 
-  /* ---- whole session only: the players who moved from their own normal, and how hard each drill was ---- */
+  /* ---- overview: the players who moved from their own normal, and how hard each drill was ---- */
   function renderLook() {
-    var on = cur === 'all'; $('lookSec').hidden = !on; $('matchSec').hidden = !on; if (!on) return;
     var L = B.players.map(A.of).filter(function (x) { return x.status !== 'normal'; }).sort(function (a, b) { return B.RANK[b.status] - B.RANK[a.status]; });
     var fact = function (k, was, now, hot) { return '<div class="lk-fact"><span class="soft">' + k + '</span><span class="lk-num">' + (was ? '<span class="soft">' + was + ' →</span> ' : '') + '<b' + (hot ? ' class="mr-out"' : '') + '>' + now + '</b></span></div>'; };
     $('look').innerHTML = L.map(function (x) {
@@ -122,11 +125,31 @@
     var on = St.has(cur); ['storySetup', 'storyVideo', 'storyEffort'].forEach(function (id) { $(id).hidden = !on; });
     $('storySetup').innerHTML = on ? St.setup(cur) : ''; $('storyVideo').innerHTML = on ? St.video(cur) : ''; $('storyEffort').innerHTML = on ? St.effort(cur) : ''; $('storyChange').hidden = !on; $('storyChange').innerHTML = on ? St.change(cur) : ''; if (on) story.reset();
   }
-  function render() { renderDrills(); renderLook(); renderStory(); renderKpis(); renderHighs(); renderTable(); }
+  function render() { renderSeg(); renderStory(); renderKpis(); renderHighs(); renderTable(); }
   function keep() { var q = (cur === 'all' ? '' : '&drill=' + cur) + (show === 'load' ? '' : '&show=' + show); history.replaceState(null, '', 'index.html' + (q ? '?' + q.slice(1) : '')); }
-  function pick(id) { cur = id; sort = null; keep(); render(); }
-  $('drillCards').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b) pick(b.dataset.drill === cur ? 'all' : b.dataset.drill); });
-  $('drillSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b) pick(b.dataset.drill); });
+  function choose(id) { cur = id; sort = null; keep(); render(); }
+  function focusSeg() { $('drillSeg').querySelector('.active').focus({ preventScroll: true }); }
+  /* Switching inside the breakdown: the selector does not move, and the part being read (say, the squad table)
+     stays under it although every drill has a different length. A part the new drill lacks gives way to the next one. */
+  function pick(id) {
+    var bar = $('breakBar'), parts = [].slice.call(document.querySelectorAll('#breakdown [data-part]')), y = window.scrollY, top = function (el) { return el.getBoundingClientRect().top; };
+    var line = bar.getBoundingClientRect().bottom, pinned = top(bar) < 1, at = -1, off = 0;
+    if (pinned) { parts.forEach(function (p, i) { if (!p.hidden && (at < 0 || top(p) <= line + 48)) at = i; }); off = top(parts[at]) - line; }
+    choose(id); focusSeg();
+    if (pinned) {
+      while (parts[at].hidden) { at++; off = 0; }
+      if (-off > parts[at].offsetHeight - 120) off = 0;                                   // read further down than this drill's part goes: start at its top
+      y = window.scrollY + top(parts[at]) - line - off;
+    }
+    window.scrollTo({ top: y, behavior: 'instant' });
+  }
+  /* from a drill card: choose the drill, then go down to the breakdown */
+  function open(id) {
+    choose(id); focusSeg();
+    $('breakdown').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+  $('drillCards').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(b.dataset.drill); } });
+  $('drillSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b && b.dataset.drill !== cur) pick(b.dataset.drill); });
   $('showSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-show]'); if (b) { show = b.dataset.show; sort = null; keep(); renderTable(); } });
   $('roleChips').addEventListener('click', function (e) { var b = e.target.closest('[data-role]'); if (b) { role = b.dataset.role; renderTable(); } });
   function sortBy(e) { var th = e.target.closest('th[data-c]'); if (!th) return; var c = +th.dataset.c; sort = sort && sort.c === c ? { c: c, d: -sort.d } : { c: c, d: c < 0 ? 1 : -1 }; renderTable(); }
@@ -135,7 +158,7 @@
   function go(e) { var tr = e.target.closest('tr[data-href]'); if (tr) location.href = tr.dataset.href; }
   $('squadBody').addEventListener('click', go);
   $('squadBody').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); });
-  render();
+  renderDrills(); renderLook(); render();
   if (St.has(cur) && was.moment !== null && was.moment !== undefined) story.show(was.moment);
   U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null }; });
   U.settle(place);
