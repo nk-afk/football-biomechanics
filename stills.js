@@ -4,10 +4,9 @@
    BioStills.cover(drillId)   the picture of the whole drill
    BioStills.of(area, e)      the picture for one rep: e.drill and e.what (data.js) decide, so a counterpress always
                               looks like a counterpress and 10v10 never borrows a picture from 11v11.
-   BioStills.close(area, e)   one player up close, for Biomechanics: { src, flip }. flip mirrors it, so the planted (or
-                              striking) leg is the one the page says
+   BioStills.close(area, e, moment, view, key)   one player up close, for Biomechanics: { name, src, flip }. flip mirrors it, so the
+                              planted (or striking) leg is the one the page says. posed.js draws the joints and the angle on it
    BioStills.html(o)          the large version: { src, alt, time }. Nothing plays: the play mark is not a button.
-                              { src, alt, tag, flip } without a time: a close-up, no play mark
    The pictures show the kind of drill, never a named player. They live in media/, named by drill.
    To change one, replace the file or its name here: every page follows.
    ============================================================================ */
@@ -27,22 +26,39 @@ window.BioStills = (function () {
     var m = ACTION[e.drill.id], n = m[area + ':' + e.what] || m[e.what];
     return !n ? cover(e.drill.id) : url(typeof n === 'string' ? n : n[e.i % n.length]);
   }
-  /* [picture, the leg it shows]: planted for a cut or a stop, striking for a pass or a shot. No leg = both feet, or it does not matter.
-     By drill, then by action where a drill has two */
+  /* Up close, one picture per moment (moments.js), by kind of rep and then by drill, or by action where a drill has two. The
+     players in a row wear the same kit. side: the same moment seen from the side. other: a second picture of it, for two cuts side by side */
   var CLOSE = {
-    cut: { D1: ['cut-d1', 'L'], D2: ['cut-d2', 'L'], D3: ['cut-d3', 'L'], D4: ['cut-d4', 'R'], 'Build-up support': ['cut-d3-b', 'R'], 'Counterattack run': ['cut-d3-b', 'R'] },
-    decel: { D1: ['decel-d1'], D2: ['decel-d2', 'R'], D3: ['decel-d3'], D4: ['decel-d4'], 'Recovery run': ['cut-d3', 'L'] },
-    landing: { D1: ['landing-d1'] },
-    running: { D1: ['running-d1'], D2: ['running-d2'], D3: ['running-d3'], D4: ['running-d4'] },
-    strike: { D1: ['strike-d1', 'R'], D4: ['strike-d4', 'R'], 'Shot': ['strike-d4-b', 'R'] }
+    cut: {
+      D1: { app: 'red-run-2', plant: 'red-turn', deep: 'red-crouch', exit: 'red-away', side: 'red-side' },
+      D2: { app: 'blue-run', plant: 'blue-plant', deep: 'blue-bend', exit: 'blue-away', side: 'blue-side' },
+      D3: { app: 'red-run', plant: 'red-plant', deep: 'red-crouch', exit: 'red-turn', side: 'red-side', other: 'red-crouch' },
+      D4: { app: 'blue-run-2', plant: 'blue-plant-2', deep: 'blue-bend-2', exit: 'blue-away-2', side: 'blue-side-2' }
+    },
+    decel: {
+      D1: { app: 'red-away', plant: 'red-crouch-2', deep: 'red-crouch', exit: 'red-stopped' },
+      D2: { app: 'blue-run-2', plant: 'blue-brake', deep: 'blue-bend', exit: 'blue-stopped' },
+      D3: { app: 'red-run-2', plant: 'red-crouch-2', deep: 'red-crouch', exit: 'red-stopped' },
+      D4: { app: 'blue-run-4', plant: 'blue-crouch-2', deep: 'blue-bend', exit: 'blue-stopped-2' },
+      'Recovery run': { app: 'red-run', plant: 'red-plant', deep: 'red-crouch', exit: 'red-stopped' }
+    },
+    landing: { D1: { air: 'blue-hop', contact: 'blue-crouch-2', up: 'blue-standing' } },
+    strike: {
+      D1: { app: 'blue-bend-2', support: 'blue-bend', contact: 'blue-pass', through: 'blue-follow' },
+      D4: { app: 'red-turn', support: 'red-backswing', contact: 'red-shot', through: 'red-follow-2' },
+      'Shot': { app: 'red-run', support: 'red-backswing', contact: 'red-shot', through: 'red-follow' }
+    },
+    running: { D1: { run: 'blue-sprint-2' }, D2: { run: 'blue-run' }, D3: { run: 'red-run' }, D4: { run: 'blue-away-2' } }
   };
-  function close(area, e) {
-    var c = CLOSE[area][e.what] || CLOSE[area][e.drill.id]; if (!c) return { src: of(area, e), flip: false };
-    return { src: url('close/' + c[0]), flip: !!c[1] && !!e.foot && !e.both && c[1] !== e.foot };
+  /* Where a measure is drawn, the picture was chosen so that its real angle is near the numbers in that drill.
+     The leg each picture plants. A rep on the other leg shows the picture mirrored; both feet down = no entry. Strikes are all right-footed */
+  var LEG = { 'red-plant': 'L', 'red-turn': 'L', 'red-side': 'L', 'red-crouch': 'L', 'blue-plant': 'L', 'blue-plant-2': 'L', 'blue-side': 'L', 'blue-side-2': 'R' };
+  function close(area, e, moment, view, key) {
+    var S = CLOSE[area][e.what] || CLOSE[area][e.drill.id], side = moment === 'plant' && view === 'side' && S.side, other = moment === 'other' && (S.other || S.plant), name = side || other || S[moment];
+    var leg = area === 'strike' ? 'R' : area === 'landing' || area === 'running' ? null : LEG[side || other || S.plant];
+    if (area === 'landing') return { name: name, src: url('close/' + name), flip: !!key && key.slice(-1) === 'L' };     // the marked knee is the one that comes in
+    return { name: name, src: url('close/' + name), flip: !!leg && leg !== e.foot };
   }
-  function html(o) {
-    return '<div class="still"><img src="' + o.src + '" alt="' + o.alt + '"' + (o.flip ? ' class="flip"' : '') + '>' + (o.tag ? '<span class="rp-tag on-video">' + o.tag + '</span>' : '') +
-      (o.time ? '<span class="still-play" aria-hidden="true"></span><span class="clip-dur">' + o.time + '</span>' : '') + '</div>';
-  }
+  function html(o) { return '<div class="still"><img src="' + o.src + '" alt="' + o.alt + '"><span class="still-play" aria-hidden="true"></span><span class="clip-dur">' + o.time + '</span></div>'; }
   return { cover: cover, of: of, close: close, CLOSE: CLOSE, html: html, ACTION: ACTION };
 })();

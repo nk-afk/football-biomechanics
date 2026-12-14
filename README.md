@@ -9,4 +9,4 @@ Single reps (one cut, one stop) are simulated in `data.js` so there is something
 
 Every drill and clip card shows a still from `media/`, chosen by drill and by action in `stills.js`. Nothing plays. To change a picture, replace the file or its name there and every page follows. 11v11 also has key moments, live play against stoppages, and a comparison with a match.
 
-Biomechanics opens on a close-up from `media/close/`, chosen by movement and drill and mirrored when the rep was on the other leg. Angles are only ever drawn on the figure (Side-on, Front-on), so they always match the numbers beside it.
+Biomechanics shows the player up close at each key moment, with the body lines and one angle drawn on (`posed.js`). Pictures are in `media/close/`, chosen by movement and drill in `stills.js`; the joints on each are in `poses.js`. To add one: crop it to 1280 x 720, run `tools/joints.swift` on it, and add its line. The number drawn is always the rep's own, so pick a picture whose real angle is close.

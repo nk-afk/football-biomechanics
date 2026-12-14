@@ -1,7 +1,7 @@
 /* Player view · football. Same page as cricket: the video of one rep → that rep in numbers → the
    section behind it. Tabs: Movement & load · Drills · Biomechanics · Gym · Over time · Profile. */
 (function () {
-  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, C = window.BioClip, Fd = window.BioFindings;
+  var F = MeridianFormat, B = window.BIO, S = B.session, U = window.BioUI, Fd = window.BioFindings;
   var val = U.val, signed = U.signed, GROUPS = ['running', 'drills', 'biomech', 'gym', 'time'];
 
   var params = new URLSearchParams(location.search), order = B.players;
@@ -40,7 +40,7 @@
     view = v; renderFocus(v === 'profile' ? 'profile' : group);
     vProfile.hidden = v !== 'profile'; vSession.hidden = v !== 'session';
     [].forEach.call(viewSeg.children, function (b) { var on = b.dataset.view === v && (v === 'profile' || b.dataset.group === group); b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
-    if (v === 'profile') { hero && hero.pause(); history.replaceState(null, '', U.playerUrl(pl.id) + '&view=profile'); }
+    if (v === 'profile') { history.replaceState(null, '', U.playerUrl(pl.id) + '&view=profile'); }
     else if (hero) renderAll();
     if (!keepScroll) window.scrollTo(0, 0);
   }
@@ -54,14 +54,14 @@
   function renderGroup() {
     var area = hero.state.area, kind = B.KIND_LABEL[pl.role], foot = meta().foot, rows = B.measures[area].map(function (d) { var g = d.sided ? foot : null; return { def: d, leg: g, items: B.groupOf(pl, area, d.key, g), me: pl.id }; });
     document.getElementById('groupTitle').textContent = 'Against the other ' + kind;
-    document.getElementById('groupNote').textContent = B.areas[area].label + ' · session averages · filled dot: ' + pl.name + ' · select a measure to see it on the figure';
+    document.getElementById('groupNote').textContent = B.areas[area].label + ' · session averages · filled dot: ' + pl.name + ' · select a measure to see it on the picture';
     document.getElementById('groupCard').innerHTML = window.BioCharts.group({ rows: rows });
   }
   groupSec.addEventListener('click', function (e) { var k = e.target.closest('[data-key]'); if (k && B.has(meta().vals[k.dataset.key])) { hero.select(k.dataset.key); toHero(); } });
   function heroOn() { return group === 'biomech'; }
   function setGroup(g) {
     group = g; sections = inGroup(g); if (groupOf(current.id) !== g) current = openerOf(g);
-    heroSec.hidden = !heroOn(); groupSec.hidden = !heroOn(); if (!heroOn() && typeof hero !== 'undefined' && hero) hero.pause();
+    heroSec.hidden = !heroOn(); groupSec.hidden = !heroOn();
     renderFocus(view === 'profile' ? 'profile' : g);
   }
   setGroup(group || groupOf(current.id));
@@ -70,7 +70,7 @@
 
   var heroEl = document.getElementById('hero'), kinoEl = document.getElementById('kino');
   var hero = BioReplay.create(heroEl, {
-    pl: pl, area: start.area, i: start.i, key: start.key, pic: true, figure: params.get('fig') === '1',                 // opens on the picture; "See the angles" asks for the figure
+    pl: pl, area: start.area, i: start.i, key: start.key,
     onChange: function () { if (hero) renderAll(); },
     onMoment: function (m) { if (hero) { markRow(); BioKino.mark(kinoEl, m.key); } }
   });
@@ -130,7 +130,6 @@
         s.tab + (s.level !== 'normal' ? ' <span class="tab-dot ' + s.level + '"></span>' : '') + '</button>';
     }).join('');
     sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span });
-    C.mount(sectionEl); window.BioCompare.mount(sectionEl);
   }
 
   function renderAll() {
@@ -153,7 +152,7 @@
   momRows.addEventListener('click', function (e) { var b = e.target.closest('[data-key]'); if (b) hero.select(b.dataset.key); });
   tabs.addEventListener('click', function (e) { var t = e.target.closest('[data-section]'); if (t) openSection(t.dataset.section, heroOn()); });
 
-  /* ---- A clip, larger: on Biomechanics it plays in the replay above; elsewhere it opens in a dialog.
+  /* ---- A clip, larger: on Biomechanics it opens in the large picture above; elsewhere in a dialog.
      A picture opens as a picture, with the way to its angles underneath ---- */
   var dlg = document.getElementById('clipDlg'), dlgHost = document.getElementById('clipHost'), popup = null;
   function repLabel(area, i) { var e = B.eventsOf(pl, area)[i]; return F.join(pl.name, e.drill.name, e.what); }
@@ -163,13 +162,12 @@
     popup = BioReplay.create(dlgHost, { pl: pl, area: spec.area, i: spec.i, key: spec.key,
       onChange: function () { if (popup) document.getElementById('clipDlgTitle').textContent = repLabel(popup.state.area, popup.state.i); } });
     MeridianDialog.open(dlg);
-    var v = dlgHost.querySelector('video'); if (v) v.play().catch(function () {});
   }
   function openStill(spec) {
     var e = B.eventsOf(pl, spec.area)[spec.i]; popup = null;
     document.getElementById('clipDlgTitle').textContent = repLabel(spec.area, spec.i);
     dlgHost.innerHTML = window.BioStills.html({ src: window.BioStills.of(spec.area, e), alt: e.what, time: e.time }) +
-      (e.measured && sec(spec.area) ? '<div class="still-foot"><span class="soft">' + e.time + ' into the drill</span><a class="btn sm primary" href="' + U.repUrl(pl.id, spec.area, spec.i, spec.key) + '&fig=1">See the angles</a></div>' : '');
+      (e.measured && sec(spec.area) ? '<div class="still-foot"><span class="soft">' + e.time + ' into the drill</span><a class="btn sm primary" href="' + U.repUrl(pl.id, spec.area, spec.i, spec.key)+ '">See the angles</a></div>' : '');
     MeridianDialog.open(dlg);
   }
   dlg.addEventListener('close', function () { dlgHost.innerHTML = ''; popup = null; });
@@ -203,13 +201,13 @@
     if (k && B.DEF[k.dataset.key]) {
       var d = B.DEF[k.dataset.key], leg = k.dataset.leg || null, only = current.id.indexOf('drill-') === 0 ? B.DRILL[current.id.slice(6)] : null;
       if (heroOn() && d.area === hero.state.area && B.has(meta().vals[d.key]) && (!leg || meta().foot === leg)) { hero.select(d.key); toHero(); }
-      else { var rep = Fd.furthest(pl, d.key, { drill: only, leg: leg }); if (rep) show({ area: d.area, i: rep.i, key: d.key, figure: true }); }
+      else { var rep = Fd.furthest(pl, d.key, { drill: only, leg: leg }); if (rep) show({ area: d.area, i: rep.i, key: d.key }); }
       return;
     }
     var b = e.target.closest('[data-i]');
     if (b) {
       var i = +b.dataset.i;
-      if (b.dataset.area) { show({ area: b.dataset.area, i: i, key: b.dataset.m, figure: true }); return; }
+      if (b.dataset.area) { show({ area: b.dataset.area, i: i, key: b.dataset.m }); return; }
       if (heroOn() && current.area === hero.state.area) { hero.go(i); toHero(); }
       else show({ area: current.area, i: i, key: current.lead.def.key });
     }

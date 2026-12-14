@@ -176,41 +176,13 @@
    a stick figure from measures; with footage it sits on top of the <video>.
    Bones in text colour, far limbs faint, the selected measure in accent,
    the player's usual pose as a dashed ghost, labels as elevated pills.     */
-.rp-slot .cp-big{display:none}          /* the bar's play button is enough; keep the figure or bowler clear */
-.rp-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.rp-bone{fill:none;stroke:var(--text);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.rp-bone.rp-far{stroke:var(--text-faint)}
-.rp-bone.rp-hl{stroke:var(--accent)}
-.rp-bone.rp-bat{stroke:var(--text-muted);stroke-width:6}
-.rp-bone.rp-bat.rp-hl{stroke:var(--accent)}
-.rp-headc{fill:var(--bg-page)}
-.rp-bone.rp-ghost{stroke:var(--text-soft);stroke-width:2;stroke-dasharray:4 5;opacity:.75}
-.rp-ghost.rp-headc{fill:none}
-.rp-joint{fill:var(--bg-page);stroke:var(--text);stroke-width:1.5}
-.rp-ground{stroke:var(--border);stroke-width:1}
 .rp-crease{stroke:var(--text-faint);stroke-width:2}
-.rp-arc{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round}
-.rp-guide{stroke:var(--text-soft);stroke-width:1.2;stroke-dasharray:3 4}
-.rp-label rect{fill:var(--bg-elevated);stroke:var(--accent);stroke-width:1}
-.rp-label.outside rect{stroke:var(--status-review)}
-.rp-lt{fill:var(--text-strong);font-family:var(--font);font-size:var(--text-xs);font-weight:var(--weight-semibold)}
-.rp-ls{fill:var(--text-muted);font-family:var(--font);font-size:var(--text-eyebrow)}
-.rp-dial{fill:color-mix(in srgb,var(--bg-page) 70%,transparent);stroke:var(--border)}
-.rp-dial-t,.rp-dial-k,.rp-lane-k{fill:var(--text-soft);font-family:var(--font);font-size:var(--text-eyebrow)}
-.rp-dial-hip{stroke:var(--text-muted);stroke-width:3;stroke-linecap:round}
-.rp-dial-sh{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
-.rp-lane{stroke:var(--track);stroke-width:4;stroke-linecap:round}
-.rp-lane-on{stroke:var(--text-muted);stroke-width:4;stroke-linecap:round}
-.rp-lane-on.rp-hl{stroke:var(--accent)}
-.rp-lane-now{stroke:var(--accent);stroke-width:1.5}
 .rp-tag{position:absolute;top:var(--space-3);left:var(--space-3);font-size:var(--text-eyebrow);font-weight:var(--weight-semibold);
   letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--text-soft)}
 .rp-hint{position:absolute;left:50%;bottom:var(--space-3);transform:translateX(-50%);display:inline-flex;align-items:center;gap:var(--tight-gap);
   height:var(--control-h-xs);padding:0 var(--space-3);border:1px solid var(--border);border-radius:var(--radius-pill);
   background:var(--bg-elevated);color:var(--text);font-family:var(--font);font-size:var(--text-xs);cursor:pointer;white-space:nowrap;
   transition:background var(--dur-fast) var(--ease)}
-.rp-hint:hover{background:var(--state-hover)}
-.rp-hint:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .rp-tag.on-video{padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);color:var(--text);
   background:color-mix(in srgb,var(--bg-page) 72%,transparent)}
 /* NEW COMPONENT — propose for the design system: source note under a video (where the footage comes from, what it stands for) */
@@ -538,8 +510,6 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .kino-ph.active{background:var(--state-selected)}                /* selected = the grey fill, never blue */
 .kino-img{display:block;aspect-ratio:4/5;border-radius:var(--radius-sm);overflow:hidden;background:var(--bg-page)}
 .kino-img img{display:block;width:100%;height:100%;object-fit:cover}
-.kino-fig{position:relative;display:block;aspect-ratio:4/3;border-radius:var(--radius-sm);background:var(--bg-page);overflow:hidden}
-.kino-fig .rp-bone{stroke-width:5}
 .kino-cap{display:flex;flex-direction:column;gap:var(--space-1)}
 .kino-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-2)}
 .kino-name{font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text)}
@@ -643,24 +613,12 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 /* real footage in a clip thumbnail (clips/footage.js, local only) */
 .clip-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 [data-still] .clip-dur{color:var(--text)}
-.clip-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--bg-page)}
 
 /* ---- Angles on the frames: one measure drawn on each real still ---------------------------- */
 .kino-ph{cursor:default}
 .kino-hit{appearance:none;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;cursor:pointer;display:block;width:100%;border-radius:var(--radius-sm)}
 .kino-hit:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .kino-img{position:relative}
-.kino-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.kino-ov .ov-bone{stroke:rgba(255,255,255,.45);stroke-width:3.5;stroke-linecap:round}
-.kino-ov .ov-line{stroke:var(--series-blue);stroke-width:7;stroke-linecap:round}
-.kino-ov .ov-line.hip{stroke:var(--series-amber)}
-.kino-ov .ov-ref{stroke:#fff;stroke-width:3;stroke-dasharray:9 7;opacity:.8}
-.kino-ov .ov-arc{fill:none;stroke:#fff;stroke-width:4.5}
-.kino-ov .ov-joint{fill:#fff;stroke:var(--series-blue);stroke-width:3}
-.kino-ov .ov-tag rect{fill:rgba(10,10,10,.82)}
-.kino-ov .ov-tag text{fill:#fff;font:700 22px var(--font);font-variant-numeric:tabular-nums}
-.kino-ov .ov-key{fill:#fff;font:600 18px var(--font);paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:4px}
-.kino-nopose{position:absolute;left:6px;right:6px;bottom:6px;font-size:var(--text-xs);color:var(--text);background:rgba(10,10,10,.75);border-radius:6px;padding:4px 8px}
 .kino-m.pick{cursor:pointer;border-radius:6px;margin:0 -6px;padding:3px 6px}
 .kino-m.pick:hover,.kino-m.pick.on{background:var(--bg-hover)}                    /* sits inside a selected tile, so it needs the lighter grey */
 .kino-m.pick:focus-visible{outline:none;box-shadow:var(--focus-ring)}
@@ -841,7 +799,17 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 /* NEW COMPONENT: still (.still) — a drill or an action as a picture. The play mark is a sign, not a button */
 .still{position:relative;aspect-ratio:16/9;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-page)}
 .still img{display:block;width:100%;height:100%;object-fit:cover}
-img.flip{transform:scaleX(-1)}
+/* NEW COMPONENT: a player up close with the body lines and one measure drawn on (.posed) */
+.posed{display:block;width:100%;height:100%}
+.posed :is(line,path){fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.ps-bone{stroke:rgba(255,255,255,.55);stroke-width:2}
+.ps-line{stroke:var(--series-blue);stroke-width:4}
+.ps-ref{stroke:#fff;stroke-width:2;stroke-dasharray:6 6}
+.ps-arc{stroke:#fff;stroke-width:2.5}
+.ps-joint{fill:#fff;stroke:var(--series-blue);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.ps-tag rect{fill:rgba(10,10,10,.82)}
+.ps-tag text{fill:#fff;font-family:var(--font);font-weight:700;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.rp-marks{margin-left:auto}
 .still-play{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
 .still-play::before{content:"";width:20px;height:22px;margin-left:4px;background:#0A0A0A;clip-path:polygon(0 0,100% 50%,0 100%)}
 .still .clip-dur{right:var(--space-3);bottom:var(--space-3);color:var(--text)}
@@ -877,12 +845,10 @@ img.flip{transform:scaleX(-1)}
 .cmp-stage:hover{box-shadow:inset 0 0 0 1px var(--border)}
 .cmp-stage:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .cmp-stage svg{width:100%;height:100%;display:block}
-.cmp-tag{position:absolute;left:var(--space-3);top:var(--space-3);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text-muted)}
 .cmp-cap>div{display:flex;align-items:baseline;gap:var(--space-2)}
 .cmp-cap .row-sub{display:block;margin-top:2px}
 .cmp-num{font-size:var(--text-2xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
 .cmp-num.mr-out{color:var(--status-review)}
-.cmp-bar{margin-top:var(--space-3)}
 /* ---- Change from normal, one line per player (.dv-*) ---- */
 #storyChange[hidden]{display:none}
 .dv-say{margin:0;font-size:var(--text-md);color:var(--text)}
