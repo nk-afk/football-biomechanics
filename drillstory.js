@@ -70,7 +70,7 @@ window.BioStory = (function () {
         '<div class="lp-move"><span>Movement rate · m/min</span><div class="lp-track"><span class="run" style="left:' + at(t.stoppedRate) + ';right:' + at(120 - t.liveRate) + '"></span><span class="whole" style="left:' + at(whole) + '"><em>Whole drill · ' + Math.round(whole) + '</em></span>' +
           '<span class="pt stop" style="left:' + at(t.stoppedRate) + '"><em>Stopped · ' + t.stoppedRate + '</em></span><span class="pt live" style="left:' + at(t.liveRate) + '"><em>Live · ' + t.liveRate + '</em></span></div></div>' +
         '<div class="lp-foot"><b>' + t.stops + ' coach stops</b><span>Longest coach stop · ' + t.longest + ' s</span></div></div>' +
-      '<div class="card span-6 stack"><span class="eyebrow">Against a match, per minute</span>' +
+      '<div class="card span-6 stack lp-beside"><h4 class="po-q">Against a match, per minute</h4>' +
         C.matchRows([{ label: 'Distance', v: pct('distance', 'refMpm') }, { label: 'High-speed running', v: pct('above', 'refHs') }, { label: 'Accelerations + decelerations', v: pct('ad', 'refAd') }]) +
         '<p class="chart-note">The line is 100%: what the squad does in a match over the same time.</p></div>';
   }
