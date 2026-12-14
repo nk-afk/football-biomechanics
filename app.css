@@ -761,9 +761,25 @@ a.drill-card{text-decoration:none}
 .mv-shot{appearance:none;width:100%;padding:0;border:0;cursor:pointer}
 .mv-shot:hover .clip-play{background:rgba(17,24,39,.72)}
 .mv-shot:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.mv-say p{margin:0;font-size:var(--text-lg);font-weight:var(--weight-semibold);line-height:var(--leading-snug);color:var(--text)}
-.mv-say p.row-sub{margin-top:var(--space-1);font-size:var(--text-base);font-weight:var(--weight-regular);color:var(--text-muted)}
-.mv-card .rpt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.mv-say{margin:0;font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
+/* left leg / right leg (.lg): grey, or the player's status colour on the leg that does more than normal */
+.lg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--grid-gap)}
+.lg{--lg:#7C7C85;display:flex;align-items:center;gap:var(--space-8);padding:var(--space-5) var(--space-8);border-radius:var(--radius-md);background:var(--bg-page)}
+.lg.out{--lg:var(--status-review)}
+.lg.rtp{--lg:var(--status-partial)}
+.lg.out,.lg.rtp{background:color-mix(in srgb,var(--lg) 10%,var(--bg-surface))}
+.lg-foot{flex:none;width:66px;height:154px;fill:var(--lg)}
+.lg-foot.right{transform:scaleX(-1)}
+.lg-foot circle{fill:color-mix(in srgb,#000 38%,var(--lg))}
+.lg > div{display:flex;flex-direction:column;min-width:0}
+.lg-name{font-size:var(--text-md);font-weight:var(--weight-semibold);color:var(--text)}
+.lg-num{margin:var(--space-2) 0 var(--space-3);font-size:56px;font-weight:var(--weight-bold);line-height:1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.lg-norm,.lg-gap{font-size:var(--text-base);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.lg-gap{margin-top:var(--space-1)}
+.lg.out .lg-gap,.lg.rtp .lg-gap{font-weight:var(--weight-semibold);color:var(--lg)}
+.mv-card .rpt-kpis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}
+.mv-card .kpi-label{font-size:var(--text-base);letter-spacing:0;text-transform:none;color:var(--text)}
+.mv-card .kpi-sub{font-size:var(--text-sm)}
 .mv-card .kpi{padding:0 var(--space-5);border-left:1px solid var(--separator)}
 .mv-card .kpi:first-child{padding-left:0;border-left:0}
 .mv-card .kpi-num{font-size:var(--text-3xl)}
@@ -893,6 +909,7 @@ a.icon-btn{text-decoration:none}
 .rpt-table tbody tr.is-open{background:var(--state-selected)}
 .rpt-table tr[data-ex]:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
+.kpi .kpi-num.mr-good{color:var(--status-plan)}
 .ph-title .badge{vertical-align:middle;margin-left:var(--space-2)}
 .squad-foot td{color:var(--text-soft);border-top:1px solid var(--separator)}
 .cell-player .badge{margin-left:var(--space-2)}
