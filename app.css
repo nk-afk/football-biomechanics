@@ -980,6 +980,61 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 @container (max-width:330px){.mb-axis i.end{display:none}}                  /* no room beside 100% */
 .match-say{margin:var(--grid-gap) 0 0;padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg);background:var(--bg-surface);font-size:var(--text-base);color:var(--text)}
 
+/* Performance breakdown: whole session = averages (a third) beside the highs and lows (two thirds) */
+.break-main > #highsPart,.break-main + .page-section{margin-top:var(--group-gap)}
+.break-main.side{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:var(--grid-gap)}
+.break-main.side > .sec-head{grid-column:1 / -1;margin-bottom:var(--space-5)}
+.break-main.side > #highsPart{margin-top:0;display:flex;flex-direction:column}
+.break-main.side #sumPart,.break-main.side #averages{display:flex;flex-direction:column}
+.break-main.side #averages{flex:1}
+.break-main.side #highsPart .sec-title,.sub-title{margin:0;font-size:var(--text-md);font-weight:var(--weight-bold);line-height:1.5;color:var(--text)}
+.break-main.side #highsPart .sec-head,.sub-title{margin-bottom:var(--space-3)}
+#averages[hidden]{display:none}
+
+/* NEW COMPONENT: averages card (.av-*) — propose for the design system */
+.av-card{display:flex;flex-direction:column;padding:var(--space-5)}
+.av-card:not(.av-peak){flex:1}
+.av-k,.av-note{font-size:var(--text-sm);color:var(--text-muted)}
+.av-note{font-size:var(--text-xs)}
+.av-card small{margin-left:var(--space-2);font-size:var(--text-xs);font-weight:var(--weight-medium);color:var(--text-soft)}
+.av-big{margin-top:var(--space-2);font-size:40px;font-weight:var(--weight-bold);line-height:1.1;letter-spacing:-.01em;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.av-mid{margin:var(--space-2) 0;font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:1.1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.av-of{margin-top:var(--space-2);font-size:var(--text-md);font-weight:var(--weight-semibold);color:var(--text)}
+.av-bar{display:flex;justify-content:flex-end;height:8px;margin:var(--space-4) 0 var(--space-2);border-radius:4px;background:var(--track);overflow:hidden}
+.av-bar span{min-width:6px;border-radius:4px;background:var(--series-blue)}
+.av-rows{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:var(--space-5);margin-top:var(--space-5);padding:var(--space-5) 0;border-top:1px solid var(--separator)}
+.av-row{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;font-size:var(--text-sm);color:var(--text-muted)}
+.av-row b{font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:1.1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.av-row small{display:block;margin:2px 0 0}
+.av-most{font-size:var(--text-xs);color:var(--text-muted)}
+.av-peak{margin-top:var(--grid-gap)}
+
+/* NEW COMPONENT: range card (.rg-*) — propose for the design system -------
+   The lowest and highest player of one measure on a shared line. The name of
+   each end is a link to that player, or to the rep itself.                */
+.rg{display:flex;flex-direction:column;padding:var(--space-5)}
+.rg-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
+.rg-head .row-title{font-size:var(--text-lg)}
+.rg-ends{display:flex;justify-content:space-between;gap:var(--space-4)}
+.rg-end{display:flex;flex-direction:column;gap:2px;min-width:0;margin:calc(-1 * var(--space-2));padding:var(--space-2);border-radius:var(--radius-sm);text-decoration:none;color:inherit}
+.rg-end.r{text-align:right}
+.rg-end:hover{background:var(--state-hover-subtle)}
+.rg-end:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.rg-word{font-size:var(--text-xs);color:var(--text-muted)}
+.rg-end b{font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:1.25;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.rg-who{font-size:var(--text-sm);color:var(--text-muted)}
+.rg-who > span{display:block}
+.rg-line{position:relative;height:16px;margin-top:var(--space-4)}
+.rg-line::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:var(--track)}
+.rg-line span{position:absolute;top:5px;height:6px;background:var(--series-blue)}
+.rg-line span::before,.rg-line span::after{content:"";position:absolute;top:-5px;width:2px;height:16px;border-radius:1px;background:var(--text-strong)}
+.rg-line span::before{left:-1px}.rg-line span::after{right:-1px}
+.rg-ticks{display:flex;justify-content:space-between;margin-top:var(--space-1)}
+.rg-ticks i{flex:1;font-style:normal;font-size:var(--text-eyebrow);color:var(--text-faint);text-align:center;font-variant-numeric:tabular-nums}
+.rg-ticks i:first-child{text-align:left}.rg-ticks i:last-child{text-align:right}
+.rg-foot{display:flex;justify-content:space-between;gap:var(--space-4);margin-top:auto;padding-top:var(--space-3);font-size:var(--text-xs);color:var(--text-muted)}
+.rg-foot span:last-child{text-align:right}
+
 /* page title in the header row, on the same centre line as the logo beside it */
 .app-header.titled{justify-content:space-between;margin-top:calc((var(--sidebar-logo-h) - var(--header-h)) / 2);margin-bottom:0}
 .app-header.titled .ph-title{margin:0;font-size:var(--text-2xl);font-weight:var(--weight-bold);letter-spacing:-.01em;line-height:1.2;color:var(--text)}

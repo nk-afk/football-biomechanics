@@ -8,22 +8,22 @@
 <link rel="stylesheet" href="design-system/components.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=30">
+<link rel="stylesheet" href="app.css?v=33">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/table.js"></script>
 <script src="design-system/toast.js"></script>
 <script src="design-system/clip-player.js"></script>
 <script src="design-system/dropdown.js"></script>
-<script src="demo-data.js?v=30"></script>
-<script src="data.js?v=30"></script>
-<script src="common.js?v=30"></script>
-<script src="skeleton.js?v=30"></script>
-<script src="clips.js?v=30"></script>
-<script src="charts.js?v=30"></script>
-<script src="findings.js?v=30"></script>
-<script src="attention.js?v=30"></script>
-<script src="drillstory.js?v=30"></script>
+<script src="demo-data.js?v=33"></script>
+<script src="data.js?v=33"></script>
+<script src="common.js?v=33"></script>
+<script src="skeleton.js?v=33"></script>
+<script src="clips.js?v=33"></script>
+<script src="charts.js?v=33"></script>
+<script src="findings.js?v=33"></script>
+<script src="attention.js?v=33"></script>
+<script src="drillstory.js?v=33"></script>
 </head>
 <body>
 <div class="app">
@@ -68,21 +68,24 @@
 
     <!-- Performance breakdown: one selector, and everything inside this section follows it -->
     <section class="page-section breakdown" id="breakdown" aria-labelledby="breakTitle">
-      <div class="sec-head"><h2 class="break-title" id="breakTitle">Performance breakdown</h2><span class="soft">Choose the whole session or one drill. Everything below follows it</span></div>
-      <div class="break-bar" id="breakBar"><span class="soft" id="breakLabel">Showing</span><div class="segment" id="drillSeg" role="group" aria-labelledby="breakLabel"></div></div>
+      <div class="sec-head"><h2 class="break-title" id="breakTitle">Performance breakdown</h2></div>
+      <div class="break-bar" id="breakBar"><div class="segment" id="drillSeg" role="group" aria-label="Choose the whole session or one drill"></div></div>
 
-      <section class="page-section" data-part>
-        <div class="sec-head"><h3 class="sec-title" id="sumTitle"></h3><span class="soft" id="sumNote"></span></div>
-        <div id="storySetup"></div>
-        <div class="grid" id="storyVideo"></div>
-        <div class="kpis" id="kpis"></div>
-        <div class="grid" id="storyEffort"></div>
-      </section>
-
-      <section class="page-section" data-part>
-        <div class="sec-head"><h3 class="sec-title">Highs and lows</h3><span class="soft" id="highsNote"></span></div>
-        <div class="grid" id="highs"></div>
-      </section>
+      <!-- whole session: averages beside the highs and lows (.side). A drill: one under the other -->
+      <div class="break-main" id="breakMain">
+        <div class="sec-head" data-part><h3 class="sec-title" id="sumTitle"></h3><span class="soft" id="sumNote"></span></div>
+        <section data-part id="sumPart">
+          <div id="storySetup"></div>
+          <div class="grid" id="storyVideo"></div>
+          <div class="kpis" id="kpis"></div>
+          <div id="averages"></div>
+          <div class="grid" id="storyEffort"></div>
+        </section>
+        <section data-part id="highsPart">
+          <div class="sec-head"><h3 class="sec-title">Highs and lows</h3><span class="soft" id="highsNote"></span></div>
+          <div class="grid" id="highs"></div>
+        </section>
+      </div>
 
       <section class="page-section" id="storyChange" data-part hidden></section>
 
@@ -102,6 +105,6 @@
 </div>
 
 
-<script src="sessions.js?v=30"></script>
+<script src="sessions.js?v=33"></script>
 </body>
 </html>
