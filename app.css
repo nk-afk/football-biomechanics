@@ -856,14 +856,34 @@ a.drill-card{text-decoration:none}
 .ld-all[open]{padding-bottom:var(--space-5)}
 .ld-all .chart-note{margin:var(--space-3) var(--space-6) 0}
 /* NEW COMPONENT: All drills (.dr-*), from the user's own design (15 Dec) — propose for the design system: one highlight, then each drill's aim beside what the player did */
-.dr-page > .dr-note + .page-section{margin-top:var(--group-gap)}
-.dr-note{--dr:var(--text-strong);display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);padding:var(--space-5) var(--space-6)}
+.dr-notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:var(--grid-gap)}
+.dr-notes.one{grid-template-columns:minmax(0,1fr)}
+.dr-notes + .page-section{margin-top:var(--group-gap)}
+.dr-notes + .rpt{margin-top:var(--grid-gap)}
+.dr-note{--dr:var(--text-strong);display:flex;flex-direction:column;align-items:flex-start;padding:var(--space-5) var(--space-6)}
 .dr-note.out{--dr:var(--status-review)}
 .dr-note.rtp{--dr:var(--status-partial)}
-.dr-note h2{margin:var(--space-2) 0 var(--space-3);font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
-.dr-note p{margin:0;font-size:var(--text-base);color:var(--text-muted)}
-.dr-note p b{margin-right:var(--space-1);font-size:var(--text-3xl);font-weight:var(--weight-bold);line-height:1;color:var(--dr);font-variant-numeric:tabular-nums}
-.dr-note .btn{flex:none}
+.dr-note:is(.out,.rtp){flex-direction:row;align-items:stretch;justify-content:space-between;gap:var(--space-6);padding:var(--space-5) var(--space-5) var(--space-5) var(--space-6)}
+.dr-body > .eyebrow{color:var(--dr)}
+.dr-body{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.dr-note h2{margin:var(--space-2) 0 var(--space-3);font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
+.dr-fig{margin:0;font-size:var(--text-base);color:var(--text-muted)}
+.dr-fig b{margin-right:var(--space-1);font-size:var(--text-3xl);font-weight:var(--weight-bold);line-height:1;color:var(--dr);font-variant-numeric:tabular-nums}
+.dr-note > .btn{margin-top:auto}
+.dr-note > .dr-fig{margin-bottom:var(--space-5)}
+.dr-when{margin-top:var(--space-4)}
+.dr-when > div{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--space-2)}
+.dr-time{appearance:none;height:30px;padding:0 9px;border:1px solid var(--chip-border);border-radius:var(--radius-sm);background:none;font:inherit;font-size:var(--text-sm);color:var(--dr);cursor:pointer;font-variant-numeric:tabular-nums}
+.dr-time b{margin-right:6px;font-weight:var(--weight-semibold);color:var(--text)}
+.dr-time:hover,.dr-time.top{background:color-mix(in srgb,var(--dr) 14%,transparent);border-color:color-mix(in srgb,var(--dr) 45%,transparent)}
+.dr-time:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dr-body > .row-sub{margin:var(--space-3) 0 var(--space-4);line-height:var(--leading-normal)}
+.dr-go{display:flex;gap:var(--space-2);margin-top:auto}
+.dr-go .btn{text-decoration:none}
+.dr-pic{flex:none;align-self:center;width:min(42%,380px)}
+.dr-flag{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-1);font-weight:var(--weight-semibold);color:var(--status-review)}
+.dr-flag.rtp{color:var(--status-partial)}
+.dr-flag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .dr-list{padding:var(--space-3) var(--space-4)}
 .dr-head,.dr-row{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(var(--cols),minmax(0,1fr));column-gap:var(--space-6);padding:var(--space-4) var(--space-2)}
 .dr-head{padding-block:var(--space-2) var(--space-3);font-size:var(--text-xs);color:var(--text-soft)}

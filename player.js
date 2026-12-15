@@ -109,9 +109,9 @@
   /* ---- One headline above the tabs: Drills leads with its own number and its drill. ---- */
   function renderFocus(g) {
     var el = document.getElementById('focus'), m = B.movement(pl), o;
-    el.hidden = g !== 'drills' || !pl.gps || current.id === 'drills';   // All drills has its own highlight
+    el.hidden = g !== 'drills' || !pl.gps || current.id === 'drills' || !!Fd.notesOf(pl, B.DRILL[current.id.slice(6)]);   // All drills and the drills with a note show it themselves
     if (el.hidden) { el.innerHTML = ''; return; }
-    o = { n: m.adMin.toFixed(1), unit: 'acc + dec per min', what: 'Hardest drill minute for minute ' + U.drill(m.adMinIn, { long: true, tip: false }) + ' <span class="soft">accelerations and decelerations, session average ' + m.avgAdMin.toFixed(1) + '</span>', icon: 'arrow-right', next: 'Open ' + m.adMinIn.name, attr: 'data-drill="' + m.adMinIn.id + '"' };
+    o = { n: m.adMin.toFixed(1), unit: 'acc + dec per min', what: U.drill(m.adMinIn, { long: true, tip: false }) + ' had the most accelerations and decelerations per minute <span class="soft">session average ' + m.avgAdMin.toFixed(1) + '</span>', icon: 'arrow-right', next: 'Open ' + m.adMinIn.name, attr: 'data-drill="' + m.adMinIn.id + '"' };
     el.innerHTML = '<div class="card fl-list"><a class="fl-row fl-self" href="#" ' + o.attr + '><span class="fl-media"><span class="fl-num"><b>' + o.n + '</b><span>' + o.unit + '</span></span></span><span class="fl-body"><span class="fl-what">' + o.what + '</span><span class="fl-do"><i class="ph ph-' + o.icon + '"></i>' + o.next + '</span></span><i class="ph ph-caret-right chev"></i></a></div>';
   }
 
@@ -199,6 +199,7 @@
     if (ex) { shown.ex = ex.dataset.ex; renderSection(); return; }
     var clip = e.target.closest('[data-clip]');
     if (clip && clip.hasAttribute('data-still') && !heroOn()) { openStill({ area: clip.dataset.area, i: +clip.dataset.i, key: clip.dataset.m }); return; }
+    if (clip && !heroOn()) { show({ area: clip.dataset.area, i: +clip.dataset.i, key: clip.dataset.m, angles: true }); return; }   // a close-up outside Biomechanics: the same player, in a dialog
     if (clip) { hero.load({ area: clip.dataset.area, i: +clip.dataset.i, key: clip.dataset.m }); toHero(); return; }
     var k = e.target.closest('[data-key]');
     if (k && B.DEF[k.dataset.key]) {
@@ -210,7 +211,7 @@
     var b = e.target.closest('[data-i]');
     if (b) {
       var i = +b.dataset.i;
-      if (b.dataset.area) { show({ area: b.dataset.area, i: i, key: b.dataset.m }); return; }
+      if (b.dataset.area) { show({ area: b.dataset.area, i: i, key: b.dataset.m, angles: b.hasAttribute('data-angles') }); return; }
       if (heroOn() && current.area === hero.state.area) { hero.go(i); toHero(); }
       else show({ area: current.area, i: i, key: current.lead.def.key });
     }
