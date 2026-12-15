@@ -900,6 +900,71 @@ a.drill-card{text-decoration:none}
 .dr-cell .ld-track{display:block;height:6px}
 .dr-cell.top .ld-track i{background:var(--series-blue)}
 .dr-folds{display:flex;flex-direction:column;gap:var(--grid-gap)}
+/* NEW COMPONENT: one drill in full (.dl-*), from the user's own design (15 Dec), 11v11 only so far — propose for the design system:
+   the moments beside one large picture and on a timeline, load cards against the session, left against right */
+.dr-notes.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dr-note > .dr-fig + .row-sub{margin:0}
+.dr-note > .row-sub + .btn{margin-top:var(--space-5)}
+.dr-note > .dr-fig:has(+ .row-sub){margin-bottom:var(--space-3)}
+.dl-head{margin-bottom:var(--space-5)}
+.dl-head h2{display:flex;align-items:center;gap:var(--space-3);margin:0;font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text-strong)}
+.dl-head p{margin:var(--space-1) 0 var(--space-4);font-size:var(--text-base);color:var(--text-muted)}
+.dl-moments{padding:var(--space-5)}
+.dl-view{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+.dl-view .posed{position:absolute;inset:0}
+.dl-view .clip-play{width:56px;height:56px}
+.dl-view .clip-play::before{width:22px;height:22px}
+.dl-list{display:flex;flex-direction:column;gap:6px}
+.dl-item{--dl:var(--series-blue);appearance:none;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3);width:100%;padding:var(--space-2) var(--space-3);border:1px solid transparent;border-radius:var(--radius-sm);background:var(--bg-subtle);font:inherit;text-align:left;color:var(--text-muted);cursor:pointer}
+.dl-item.out,.dl-dot.out{--dl:var(--status-review)}
+.dl-item.rtp,.dl-dot.rtp{--dl:var(--status-partial)}
+.dl-item > span{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:var(--text-sm)}
+.dl-item b{font-size:var(--text-base);font-weight:var(--weight-semibold);color:var(--text-strong)}
+.dl-item:is(.out,.rtp) b{color:var(--dl)}
+.dl-item time{font-size:var(--text-sm);line-height:20px;font-variant-numeric:tabular-nums}
+.dl-item:hover{background:var(--state-hover)}
+.dl-item.on{background:color-mix(in srgb,var(--dl) 13%,var(--bg-surface));border-color:color-mix(in srgb,var(--dl) 45%,transparent)}
+.dl-item:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dl-time{margin-top:var(--space-5)}
+.dl-cap{display:flex;justify-content:space-between;font-size:var(--text-xs);color:var(--text-soft)}
+.dl-line{position:relative;height:4px;margin:30px 8px 34px;border-radius:calc(2px * var(--smooth));background:var(--track)}
+.dl-dot{--dl:var(--series-blue);appearance:none;position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.dl-dot i{position:absolute;inset:6px;border-radius:50%;background:var(--dl);box-shadow:0 0 0 3px var(--bg-surface)}
+.dl-dot.on{z-index:1}
+.dl-dot.on i{inset:4px;box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--dl)}
+.dl-dot span{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:var(--text-xs);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.dl-dot.up span{top:auto;bottom:24px}
+.dl-dot.on span{font-weight:var(--weight-bold);color:var(--text-strong)}
+.dl-dot:focus-visible{outline:none;border-radius:50%;box-shadow:var(--focus-ring)}
+.dl-cards{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--grid-gap)}
+.dl-card{padding:var(--space-5)}
+.dl-card .sub-title{margin:0 0 var(--space-3)}
+.dl-card p{margin:0}
+.dl-big{font-size:var(--text-base);color:var(--text-muted)}
+.dl-big b{margin-right:2px;font-size:var(--text-3xl);font-weight:var(--weight-bold);line-height:1.1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.dl-duo{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);font-size:var(--text-sm);color:var(--text-soft)}
+.dl-card .dl-duo{margin:var(--space-5) 0 var(--space-2)}
+.dl-duo b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.dl-rate{display:block;position:relative;height:8px;border-radius:calc(4px * var(--smooth));background:var(--track)}
+.dl-rate i{display:block;height:100%;border-radius:calc(4px * var(--smooth));background:var(--series-blue)}
+.dl-rate u{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;background:var(--text-strong);box-shadow:0 0 0 1px var(--bg-surface)}
+.dl-rate + .row-sub{margin-top:var(--space-3)}
+.sec-head:has(.dl-key){justify-content:space-between}
+.dl-key{display:flex;gap:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
+.dl-key i{display:inline-block;box-sizing:border-box;width:10px;height:10px;margin-right:var(--space-2);border-radius:50%;background:var(--text-strong)}
+.dl-key i.open{border:2px solid var(--text-muted);background:none}
+.dl-sides{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-2) 0}
+.dl-side{--dl:var(--text-strong);display:grid;grid-template-columns:40px minmax(0,1fr) 112px;gap:var(--space-3);align-items:center;font-size:var(--text-sm);color:var(--text-muted)}
+.dl-side.out{--dl:var(--status-review)}
+.dl-side.rtp{--dl:var(--status-partial)}
+.dl-rail{position:relative;height:4px;border-radius:calc(2px * var(--smooth));background:var(--track)}
+.dl-rail i{position:absolute;top:0;height:100%;background:var(--dl)}
+.dl-rail b,.dl-rail u{position:absolute;top:50%;box-sizing:border-box;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%}
+.dl-rail u{border:2px solid var(--text-muted);background:var(--bg-surface)}
+.dl-rail b{width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--dl)}
+.dl-read{text-align:right;font-variant-numeric:tabular-nums}
+.dl-read b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--dl)}
+.dl-none{margin-top:var(--space-4)}
 /* NEW COMPONENT: cuts on a football pitch (.rc-field). Field lines as in the design system's .pitch-panel */
 .rc-field{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .rc-field .fchips{gap:6px;margin-bottom:var(--space-1)}

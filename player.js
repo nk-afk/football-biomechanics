@@ -11,7 +11,7 @@
   function groupOf(id) { return sec(id).group; }
   function inGroup(g) { return allSections.filter(function (s) { return s.group === g; }); }
   function worstIn(list) { return list.slice().sort(function (a, b) { return B.RANK[b.level] - B.RANK[a.level]; })[0]; }
-  var asked = sec(params.get('s')) || (params.get('g') === 'biomech' && sec(params.get('area'))) || null, shown = { ex: null, span: 8, cut: null, pitch: 'all' };
+  var asked = sec(params.get('s')) || (params.get('g') === 'biomech' && sec(params.get('area'))) || null, shown = { ex: null, span: 8, cut: null, pitch: 'all', mom: null };
   var group = asked ? asked.group : GROUPS.indexOf(params.get('g')) > -1 ? params.get('g') : 'running', sections = allSections;
 
   /* ---- Header ----------------------------------------------------------------------- */
@@ -123,7 +123,7 @@
       return '<button class="tab' + (s.id === current.id ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (s.id === current.id) + '" data-section="' + s.id + '">' +
         s.tab + (s.level !== 'normal' ? ' <span class="tab-dot ' + s.level + '"></span>' : '') + '</button>';
     }).join('');
-    sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span, cut: shown.cut, pitch: shown.pitch });
+    sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span, cut: shown.cut, pitch: shown.pitch, mom: shown.mom });
     C.mount(sectionEl); window.BioCompare.mount(sectionEl);
   }
 
@@ -186,6 +186,8 @@
   }
   function drawCuts() { document.getElementById('mvChips').innerHTML = Fd.chipsOf(pl, shown); document.getElementById('mvPitch').innerHTML = Fd.pitchOf(pl, shown); document.getElementById('mvCut').innerHTML = Fd.cutOf(pl, shown); }
   sectionEl.addEventListener('click', function (e) {
+    var mo = e.target.closest('[data-mom]');                  // a moment in the list or on the timeline: the large picture changes
+    if (mo) { shown.mom = mo.dataset.mom; var inList = !!mo.closest('.dl-list'), box = document.getElementById('dlMoments'); box.innerHTML = Fd.momentsOf(pl, B.DRILL[current.id.slice(6)], shown); box.querySelector((inList ? '.dl-list' : '.dl-line') + ' [data-mom="' + shown.mom + '"]').focus({ preventScroll: true }); return; }
     if (watchFrom(e) || openDrill(e) || openOther(e)) return;
     var pf = e.target.closest('[data-pitch]'), mark = e.target.closest('.rf-cut');
     if (pf) {                                                 // the drill filter above the pitch; the chosen cut moves into the drill shown

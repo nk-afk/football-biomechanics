@@ -254,16 +254,16 @@ window.BioFindings = (function () {
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   /* The two notes. Drill highlight = the drill itself: the most accelerations and decelerations per minute. Needs attention = the player: what moved, when, and the
      Biomechanics picture of it. d = one drill's own page (only the notes about that drill); without it, All drills */
-  function notesOf(p, d) {
-    var m = B.movement(p), at = attention(p), hi = m.adMinIn && (!d || m.adMinIn === d), low8 = at && (!d || at.drill === d); if (!hi && !low8) return '';
+  function notesOf(p, d, brief) {
+    var m = B.movement(p), at = attention(p), top = peak(m.by, 'adMin'), hi = m.adMinIn && (!d || m.adMinIn === d), low8 = at && (!d || at.drill === d); if (!hi && !low8) return '';
     var go = function (x) { return d ? '' : '<button class="btn sm" type="button" data-drill="' + x.id + '">Review ' + x.name + '<i class="ph ph-arrow-right" aria-hidden="true"></i></button>'; };
-    var A = hi ? '<section class="card dr-note"><span class="eyebrow">Drill highlight</span><h2>' + m.adMinIn.name + ' had the most accelerations and decelerations per minute</h2><p class="dr-fig"><b>' + n1(m.adMin) + '</b> per minute, session average ' + n1(m.avgAdMin) + '</p>' + go(m.adMinIn) + '</section>' : '';
+    var A = hi ? '<section class="card dr-note"><span class="eyebrow">Drill highlight</span><h2>' + m.adMinIn.name + ' had the most accelerations and decelerations per minute</h2><p class="dr-fig"><b>' + n1(m.adMin) + '</b> per minute, session average ' + n1(m.avgAdMin) + '</p><p class="row-sub">' + (top.accels + top.decels) + ' in ' + top.min + ' minutes: ' + top.accels + ' accelerations and ' + top.decels + ' decelerations</p>' + go(m.adMinIn) + '</section>' : '';
     if (!low8) return '<div class="dr-notes one">' + A + '</div>';
     var e = at.i === null ? null : B.eventsOf(p, at.area)[at.i], key = at.key || 'cut_in_knee', rep = function (x) { return 'data-i="' + x.i + '" data-area="' + at.area + '" data-m="' + key + '" data-angles'; };
-    var pic = !e ? '' : '<button class="clip-stage mv-shot dr-pic" type="button" ' + rep(e) + ' aria-label="Watch ' + low(e.what) + ', ' + e.time + ' into the drill">' + window.BioPosed.svg({ area: at.area, e: e, moment: window.BioMoments.of(at.area, key).key, view: window.BioMoments.viewFor(at.area, key), key: at.key, text: at.key ? U.read(B.DEF[key], e.vals[key]) : '', lead: key, crop: 'card', plain: !at.key }) + '<span class="clip-play" aria-hidden="true"></span><span class="clip-dur">' + F.clock(window.BioMoments.actions[at.area].duration) + '</span></button>';
-    var when = at.reps.length ? '<div class="dr-when"><span class="eyebrow">When, into ' + at.drill.name + '</span><div>' + at.reps.map(function (x) { return '<button class="dr-time' + (x.i === at.i ? ' top' : '') + '" type="button" ' + rep(x) + ' aria-label="' + x.what + ' at ' + x.time + ', ' + U.read(B.DEF[key], x.vals[key]) + '"><b>' + x.time + '</b>' + U.read(B.DEF[key], x.vals[key]) + '</button>'; }).join('') + '</div></div>' : '';
-    return '<div class="dr-notes' + (hi ? '' : ' one') + '">' + A + '<section class="card dr-note ' + at.tone + '"><div class="dr-body"><span class="eyebrow">Needs attention · ' + at.drill.name + '</span><h2>' + at.title + '</h2><p class="dr-fig"><b>' + at.n + '</b> ' + at.text + '</p>' + when +
-      '<p class="row-sub">' + at.count + (at.reps.length ? ' ' + SIM : '') + '</p><div class="dr-go">' + go(at.drill) + (e ? '<a class="btn sm" href="' + U.repUrl(p.id, at.area, at.i, key) + '&angles=1">See the angles</a>' : '') + '</div></div>' + pic + '</section></div>';
+    var pic = !e || brief ? '' : '<button class="clip-stage mv-shot dr-pic" type="button" ' + rep(e) + ' aria-label="Watch ' + low(e.what) + ', ' + e.time + ' into the drill">' + window.BioPosed.svg({ area: at.area, e: e, moment: window.BioMoments.of(at.area, key).key, view: window.BioMoments.viewFor(at.area, key), key: at.key, text: at.key ? U.read(B.DEF[key], e.vals[key]) : '', lead: key, crop: 'card', plain: !at.key }) + '<span class="clip-play" aria-hidden="true"></span><span class="clip-dur">' + F.clock(window.BioMoments.actions[at.area].duration) + '</span></button>';
+    var when = at.reps.length && !brief ? '<div class="dr-when"><span class="eyebrow">When, into ' + at.drill.name + '</span><div>' + at.reps.map(function (x) { return '<button class="dr-time' + (x.i === at.i ? ' top' : '') + '" type="button" ' + rep(x) + ' aria-label="' + x.what + ' at ' + x.time + ', ' + U.read(B.DEF[key], x.vals[key]) + '"><b>' + x.time + '</b>' + U.read(B.DEF[key], x.vals[key]) + '</button>'; }).join('') + '</div></div>' : '';
+    return '<div class="dr-notes' + (hi ? brief ? ' even' : '' : ' one') + '">' + A + '<section class="card dr-note ' + at.tone + '"><div class="dr-body"><span class="eyebrow">Needs attention · ' + at.drill.name + '</span><h2>' + at.title + '</h2><p class="dr-fig"><b>' + at.n + '</b> ' + at.text + '</p>' + when +
+      '<p class="row-sub">' + at.count + (at.reps.length && !brief ? ' ' + SIM : '') + '</p><div class="dr-go">' + go(at.drill) + (e ? '<a class="btn sm" href="' + U.repUrl(p.id, at.area, at.i, key) + '&angles=1">See the angles</a>' : '') + '</div></div>' + pic + '</section></div>';
   }
   /* what each drill was for, beside what the player did in it. Blue = the highest in the column. Cuts also per minute: a total favours the longest drill */
   function drillList(p, m, by, missed) {
@@ -304,6 +304,70 @@ window.BioFindings = (function () {
       return { key: all.key, cells: [all.label + ' <span class="soft">' + all.unit + '</span>'].concat(cells.map(function (c) { return cell(c, p); }), [cell(all, p)]) };
     }).filter(Boolean));
   }
+  /* the drill's measures beside the session, what is usual and the squad */
+  function measuresIn(p, d) {
+    return QUALITY.map(function (q) {
+      var now = quality(p, q, d.id); if (!any(now)) return null;
+      var all = quality(p, q), norm = all.pair ? (has(all.nL) ? U.norm(all.nL, '', 0).trim() + ' <span class="soft">/</span> ' + U.norm(all.nR, '', 0).trim() : null) : has(all.n) ? U.norm(all.n, '', 0).trim() : null;
+      var med = all.pair ? U.pair(B.squadMedian(function (y) { return quality(y, q, d.id).l; }), B.squadMedian(function (y) { return quality(y, q, d.id).r; })) : cell({ v: B.squadMedian(function (y) { return quality(y, q, d.id).v; }), d: all.d || {} });
+      return { key: now.key, cells: [now.label + ' <span class="soft">' + now.unit + '</span>', { v: cell(now) === null ? F.MISSING : '<b class="cell-top">' + cell(now, p) + '</b>' }, cell(all, p), norm, med] };
+    }).filter(Boolean);
+  }
+  function setupOf(d, x) { return '<div class="rpt-cond"><span><i class="ph ph-clock"></i><b>When</b> ' + d.start + '–' + (d.start + x.min) + ' min</span><span><i class="ph ph-users-three"></i><b>Format</b> ' + d.format + '</span><span><i class="ph ph-rectangle"></i><b>Area</b> ' + d.area + '</span><span><i class="ph ph-person-arms-spread"></i><b>Key action</b> ' + d.key + '</span></div>'; }
+  /* ---- 11v11, laid out on its own (the user's design, 15 Dec): what stands out, the moments on a timeline, load and movement, left against right.
+     The other drills keep the older page until this one is agreed ---- */
+  function drillPage(p, x, ctx) {
+    var d = x.drill, at = attention(p), here = at && at.drill === d, rows = measuresIn(p, d);
+    return '<div class="dl-page"><div class="dl-head"><h2>' + d.name + (here && at.tone === 'out' ? ' ' + U.tag('outside') : '') + '</h2><p>' + d.goal + '</p>' + setupOf(d, x) + '</div>' + notesOf(p, d, true) +
+      '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Moments to review</h2></div><div class="card dl-moments" id="dlMoments">' + momentsOf(p, d, ctx) + '</div></section>' + loadIn(p, x) + sidesIn(p, d) +
+      (rows.length ? '<section class="page-section">' + fold('All measurements', rows.length + (rows.length === 1 ? ' measure' : ' measures') + ' in this drill, beside the whole session, ' + U.normWord(p).toLowerCase() + ' and the squad', table(['Measure', 'This drill', 'Whole session', U.normWord(p), 'Squad, this drill'], rows), 'Where a number has two sides it reads left / right. Squad is the median. Select a row to watch a rep.') + '</section>'
+        : '<p class="chart-note dl-none">No actions close enough to the camera to measure joint angles in this drill.</p>') + '</div>';
+  }
+  /* the moments of one drill in time order: { area, i, key, at, time, title, meta, tone, posed }. What needs attention first, then the fastest run, the hardest stop and one cut */
+  function momentList(p, d) {
+    var at = attention(p), here = at && at.drill === d ? at : null, M = [], used = {}, add = function (area, e, key, title, meta, o) { if (!e || used[area + e.i]) return; used[area + e.i] = 1; M.push(Object.assign({ area: area, i: e.i, key: key, at: e.at, time: e.time, title: title, meta: meta, e: e }, o)); };
+    if (here) here.reps.forEach(function (e) { add(here.area, e, here.key, cap(here.what) + ' ' + U.read(B.DEF[here.key], e.vals[here.key]) + here.unit, F.join(e.what, here.text.replace(/^.*, /, '')), { tone: here.tone, posed: true, lead: e.i === here.i }); });
+    var run = p.gps ? runRep(p, d) : null, stop = p.gps ? stopRep(p, d) : null, cut = cutRep(p, d), cutAs = function (e, o) { add('cut', e, cutKey(e), o ? cap(U.legWord(e.foot)) + '-leg cut' : e.band === 'high' ? 'High-intensity cut' : 'A cut to watch', F.join(e.what, e.angle + '° ' + U.legWord(e.dir)), o); };
+    if (run) add('running', run, 'top_speed', 'Fastest run', F.join(run.what, val(run.vals.top_speed, 'km/h', 1)));
+    if (stop) add('decel', stop, has(stop.vals.dec_knee) ? 'dec_knee' : 'dec_peak', 'Hardest stop', F.join(stop.what, '−' + val(stop.vals.dec_peak, 'm/s²', 1)));
+    if (cut) cutAs(cut, here && here.area === 'cut' && !here.key && cut.foot === here.leg ? { tone: here.tone, posed: true, lead: true } : null);
+    if (M.length < 3) B.eventsOf(p, 'cut').filter(function (e) { return e.drill === d && e.band === 'high'; }).slice(0, 3 - M.length).forEach(function (e) { cutAs(e); });
+    return M.sort(function (a, b) { return a.at - b.at; });
+  }
+  /* ctx.mom = the chosen moment ('cut26'); without it, the one that needs attention, else the fastest run */
+  function momentsOf(p, d, ctx) {
+    var M = momentList(p, d), min = B.movement(p, d.id).min, id = function (x) { return x.area + x.i; }, on = M.filter(function (x) { return id(x) === (ctx || {}).mom; })[0] || M.filter(function (x) { return x.lead; })[0] || M.filter(function (x) { return x.area === 'running'; })[0] || M[0], ends = [-99, -99];
+    var T = window.BioMoments, key = on.key, pic = on.posed ? window.BioPosed.svg({ area: on.area, e: on.e, moment: T.of(on.area, key).key, view: T.viewFor(on.area, key), key: on.tone && attention(p).key ? key : null, text: U.read(B.DEF[key], on.e.vals[key]), lead: key, crop: 'wide', plain: !attention(p).key }) : '<img class="clip-img" src="' + window.BioStills.of(on.area, on.e) + '" alt="">';
+    return '<div class="dl-view"><button class="clip-stage mv-shot" type="button" ' + (on.posed ? 'data-i="' + on.i + '" data-area="' + on.area + '" data-m="' + key + '" data-angles' : 'data-watch="' + on.i + '" data-area="' + on.area + '" data-m="' + key + '"') + ' aria-label="Watch ' + low(on.title) + ', ' + on.time + ' into the drill">' + pic + '<span class="rp-tag on-video">' + on.time + ' · ' + on.title + '</span><span class="clip-play" aria-hidden="true"></span><span class="clip-dur">' + F.clock(T.actions[on.area].duration) + '</span></button>' +
+        '<div class="dl-list" role="group" aria-label="Choose a moment">' + M.map(function (x) { return '<button class="dl-item' + (x.tone ? ' ' + x.tone : '') + (x === on ? ' on' : '') + '" type="button" data-mom="' + id(x) + '" aria-pressed="' + (x === on) + '"><span><b>' + x.title + '</b><span>' + x.meta + '</span></span><time>' + x.time + '</time></button>'; }).join('') + '</div></div>' +
+      '<div class="dl-time"><div class="dl-cap"><span class="eyebrow">Minutes into the drill</span><span>0 to ' + min + ' min</span></div><div class="dl-line">' + M.map(function (x) {
+        var pc = 100 * x.at / min, row = pc - ends[0] > 4.6 ? 0 : pc - ends[1] > 4.6 ? 1 : 0; ends[row] = pc;
+        return '<button class="dl-dot' + (x.tone ? ' ' + x.tone : '') + (x === on ? ' on' : '') + (row ? ' up' : '') + '" type="button" data-mom="' + id(x) + '" style="left:' + pc.toFixed(2) + '%" aria-label="' + x.title + ' at ' + x.time + '" aria-pressed="' + (x === on) + '"><i></i><span>' + x.time + '</span></button>';
+      }).join('') + '</div></div><p class="chart-note">' + SIM + '</p>';
+  }
+  /* this drill against the whole session: the bar is the drill, the mark the session */
+  function rateBar(v, ref, max) { return '<span class="dl-rate" aria-hidden="true"><i style="width:' + (100 * v / max).toFixed(1) + '%"></i>' + (has(ref) ? '<u style="left:' + (100 * ref / max).toFixed(1) + '%"></u>' : '') + '</span>'; }
+  function loadIn(p, x) {
+    var d = x.drill, m = B.movement(p), share = function (k) { return Math.round(100 * x[k] / m[k]) + '%'; }, run = p.gps ? runRep(p, d) : null, card = function (t, inner) { return '<div class="card dl-card"><h3 class="sub-title">' + t + '</h3>' + inner + '</div>'; }, big = function (n, u) { return '<p class="dl-big"><b>' + n + '</b> ' + u + '</p>'; }, sub = function (t) { return '<p class="row-sub">' + t + '</p>'; }, duo = function (a, b) { return '<p class="dl-duo"><b>' + a + '</b><span>' + b + '</span></p>'; };
+    var C = p.gps ? [card('Distance and pace', big(n0(x.distance), 'm') + sub(share('distance') + ' of the session') + duo(x.mpm + ' m per min', 'session ' + m.avgMpm) + rateBar(x.mpm, m.avgMpm, Math.max(120, x.mpm))),
+      card('Faster running', big(n0(x.above), 'm above 19.8 km/h') + sub(n0(x.above - x.sprint) + ' m high speed and ' + n0(x.sprint) + ' m sprint, ' + (m.above ? share('above') : '0%') + ' of the session') + duo(val(x.topSpeed, 'km/h', 1) + ' top speed', 'session ' + n1(m.topSpeed)) + rateBar(x.topSpeed, m.topSpeed, Math.max(35, m.topSpeed)))] : [];
+    C.push(card(p.gps ? 'Cuts and effort' : 'Cuts', big(x.cod, x.cod === 1 ? 'cut' : 'cuts') + sub(share('cod') + ' of the session. ' + x.hi + ' high intensity') + (has(x.plantL) ? duo(x.plantL + '% on the left leg', 'session ' + m.plantL + '%') + rateBar(x.plantL, m.plantL, 100) : '') + (p.gps ? sub(x.accels + ' accelerations and ' + x.decels + ' decelerations, ' + share('ad') + ' of the session') : '')));
+    return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Load and movement</h2><span class="soft">The mark on each bar is the whole session</span></div><div class="dl-cards" style="--n:' + C.length + '">' + C.join('') + '</div></section>';
+  }
+  /* left against right for the two knee measures of a cut: filled = this drill, open = usual. Red = 8° or more apart, for a player whose status says so */
+  function sidesIn(p, d) {
+    var word = U.normWord(p), cards = [['cut_in_knee', 'Knee inward at foot plant'], ['cut_knee', 'Knee bend at foot plant']].map(function (k) {
+      var row = B.rowOf(p, k[0]), L = ['L', 'R'].map(function (g) { return { g: g, v: B.drillValue(p, B.DEF[k[0]], d.id, g), n: row.normalFor(g) }; }); if (!L.some(function (s) { return has(s.v); })) return '';
+      var top = Math.max(30, 5 * Math.ceil((Math.max.apply(null, L.map(function (s) { return Math.max(s.v || 0, s.n || 0); })) + 2) / 5)), at = function (v) { return (100 * v / top).toFixed(1); };
+      L.forEach(function (s) { s.off = has(s.v) && has(s.n) && Math.abs(s.v - s.n) >= B.NOISE; if (has(s.n)) s.n = +U.norm(s.n, '', 0); });   // judged on the exact number, drawn as it reads
+      return '<div class="card dl-card"><h3 class="sub-title">' + k[1] + '</h3><div class="dl-sides">' + L.map(function (s) {
+        if (!has(s.v)) return '<div class="dl-side"><span>' + (s.g === 'L' ? 'Left' : 'Right') + '</span><span class="soft">Not measured in this drill</span></div>';
+        var out = B.statusOf(p) !== 'normal' && s.off, a = has(s.n) ? Math.min(s.v, s.n) : s.v, b = has(s.n) ? Math.max(s.v, s.n) : s.v;
+        return '<div class="dl-side' + (out ? p.rtp ? ' rtp' : ' out' : '') + '"><span>' + (s.g === 'L' ? 'Left' : 'Right') + '</span><span class="dl-rail" aria-hidden="true"><i style="left:' + at(a) + '%;width:' + at(b - a) + '%"></i>' + (has(s.n) ? '<u style="left:' + at(s.n) + '%"></u>' : '') + '<b style="left:' + at(s.v) + '%"></b></span><span class="dl-read"><b>' + val(s.v, '°', 0) + '</b>' + (has(s.n) ? ' ' + word.toLowerCase() + ' ' + U.norm(s.n, '°', 0) : '') + '</span></div>';
+      }).join('') + '</div></div>';
+    }).filter(Boolean);
+    return !cards.length ? '' : '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Left leg against right leg, when cutting</h2><span class="dl-key"><span><i></i>This drill</span><span><i class="open"></i>' + word + '</span></span></div><div class="dl-cards" style="--n:' + cards.length + '">' + cards.join('') + '</div></section>';
+  }
   function oneDrill(p, x) {
     var d = x.drill, run = runRep(p, d), stop = stopRep(p, d), cut = cutRep(p, d), m = B.movement(p), lands = B.eventsOf(p, 'landing').filter(function (e) { return e.drill === d; }), hits = B.eventsOf(p, 'strike').filter(function (e) { return e.drill === d; });
     var share = function (k) { return has(x[k]) && m[k] ? Math.round(100 * x[k] / m[k]) + '% of the session' : null; };
@@ -314,17 +378,13 @@ window.BioFindings = (function () {
     if (lands.length) { var l = furthest(p, 'lan_inL'); clips.push({ area: 'landing', i: l.i, key: 'lan_inL', title: 'Landing', meta: l.what + ' · knee inward ' + l.vals.lan_inL + '° left, ' + l.vals.lan_inR + '° right · ' + l.time }); }
     if (hits.length) { var h = furthest(p, 'str_knee', { drill: d }); clips.push({ area: 'strike', i: h.i, key: 'str_knee', title: h.what, meta: 'Support knee ' + h.vals.str_knee + '° · ' + h.time }); }
     var lead = run || cut;
-    return { id: 'drill-' + d.id, group: 'drills', area: 'running', tab: d.name, q: d.name + ': what happened?', level: at && at.tone === 'out' ? 'outside' : 'normal', top: function () { return notesOf(p, d); },
+    return { id: 'drill-' + d.id, group: 'drills', area: 'running', tab: d.name, q: d.name + ': what happened?', level: at && at.tone === 'out' ? 'outside' : 'normal', top: function () { return notesOf(p, d); }, page: d.id === 'D3',
       a: d.goal + (p.gps ? ' The player covered ' + n0(x.distance) + ' m in ' + x.min + ' minutes and reached ' + val(x.topSpeed, 'km/h', 1) + ' during ' + an(run.what) + '.' : ' The player made ' + x.cod + ' changes of direction in ' + x.min + ' minutes.'),
       clip: lead ? { area: run ? 'running' : 'cut', i: lead.i, key: run ? 'top_speed' : cutKey(cut) } : null, clipTitle: lead ? (run ? 'Fastest run · ' : 'Cut · ') + lead.what : '', clips: clips,
-      body: function () {
-        var rows = QUALITY.map(function (q) {
-          var now = quality(p, q, d.id); if (!any(now)) return null;
-          var all = quality(p, q), norm = all.pair ? (has(all.nL) ? U.norm(all.nL, '', 0).trim() + ' <span class="soft">/</span> ' + U.norm(all.nR, '', 0).trim() : null) : has(all.n) ? U.norm(all.n, '', 0).trim() : null;
-          var med = all.pair ? U.pair(B.squadMedian(function (y) { return quality(y, q, d.id).l; }), B.squadMedian(function (y) { return quality(y, q, d.id).r; })) : cell({ v: B.squadMedian(function (y) { return quality(y, q, d.id).v; }), d: all.d || {} });
-          return { key: now.key, cells: [now.label + ' <span class="soft">' + now.unit + '</span>', { v: cell(now) === null ? F.MISSING : '<b class="cell-top">' + cell(now, p) + '</b>' }, cell(all, p), norm, med] };
-        }).filter(Boolean);
-        return '<div class="rpt-cond"><span><i class="ph ph-clock"></i><b>When</b> ' + d.start + '–' + (d.start + x.min) + ' min</span><span><i class="ph ph-users-three"></i><b>Format</b> ' + d.format + '</span><span><i class="ph ph-rectangle"></i><b>Area</b> ' + d.area + '</span><span><i class="ph ph-person-arms-spread"></i><b>Key action</b> ' + d.key + '</span></div>' +
+      body: function (ctx) {
+        if (d.id === 'D3') return drillPage(p, x, ctx);
+        var rows = measuresIn(p, d);
+        return setupOf(d, x) +
           block('Load and movement', kpis([p.gps && { n: n0(x.distance), label: 'Distance, m', sub: share('distance') }, p.gps && { n: x.mpm, label: 'm per min', sub: 'session ' + m.avgMpm }, p.gps && { n: n1(x.topSpeed), label: 'Top speed, km/h', sub: run.what }, p.gps && { n: x.accels + ' / ' + x.decels, label: 'Accelerations / decelerations', sub: share('ad') },
                 { n: x.cod, label: 'Changes of direction', sub: share('cod') }, has(x.plantL) && { n: pc(x.plantL), label: 'Planted on the left', sub: 'session ' + pc(m.plantL) }, { n: x.hi, label: 'High-intensity cuts', sub: share('hi') }])) +
           block('Biomechanics in this drill', rows.length ? table(['Measure', 'This drill', 'Whole session', U.normWord(p), 'Squad, this drill'], rows) : '<p class="row-sub">No actions close enough to the camera to measure joint angles in this drill.</p>', rows.length ? 'Where a number has two sides it reads left / right. Squad is the median. Select a row to watch a rep.' : '') +
@@ -472,7 +532,7 @@ window.BioFindings = (function () {
       close: s.group === 'biomech', meta: (s.clipTitle.indexOf(e.what) < 0 ? e.what + ' · ' : '') + e.time + ' into the drill', label: 'Watch ' + s.clipTitle }) + '</div>';
   }
   function render(s, ctx) {
-    if (s.page) return s.body(ctx);                                      // Movement, Load and All drills draw their own cards
+    if (s.page) return s.body(ctx);                                      // Movement, Load, All drills and 11v11 draw their own cards
     return (s.top ? s.top() : '') + '<article class="rpt" data-section="' + s.id + '"><header class="rpt-head"><div class="rpt-q"><span class="eyebrow">' + s.tab + '</span><h3 class="rpt-title">' + s.q + '</h3></div><div class="rpt-tags">' + U.tag(s.level, { quiet: true }) + '</div></header>' +
       leadOf(s, ctx) + s.body(ctx) +
       (s.clips && s.clips.length ? '<div class="rpt-block"><div class="rpt-bhead"><span class="eyebrow">' + (s.clipsHead || 'Moments to watch') + '</span>' + (s.clipsNote ? '<span class="soft">' + s.clipsNote + '</span>' : '') + '</div><div class="grid rpt-clips">' +
@@ -480,5 +540,5 @@ window.BioFindings = (function () {
       (s.coach || s.limits ? '<div class="rpt-callouts">' + (s.coach ? '<div class="rpt-call coach"><span class="eyebrow">For the coach</span><p>' + s.coach + '</p></div>' : '') + (s.limits ? '<div class="rpt-call limits"><span class="eyebrow">How to read it</span><p>' + s.limits + '</p></div>' : '') + '</div>' : '') +
     '</article>';
   }
-  return { forPlayer: forPlayer, render: render, furthest: furthest, quality: quality, QUALITY: QUALITY, cutKey: cutKey, cutRep: cutRep, notesOf: notesOf, attention: attention, pitchOf: pitchOf, chipsOf: chipsOf, cutOf: cutOf, stopRep: stopRep, runRep: runRep };
+  return { forPlayer: forPlayer, render: render, furthest: furthest, quality: quality, QUALITY: QUALITY, cutKey: cutKey, cutRep: cutRep, notesOf: notesOf, momentsOf: momentsOf, attention: attention, pitchOf: pitchOf, chipsOf: chipsOf, cutOf: cutOf, stopRep: stopRep, runRep: runRep };
 })();
