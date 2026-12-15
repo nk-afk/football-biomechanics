@@ -8,10 +8,10 @@
   U.setNav();
   var Q = new URLSearchParams(location.search), cur = Q.get('drill'); if (!B.DRILL[cur]) cur = 'all';
   var show = ['load', 'movement', 'biomech'].indexOf(Q.get('show')) > -1 ? Q.get('show') : 'load', place = U.placeBack(), was = (place && place.state) || {}, role = was.role || 'all', sort = was.sort || null;
-  /* which session: the design system's standard Select, one line per session. Its button says what it does, since the title already names the session. Only the ones with data can be chosen */
+  /* which session: the design system's standard Select, one line per session. Only the name, on the button and in the list. Only the ones with data can be chosen */
   $('sessionPick').dataset.value = S.id;
   $('sessionPick').querySelector('.dd-menu').innerHTML = B.sessions.map(function (x) {
-    return '<button class="dd-opt" type="button" data-value="' + x.id + '"' + (x.ready ? '' : ' disabled') + '>' + F.join(x.type, x.title) + '</button>';
+    return '<button class="dd-opt" type="button" data-value="' + x.id + '"' + (x.ready ? '' : ' disabled') + '>' + x.title + '</button>';
   }).join('');
   window.MeridianDropdown.init($('sessionPick'));
   /* the title says which session this is (the menu already says Sessions); its length is in the line right below, so it is not repeated here */
