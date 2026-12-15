@@ -50,7 +50,7 @@ window.BIO = (function () {
   var session = { id: 'F03', name: 'Training F03', title: 'Training F03', type: 'Practice session', phase: 'Practice session', venue: 'Training ground', elapsed: 107, minutes: 88, gym: 'Gym G03' };
   /* the sessions to choose from. F01 and F02 are placeholders: add a workbook for one and set ready to true */
   var sessions = [{ id: session.id, type: session.type, title: session.title, ready: true }, { id: 'F02', type: 'Practice session', title: 'Training F02' }, { id: 'F01', type: 'Practice session', title: 'Training F01' }];
-  /* plan: what the setup strip draws. blocks [how many, minutes each] and size [m, m] only where they are known; without a size the drill used half the pitch */
+  /* plan: what the setup strip draws. blocks [how many, minutes each], rest (minutes between blocks) and size [m, m] only where they are known; without a size the drill used half the pitch */
   var drills = [
     { id: 'D1', name: 'Warm-up & 3v2', short: '3v2', start: 0, min: 30, format: 'Activation, then 3v2 waves to goal', area: 'Half-pitch', key: 'Landing on the hurdle hops, and passing',
       plan: { what: 'Activation, then 3v2', sub: 'waves to goal', act: [['ph-arrow-line-down', 'Landing'], ['ph-soccer-ball', 'Passing']] },
@@ -61,7 +61,7 @@ window.BIO = (function () {
       goal: 'Counterpress within 5 seconds of a turnover and win the ball back high.',
       cut: ['Counterpress', 'Losing a marker', 'Pressing the ball carrier'], decel: ['Pressing the ball carrier', 'Stopping to block the pass', 'Counterpress'], run: ['Counterpress'], strike: [] },
     { id: 'D3', name: '11v11', short: '11v11', start: 58, min: 27, format: '3 × 9 min, 11v11', area: '75 × 55 m', key: 'Sprinting, cutting and hard braking',
-      plan: { what: '11v11', blocks: [3, 9], size: [75, 55], act: [['ph-person-simple-run', 'Sprinting'], ['ph-arrow-bend-up-right', 'Cutting'], ['ph-hand-palm', 'Hard braking']] },
+      plan: { what: '11v11', blocks: [3, 9], rest: 2, size: [75, 55], act: [['ph-person-simple-run', 'Sprinting'], ['ph-arrow-bend-up-right', 'Cutting'], ['ph-hand-palm', 'Hard braking']] },
       goal: 'Build up from the goalkeeper under pressure, with runs in behind.',
       cut: ['Recovery run', 'Tracking a runner', 'Build-up support', 'Counterattack run'], decel: ['Recovery run', 'Holding the defensive line', 'End of a run in behind'], run: ['Run in behind', 'Recovery run', 'Counterattack'], strike: [] },
     { id: 'D4', name: 'Crossing & finishing', short: 'Crossing', start: 92, min: 15, format: '4 waves from each side, 3 attackers and a trailing runner', area: 'Half-pitch', key: 'Crossing and shooting',
