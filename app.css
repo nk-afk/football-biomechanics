@@ -41,6 +41,10 @@
   --header-h:44px;
   --card-pad:20px;     /* the inset of every card. Lists and tables get there with their row padding; pictures keep 12px */
 }
+/* The logo, as on the Meridian website: the name set in Anton. Only the logo uses this font; everything else is Urbanist.
+   26px puts the letters at 22px, the height of the logo before it (--logo-h) */
+@font-face{font-family:"Anton";font-weight:400;font-style:normal;font-display:block;src:url("fonts/anton-latin-400-normal.woff2") format("woff2")}
+.wordmark{font-family:"Anton",Impact,sans-serif;font-size:26px;font-weight:400;line-height:var(--sidebar-logo-h);letter-spacing:-.15px;color:#E5E5E5;white-space:nowrap}
 /* Controls, one look each (the user asked for a clean sweep, 15 Dec):
      tab group .segment (44)   the first choice of a section · underlined .tabs   a second row · dropdown .dd-btn.wide (44)   everything with many options
      pill .fchip (28)          a filter inside a section that already has tabs · small button .btn.sm (34)
