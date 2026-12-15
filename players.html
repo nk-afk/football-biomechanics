@@ -55,19 +55,9 @@
     <section class="page-section">
       <div class="sec-head"><h2 class="sec-title">The squad</h2><span class="soft">Whole session. Select a player to open their session, or a column to rank the squad</span></div>
       <div class="filter-bar">
-        <div class="fchips" role="group" aria-label="Position" id="roleChips"></div>
-        <span class="fb-sep"></span>
-        <div class="dropdown" data-dropdown data-value="all" id="normDd">
-          <button class="dd-btn" type="button"><i class="ph ph-chart-line-up"></i><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button>
-          <div class="dd-menu">
-            <button class="dd-opt" data-value="all">Any status</button>
-            <button class="dd-opt" data-value="outside">Changed from usual</button>
-            <button class="dd-opt" data-value="rtp">Return to play</button>
-            <button class="dd-opt" data-value="better">Improving</button>
-            <button class="dd-opt" data-value="normal">As usual</button>
-          </div>
-        </div>
-        <div class="fb-end"><button class="fb-clear" type="button" id="byPos" hidden>Group by position</button><span id="resultCount"></span><button class="fb-clear" type="button" id="clearBtn" hidden>Clear filters</button></div>
+        <div class="segment" role="group" aria-label="Position" id="roleSeg"></div>
+        <span class="pt-note"><span id="resultCount"></span><button class="fb-clear" type="button" id="clearBtn" hidden>Clear filters</button><button class="fb-clear" type="button" id="byPos" hidden>Group by position</button></span>
+        <span class="pb-picks"><span id="statusPick"></span></span>
       </div>
       <div id="roster"></div>
     </section>

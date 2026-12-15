@@ -30,7 +30,19 @@
   --state-selected:#1F1F23;   /* chosen item: nav, tabs, chips, rows */
   --state-pressed:#343436;
   --grey-400:#71717A;  /* captions: as readable on the lighter card as before */
+  --control-h:44px;    /* search, dropdowns, arrows: as tall as a tab group, so a row of controls is one height */
+  --header-h:44px;
+  --card-pad:20px;     /* the inset of every card. Lists and tables get there with their row padding; pictures keep 12px */
 }
+/* Controls, one look each (the user asked for a clean sweep, 15 Dec):
+     tab group .segment (44)   the first choice of a section · underlined .tabs   a second row · dropdown .dd-btn.wide (44)   everything with many options
+     pill .fchip (28)          a filter inside a section that already has tabs · small button .btn.sm (34)
+   A position filter that leads its section is a tab group, like any other first choice. */
+.dd-btn,.field .input,.icon-btn{border-radius:calc(10px * var(--smooth))}
+.dd-btn,.field .input{font-size:var(--text-base)}
+.fchips .fchip{height:28px;padding:0 14px;border-color:transparent;border-radius:var(--radius-pill);background:var(--bg-surface)}
+.card .fchips .fchip{background:var(--bg-page)}
+.fchips .fchip.active,.card .fchips .fchip.active{background:#27282B;color:var(--text)}     /* same grey as the chosen tab */
 
 /* one selected grey for the nav, chips and rows */
 .nav-item.active,.fchip.active,.chip-btn.on{background:var(--state-selected)}
@@ -500,7 +512,9 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .pk-nums{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3);font-size:var(--text-base);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .pk-nums b{font-weight:var(--weight-bold);color:var(--pk)}
 .pk-foot{display:flex;align-items:center;justify-content:space-between;margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--separator);font-size:var(--text-sm);color:var(--text-soft)}
-.pt-wrap{padding:var(--space-2) var(--space-3) var(--space-3);overflow-x:auto}
+.pt-wrap{padding:var(--space-2) var(--space-2) var(--space-3);overflow-x:auto}
+.pt-note{display:inline-flex;align-items:center;gap:var(--space-4);margin-left:var(--space-3);font-size:var(--text-sm);color:var(--text-soft)}
+.pt-note span:empty{display:none}
 .pt th{background:none;white-space:nowrap}
 .pt td{height:56px;font-variant-numeric:tabular-nums}
 .pt td b{display:block;font-size:var(--text-md);font-weight:var(--weight-semibold);line-height:1.25;color:var(--text-strong)}
@@ -737,7 +751,7 @@ a.drill-card{text-decoration:none}
 /* NEW COMPONENT: the Movement tab (.mv-*), from the user's own design (14 Dec) — propose for the design system:
    fastest run beside its picture, then changes of direction with the cut chosen on the pitch */
 .sec-head:has(+ .mv-card){align-items:center}
-.mv-card{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-6)}
+.mv-card{display:flex;flex-direction:column;gap:var(--space-6)}
 .mv-run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-10)}
 .mv-nums{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-5);min-width:0}
 .mv-big,.mv-mid{margin-top:var(--space-3);font-size:var(--text-md);color:var(--text-muted);white-space:nowrap}
@@ -818,7 +832,7 @@ a.drill-card{text-decoration:none}
 .ld-facts span + span{padding-left:var(--space-6);border-left:1px solid var(--separator)}
 .ld-facts b{margin-right:var(--space-1);font-size:var(--text-2xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
 .ld-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--grid-gap)}
-.ld-card{display:flex;flex-direction:column;gap:var(--space-5);padding:var(--space-6);min-width:0}
+.ld-card{display:flex;flex-direction:column;gap:var(--space-5);min-width:0}
 .ld-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);font-size:var(--text-sm)}
 .ld-head .sub-title{margin:0}
 .ld-bars{display:flex;flex-direction:column;gap:var(--space-5)}
@@ -838,26 +852,26 @@ a.drill-card{text-decoration:none}
 .ld-foot b{font-weight:var(--weight-semibold);color:var(--text)}
 .ld-work .ld-foot{margin-top:var(--space-5)}
 .ld-all{padding:0}
-.ld-all summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-5) var(--space-6);border-radius:var(--radius-md);cursor:pointer;list-style:none;transition:background var(--dur-fast) var(--ease)}
+.ld-all summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--card-pad);border-radius:var(--radius-md);cursor:pointer;list-style:none;transition:background var(--dur-fast) var(--ease)}
 .ld-all summary::-webkit-details-marker{display:none}
 .ld-all summary:hover{background:var(--state-hover)}
 .ld-all summary:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .ld-all summary .sub-title{display:block;margin:0 0 var(--space-1)}
 .ld-all summary i{font-size:var(--text-lg);color:var(--text-muted);transition:transform var(--dur-fast) var(--ease)}
 .ld-all[open] summary i{transform:rotate(180deg)}
-.ld-all .rpt-tablewrap{padding:0 var(--space-6)}
+.ld-all .rpt-tablewrap{padding:0 var(--space-2)}
 .ld-all td:first-child{white-space:nowrap}
 .ld-all[open]{padding-bottom:var(--space-5)}
-.ld-all .chart-note{margin:var(--space-3) var(--space-6) 0}
+.ld-all .chart-note{margin:var(--space-3) var(--card-pad) 0}
 /* NEW COMPONENT: All drills (.dr-*), from the user's own design (15 Dec) — propose for the design system: one highlight, then each drill's aim beside what the player did */
 .dr-notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:var(--grid-gap)}
 .dr-notes.one{grid-template-columns:minmax(0,1fr)}
 .dr-notes + .page-section{margin-top:var(--group-gap)}
 .dr-notes + .rpt{margin-top:var(--grid-gap)}
-.dr-note{--dr:var(--text-strong);display:flex;flex-direction:column;align-items:flex-start;padding:var(--space-5) var(--space-6)}
+.dr-note{--dr:var(--text-strong);display:flex;flex-direction:column;align-items:flex-start}
 .dr-note.out{--dr:var(--status-review)}
 .dr-note.rtp{--dr:var(--status-partial)}
-.dr-note:is(.out,.rtp){flex-direction:row;align-items:stretch;justify-content:space-between;gap:var(--space-6);padding:var(--space-5) var(--space-5) var(--space-5) var(--space-6)}
+.dr-note:is(.out,.rtp){flex-direction:row;align-items:stretch;justify-content:space-between;gap:var(--space-6)}
 .dr-body > .eyebrow{color:var(--dr)}
 .dr-body{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .dr-note h2{margin:var(--space-2) 0 var(--space-3);font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
@@ -868,7 +882,7 @@ a.drill-card{text-decoration:none}
 .dr-note > .dr-fig:last-child{margin-bottom:0}
 .dr-when{margin-top:var(--space-4)}
 .dr-when > div{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--space-2)}
-.dr-time{appearance:none;height:30px;padding:0 9px;border:1px solid var(--chip-border);border-radius:var(--radius-sm);background:none;font:inherit;font-size:var(--text-sm);color:var(--dr);cursor:pointer;font-variant-numeric:tabular-nums}
+.dr-time{appearance:none;height:28px;padding:0 9px;border:1px solid var(--chip-border);border-radius:var(--radius-sm);background:none;font:inherit;font-size:var(--text-sm);color:var(--dr);cursor:pointer;font-variant-numeric:tabular-nums}
 .dr-time b{margin-right:6px;font-weight:var(--weight-semibold);color:var(--text)}
 .dr-time:hover,.dr-time.top{background:color-mix(in srgb,var(--dr) 14%,transparent);border-color:color-mix(in srgb,var(--dr) 45%,transparent)}
 .dr-time:focus-visible{outline:none;box-shadow:var(--focus-ring)}
@@ -907,7 +921,7 @@ a.drill-card{text-decoration:none}
 /* NEW COMPONENT: Biomechanics led by one measure (.bm-*), from the user's own design (15 Dec) — propose for the design system */
 .bm-pick{display:flex;align-items:center;gap:var(--space-3);flex:none;font-size:var(--text-sm);color:var(--text-muted)}
 .bm-pick[hidden]{display:none}
-.bm-answer{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:var(--space-6);padding:var(--space-5) var(--space-6)}
+.bm-answer{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:var(--space-6)}
 .bm-answer h2{margin:var(--space-2) 0 var(--space-3);font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
 .bm-answer.out .eyebrow:first-child{color:var(--status-review)}
 .bm-answer .bm-seen .eyebrow:first-child{color:var(--text-soft)}
@@ -920,7 +934,7 @@ a.drill-card{text-decoration:none}
 .bm-seen{display:flex;flex-direction:column;justify-content:center;gap:var(--space-1);padding-left:var(--space-6);border-left:1px solid var(--separator)}
 .bm-seen b{font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
 .bm-seen .row-sub{margin:0}
-.bm-reps{margin-top:var(--grid-gap);padding:var(--space-5) var(--space-6)}
+.bm-reps{margin-top:var(--grid-gap)}
 .bm-reps .sub-title{margin:0}
 .bm-reps .chart-head{margin-bottom:var(--space-3)}
 .bm-reps .chart-note{margin:var(--space-2) 0 0}
@@ -941,7 +955,7 @@ a.drill-card{text-decoration:none}
 .bm-peer.rtp b{color:var(--status-partial)}
 .bm-peer .soft{font-size:var(--text-xs);text-align:right}
 .bm-folds{display:flex;flex-direction:column;gap:var(--grid-gap)}
-.ld-all > :is(.rpt-clips,.rpt-callouts){margin:0 var(--space-6)}
+.ld-all > :is(.rpt-clips,.rpt-callouts){margin:0 var(--card-pad)}
 /* the setup strip (.ds-*): the session on one line, then format, area and key actions */
 .ds{padding:var(--space-3) var(--space-5)}
 .ds-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)}
@@ -1036,8 +1050,6 @@ button.ds-seg:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 /* NEW COMPONENT: cuts on a football pitch (.rc-field). Field lines as in the design system's .pitch-panel */
 .rc-field{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .rc-field .fchips{gap:6px;margin-bottom:var(--space-1)}
-.rc-field .fchip{height:28px;padding:0 12px;border-color:transparent;border-radius:var(--radius-pill);background:var(--bg-page)}
-.rc-field .fchip.active{background:#27282B;color:var(--text)}
 .rf-svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);background:var(--bg-page)}
 .rf-title{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:24px;font-size:var(--text-sm)}
 .rf-title b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text)}
@@ -1108,7 +1120,7 @@ a.icon-btn{text-decoration:none}
 .ot .tr-nkey{width:22px;margin-right:8px;opacity:.75}                          /* the same gray as the line in the charts (.tr-norm) */
 .ot-key{margin-left:auto;font-size:var(--text-sm);color:var(--text-soft);white-space:nowrap}
 .ot-key b{margin-right:8px;font-weight:var(--weight-medium);color:var(--text-muted)}
-.ot-card{display:flex;flex-direction:column;padding:var(--space-5) var(--space-6)}
+.ot-card{display:flex;flex-direction:column}
 .ot-head .row-title,.ot-head .row-sub{display:block}
 .ot-head .row-title,.ot-say .row-title{font-size:var(--text-lg)}
 .ot-head .row-sub{margin-top:var(--space-1)}
@@ -1122,7 +1134,7 @@ a.icon-btn{text-decoration:none}
 .tr-x.card{margin:var(--space-3) 24px 0 48px;padding:0;border:0;border-radius:0;background:none}
 .tr-end{position:absolute;margin-left:11px;transform:translateY(50%);font-size:var(--text-xs);font-weight:var(--weight-bold);line-height:1;color:var(--tr)}
 .ot-leads{margin-bottom:var(--grid-gap)}
-.ot-lead{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.3fr);gap:var(--space-8);padding:var(--space-6)}
+.ot-lead{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.3fr);gap:var(--space-8)}
 .ot-say{display:flex;flex-direction:column;align-items:flex-start}
 .ot-big{margin:var(--space-4) 0 var(--space-2);font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:1.15;color:var(--text-strong);font-variant-numeric:tabular-nums}
 .ot-usual{font-size:var(--text-base);color:var(--text-muted)}
@@ -1244,7 +1256,7 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .lp-beside .po-q{margin:0}
 #kpis + #storyEffort{margin-top:var(--space-6);margin-bottom:0}
 #storySetup[hidden],#storyVideo[hidden],#storyEffort[hidden]{display:none}
-.story-video{display:flex;flex-direction:column;gap:var(--space-4)}
+.story-video{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-3)}
 /* NEW COMPONENT: a player up close with the body lines and one measure drawn on (.posed) */
 .posed{display:block;width:100%;height:100%}
 .posed :is(line,path){fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
@@ -1581,8 +1593,6 @@ button.kn-hit:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
    number, each column on its own scale. Grey bars; blue is the player who changed
    from normal, as on the position boards. The arrow opens that player's drills. */
 .vt-chips{margin-bottom:var(--space-4)}
-.vt-chips .fchip{height:28px;padding:0 14px;border-color:transparent;border-radius:var(--radius-pill);background:var(--bg-surface)}
-.vt-chips .fchip.active{background:#27282B;color:var(--text)}     /* same grey as the chosen tab */
 .vt-key{margin:0 0 var(--space-3)}
 .vt-key[hidden]{display:none}
 .squad-wrap:has(.vt){padding:var(--space-2)}

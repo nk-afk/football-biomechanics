@@ -36,9 +36,9 @@
     { label: 'Decelerations', key: function (m) { return m.decels; }, text: String }
   ];
   var place = U.placeBack(), was = (place && place.state) || {}, state = { group: was.group || 'all', norm: was.norm || 'all', q: was.q || '', sort: was.sort || null };      // sort: { c, d } d = 1 highest first, -1 lowest first
-  var roster = $('roster'), chipBox = $('roleChips'), normDd = $('normDd');
-  chipBox.innerHTML = [{ v: 'all', label: 'All', n: players.length }].concat(GROUPS.map(function (g) { return { v: g.v, label: g.label, n: count(function (p) { return p.group === g.v; }) }; }))
-    .map(function (c) { return '<button class="fchip" type="button" data-group="' + c.v + '">' + c.label + ' · ' + c.n + '</button>'; }).join('');
+  var roster = $('roster'), seg = $('roleSeg'), pick = $('statusPick');
+  seg.innerHTML = [{ v: 'all', label: 'All', n: players.length }].concat(GROUPS.map(function (g) { return { v: g.v, label: g.label, n: count(function (p) { return p.group === g.v; }) }; }))
+    .map(function (c) { return '<button class="tab" type="button" data-group="' + c.v + '">' + c.label + ' · ' + c.n + '</button>'; }).join('');
   function matches(p) {
     return (state.group === 'all' || p.group === state.group) && (state.norm === 'all' || p.status === state.norm) && (!state.q || (p.name + ' ' + p.code).toLowerCase().indexOf(state.q) > -1);
   }
@@ -68,13 +68,14 @@
     var filtered = state.group !== 'all' || state.norm !== 'all' || state.q;
     $('resultCount').textContent = filtered ? list.length + (list.length === 1 ? ' player' : ' players') : '';      // the title already says how many there are
     $('clearBtn').hidden = !filtered; $('byPos').hidden = !s; $('lookSec').hidden = !!state.q;                        // while searching, the result is what comes first
-    [].forEach.call(chipBox.children, function (b) { var on = b.dataset.group === state.group; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    U.select(pick, state.norm, [['all', 'Any status'], ['outside', 'Changed from usual'], ['rtp', 'Return to play'], ['better', 'Improving'], ['normal', 'As usual']]);
+    [].forEach.call(seg.children, function (b) { var on = b.dataset.group === state.group; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
   }
-  function clearFilters() { state.group = state.norm = 'all'; state.q = ''; normDd.dropdown.value = 'all'; $('q').value = ''; render(); }
+  function clearFilters() { state.group = state.norm = 'all'; state.q = ''; pick.firstChild.dropdown.value = 'all'; $('q').value = ''; render(); }
   function sortBy(i) { var s = state.sort; state.sort = !s || s.c !== i ? { c: i, d: 1 } : s.d > 0 ? { c: i, d: -1 } : null; render(); roster.querySelector('[data-col="' + i + '"]').focus({ preventScroll: true }); }
 
-  chipBox.addEventListener('click', function (e) { var b = e.target.closest('[data-group]'); if (b) { state.group = b.dataset.group; render(); } });
-  normDd.addEventListener('change', function (e) { state.norm = e.detail.value; render(); });
+  seg.addEventListener('click', function (e) { var b = e.target.closest('[data-group]'); if (b) { state.group = b.dataset.group; render(); } });
+  pick.addEventListener('change', function (e) { state.norm = e.detail.value; render(); });
   $('q').addEventListener('input', function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
   $('clearBtn').addEventListener('click', clearFilters);
   $('byPos').addEventListener('click', function () { state.sort = null; render(); });
@@ -85,7 +86,7 @@
   }
   roster.addEventListener('click', act);
   roster.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.target.closest('[data-clear]')) act(e); });
-  normDd.dataset.value = state.norm; $('q').value = state.q;
+  $('q').value = state.q;
   render();
   U.keepPlace(function () { return state; });
   U.settle(place);
