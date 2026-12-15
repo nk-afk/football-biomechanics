@@ -117,7 +117,12 @@ window.BIO = (function () {
     { id: 'top', group: 'Gym', label: 'Back squat: top set', where: 'Gym', unit: 'kg', dp: 1, keys: ['top'], open: 'gym' },
     { id: 'vol', group: 'Gym', label: 'Weight lifted in the session', where: 'Gym', unit: 'kg', dp: 0, keys: ['vol'], open: 'gym' },
     { id: 'prev', group: 'Gym', label: 'Prevention work done', where: 'Gym', unit: '%', dp: 0, keys: ['prev'], open: 'gym', good: 1 },
-    { id: 'nord', group: 'Gym', label: 'Nordic curl: break angle', where: 'Gym', unit: '°', dp: 0, keys: ['nord'], open: 'gym', good: -1 }
+    { id: 'nord', group: 'Gym', label: 'Nordic curl: break angle', where: 'Gym', unit: '°', dp: 0, keys: ['nord'], open: 'gym', good: -1 },
+    /* an upper-body programme (Player 3) */
+    { id: 'prT', group: 'Gym', label: 'Shoulder press: top set', where: 'Gym', unit: 'kg', dp: 1, keys: ['prT'], open: 'gym', ex: 'Seated dumbbell shoulder press' },
+    { id: 'prR', group: 'Gym', label: 'Shoulder press: range of motion', where: 'Gym', unit: '°', dp: 0, keys: ['prR'], open: 'gym', ex: 'Seated dumbbell shoulder press' },
+    { id: 'pa', group: 'Gym', label: 'Shoulder press: arm height', where: 'Gym', unit: '°', dp: 0, keys: ['paL', 'paR'], open: 'gym', ex: 'Seated dumbbell shoulder press' },
+    { id: 'rsw', group: 'Gym', label: 'Lateral raise: trunk sway', where: 'Gym', unit: '°', dp: 0, keys: ['rsw'], open: 'gym', ex: 'Cable lateral raise' }
   ];
   var CH = {};
   /* every tracked measure that moved by 8 or more from the player's normal, biggest first */
