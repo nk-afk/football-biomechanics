@@ -11,7 +11,7 @@
 
    BioFindings.forPlayer(p) → [section] · BioFindings.render(section, ctx) → HTML
    section: { id, group, tab, q, a, level, area, clip:{area,i,key}, clips, coach, limits, body(ctx) }
-   ctx: { pl, i, ex (open gym exercise), span (weeks shown) }
+   ctx: { pl, i, ex (open gym exercise), span (weeks shown), time (the category on Over time) }
    ============================================================================ */
 window.BioFindings = (function () {
   var F = MeridianFormat, B = window.BIO, U = window.BioUI, C = window.BioCharts, val = U.val, has = B.has;
@@ -104,7 +104,7 @@ window.BioFindings = (function () {
     nL = has(nL) ? +U.norm(nL, '', 0) : null;                                                   // rounded first, so each leg's sum works and the two legs add up to 100
     var head = up ? 'More cuts planted on the ' + U.legWord(up) + ' leg than ' + than : ch ? (ch.by > 0 ? 'Faster' : 'Slower') + ' out of high-intensity cuts than ' + than : 'Both legs planted about as often as ' + than;
     var leg = function (g, v, n) { return legPanel(g, v, n, than, g === up ? (p.rtp ? 'rtp' : 'out') : ''); };
-    return part('Changes of direction', U.tag(cp && !cp.better && !p.rtp ? 'outside' : 'normal', { quiet: true }),
+    return part('Changes of direction', U.tag(cp && !cp.better && !p.rtp ? 'outside' : 'normal', { quiet: true }) + '<span id="mvTurns"></span>',
       '<p class="mv-say">' + head + '</p>' +
       (has(L) ? '<div class="lg-two">' + leg('L', L, nL) + leg('R', 100 - L, nL === null ? null : 100 - nL) + '</div>' : '') +
       '<div class="mv-part">' + kpis([{ n: m.cod, label: 'Changes of direction', sub: B.movement(p, m.codIn.id).cod + ' in ' + m.codIn.name }, { n: m.hi, label: 'High-intensity cuts', sub: 'out of ' + m.cod + ' cuts' },
@@ -497,7 +497,10 @@ window.BioFindings = (function () {
       } };
   }
   function two(T) { return T.some(function (t) { return t.keys.length > 1; }); }
-  var LEGS = 'Blue is the left leg and amber the right. The dashed line is what is usual for the player. Point at a week to read it.';
+  function legsNote(p, T) {                                       // how to read the two lines: the same words wherever the trend charts are
+    var ch = B.changesOf(p).filter(function (c) { return c.side && T.indexOf(c.t) > -1; })[0];
+    return (two(T) ? 'Blue is the left leg and grey the right. ' + (ch ? 'Where one leg changed it is ' + (ch.better ? 'green' : p.rtp ? 'orange' : 'red') + ' and the other leg grey. ' : '') : '') + 'The dashed line is ' + (p.rtp ? 'the player before the injury' : 'what is usual for the player') + '. Point at a week to read it.';
+  }
 
   function sides(p) {
     var R = [['cut_in_knee', 'Cutting: knee inward', 'cut'], ['cut_knee', 'Cutting: knee bend', 'cut'], ['lan_in', 'Landing: knee inward', 'landing'], ['lan_knee', 'Landing: knee bend', 'landing']].map(function (q) {
@@ -542,26 +545,78 @@ window.BioFindings = (function () {
             return { ex: e.name, cls: e === open ? 'is-open' : '', cells: [e.name + ' <span class="soft">' + B.exercises[e.name].plan + '</span>', s[0] === s[1] ? e.sets : { v: e.sets, cls: 'mr-out' }, e.reps, e.top, e.vol ? n0(e.vol) : null, e.rom, n2(e.time), has(e.kiL) ? U.pair(e.kiL, e.kiR, 0, hot('L'), hot('R')) : null] };
           })), 'Knee inward reads left / right. Select an exercise to see its sets.') +
           block(open.name + ', set by set', table(cols.map(function (c) { return c[0]; }), sets.map(function (s) { return { cells: cols.map(function (c) { return c[1](s); }) }; }), { from: 1 }), info.load + '. Angles are read at: ' + low(info.key) + '. Where a number has two sides it reads left / right.', '<span class="soft">' + info.purpose + ' · ' + info.plan + '</span>') +
-          block('Over 8 weeks', '<div class="grid">' + shown.map(function (t) { return '<div class="span-6">' + C.trend({ p: p, t: t, span: 8 }) + '</div>'; }).join('') + '</div>', LEGS, '<button class="btn sm" type="button" data-open="time">See everything over time</button>');
+          block('Over 8 weeks', '<div class="grid">' + shown.map(function (t) { return '<div class="span-6">' + C.trend({ p: p, t: t, span: 8 }) + '</div>'; }).join('') + '</div>', legsNote(p, shown), '<button class="btn sm" type="button" data-open="time" data-time="Gym">See everything over time</button>');
       } };
   }
 
-  /* ---- Over time: every weekly measure against the player's normal -------------------------------- */
+  /* ---- Over time (the user's design, 15 Dec): tabs per category. All opens first: what changed as cards, the rest as slim rows.
+     A category leads with what changed in it, large, with every week's number; everything else as equal cards. ---------------------- */
+  var KINDS = ['Biomechanics', 'Movement', 'Load', 'Gym'];
+  function round(v, t) { return parseFloat(U.norm(v, '', t.dp).replace(/,/g, '').replace('−', '-')); }              // as shown, so the difference is the one a coach would work out
+  function pairText(L, long) { var R = L.filter(Boolean); return !R.length ? '' : R.length === 1 || L.length === 1 ? R[0] : (long ? 'Left ' : 'L ') + L[0] + ' / ' + (long ? 'Right ' : 'R ') + L[1]; }
+  function nowText(p, t, long) {
+    var ch = B.changesOf(p); return pairText(t.keys.map(function (k) { var v = B.nowOf(p, k), c = ch.filter(function (x) { return x.key === k; })[0], s = t.id === 'step' ? U.signed(v, t.unit, 0) : val(v, t.unit, t.dp); return has(v) ? (c ? '<span class="' + tone(p, c) + '">' + s + '</span>' : s) : null; }), long) || F.MISSING;
+  }
+  function usualText(p, t, long) { var L = t.keys.map(function (k) { var n = B.normalOf(p, k); return !has(n) ? null : t.id === 'step' ? U.signed(round(n, t), t.unit, 0) : U.norm(n, t.unit, t.dp); }); return L.length > 1 && L[0] === L[1] ? L[0] || '' : pairText(L, long); }
+  function tone(p, c) { return c.better ? 'good' : p.rtp ? 'rtp' : 'out'; }
+  function moveText(c, t) { var d = round(c.now, t) - round(c.normal, t); return (t.unit === '%' ? U.signed(d, '', 0) + ' points' : U.signed(d, t.unit, t.dp)) + (c.side ? ' on the ' + U.legWord(c.side) : ''); }
+  /* how many weeks in a row it has gone the same way, up to this week; said from two weeks on */
+  function streak(p, c) {
+    var v = B.weeksOf(p).map(function (w) { return w[c.key]; }), i = v.length - 1, d = Math.sign(v[i] - v[i - 1]), n = 0;
+    while (d && i > 0 && has(v[i - 1]) && (v[i] - v[i - 1]) * d > 0) { n++; i--; } return n > 1 ? (d > 0 ? 'Up ' : 'Down ') + n + ' weeks in a row' : '';
+  }
+  /* the page behind a measure, on that same measure: the angle in Biomechanics, the exercise in Gym, the turns in Movement */
+  function behind(p, t) {
+    var c = B.changesOf(p).filter(function (x) { return x.t === t; })[0], ex = t.group === 'Gym' && p.data.exercises.filter(function (e) { return t.label.indexOf(':') > 0 && e.name.indexOf(t.label.split(':')[0]) === 0; })[0];
+    if (t.id === 'prev') { var off = p.data.sets.filter(function (s) { return s.status === 'Not done'; })[0]; if (off) ex = { name: off.ex }; }        // prevention work: an exercise with a skipped set
+    return 'data-open="' + t.open + '"' + (t.group === 'Biomechanics' ? ' data-rep="' + (c && c.side ? t.rep.replace(/L$/, c.side) : t.rep) + '"' + (c && c.side ? ' data-leg="' + c.side + '"' : '') : '') + (ex ? ' data-exercise="' + ex.name + '"' : '') + (t.group === 'Movement' ? ' data-at="mvTurns"' : '');
+  }
+  function usualLine(p, t, long) { var u = usualText(p, t, long); if (long) u = u.replace('Left ', 'left ').replace(' / Right ', ', right '); return u ? U.normWord(p) + ' ' + u : p.rtp ? 'Not measured before the injury' : 'No history yet'; }
+  function otGo(t) { return '<span class="link ot-go">Open in ' + t.group + '<i class="ph ph-arrow-right" aria-hidden="true"></i></span>'; }
+  function otCard(p, t, span, cols) {
+    var c = B.changesOf(p).filter(function (x) { return x.t === t; })[0];
+    return '<div class="card span-' + cols + ' trend-card ot-card" role="button" tabindex="0" ' + behind(p, t) + ' aria-label="' + t.label + ', open in ' + t.group + '"><div class="ot-head"><span class="row-title">' + t.label + '</span><span class="row-sub">' + usualLine(p, t) + '</span></div>' +
+      '<div class="ot-now"><b>' + nowText(p, t) + '</b>' + (c ? '<span class="' + tone(p, c) + '">' + moveText(c, t) + '</span>' : '') + '</div>' + C.trend({ p: p, t: t, span: span, plot: 'card' }) + otGo(t) + '</div>';
+  }
+  function otLead(p, t, span) {
+    var c = B.changesOf(p).filter(function (x) { return x.t === t; })[0], run = streak(p, c);
+    return '<div class="card span-12 trend-card ot-lead" role="button" tabindex="0" ' + behind(p, t) + ' aria-label="' + t.label + ', open in ' + t.group + '"><div class="ot-say"><span class="row-title">' + t.label + '</span><b class="ot-big">' + nowText(p, t, true) + '</b><span class="ot-usual">' + usualLine(p, t, true) + '</span>' +
+      '<b class="ot-move ' + tone(p, c) + '">' + moveText(c, t) + '</b>' + (run ? '<span class="row-sub">' + run + '</span>' : '') + otGo(t) + '</div><div class="ot-chart">' + C.trend({ p: p, t: t, span: span, plot: 'big' }) + '</div></div>';
+  }
+  /* equal cards, two in a row; an odd number ends with three in a row, so no row has a hole */
+  function otCards(p, L, span) { var odd = L.length % 2 && L.length > 2; return '<div class="grid">' + L.map(function (t, i) { return otCard(p, t, span, odd && i >= L.length - 3 ? 4 : 6); }).join('') + '</div>'; }
+  function otRows(p, g, L, span) {
+    return '<div class="card ot-list"><div class="ot-row head"><b>' + g + ' · ' + L.length + '</b><span>Last ' + span + ' weeks</span><span>This week</span><span>' + U.normWord(p) + '</span></div>' + L.map(function (t) {
+      return '<button class="ot-row" type="button" ' + behind(p, t) + '><span>' + t.label + '</span>' + C.trend({ p: p, t: t, span: span, plot: 'mini' }) + '<b>' + nowText(p, t) + '</b><span class="soft">' + (usualText(p, t) || F.MISSING) + '</span></button>'; }).join('') + '</div>';
+  }
   function time(p) {
     var ch = B.changesOf(p), T = B.TRACK.filter(function (t) { return t.keys.some(function (k) { return has(B.nowOf(p, k)); }); }), moved = [];
     ch.forEach(function (c) { if (moved.indexOf(c.t) < 0) moved.push(c.t); });
-    var say = function (c) { return low(c.t.label).replace(': ', ' ') + (c.side ? ' on the ' + U.legWord(c.side) : ''); };
-    return { id: 'time', group: 'time', area: 'cut', tab: p.rtp ? 'Week by week' : 'Over time', q: p.rtp ? 'How has the player built back up, week by week?' : 'What has changed over 8 weeks?', level: B.statusOf(p) === 'rtp' ? 'normal' : B.statusOf(p),
+    var rest = T.filter(function (t) { return moved.indexOf(t) < 0; }), of = function (L, g) { return L.filter(function (t) { return t.group === g; }); }, than = p.rtp ? 'before the injury' : 'usual', many = function (n) { return n + (n === 1 ? ' measure' : ' measures'); };
+    var say = function (c) { return low(c.t.label).replace(': ', ' ') + (c.side ? ' on the ' + U.legWord(c.side) : ''); }, allGood = ch.length && ch.every(function (c) { return c.better; });
+    return { id: 'time', group: 'time', area: 'cut', tab: p.rtp ? 'Week by week' : 'Over time', q: '', level: B.statusOf(p) === 'rtp' ? 'normal' : B.statusOf(p),
       a: p.rtp ? 'From gym-only rehab 7 weeks ago to modified team training this week: ' + B.nowOf(p, 'cuts') + ' cuts, ' + B.nowOf(p, 'hi') + ' of them at high intensity.'
-        : ch.length ? 'Moved away from usual: ' + ch.map(say).join('; ') + '. Everything else is where it usually is.' : 'Nothing has moved away from what is usual for the player.',
-      limits: (p.rtp ? 'The dashed line is the player before the injury, where that was measured.' : 'Usual is the player’s own average from 7 to 4 weeks ago, in the same type of session.') + ' A measure is called changed at 8° or 8 points, or 10% for exit speed.',
-      body: function (ctx) {
-        var span = ctx.span || 8, card = function (t) { return '<div class="card span-4 trend-card" role="button" tabindex="0" data-open="' + t.open + '" aria-label="Open ' + t.label + '">' + C.trend({ p: p, t: t, span: span }) + '</div>'; };
-        var seg = '<div class="segment" role="group" aria-label="Period">' + [4, 8].map(function (n) { return '<button class="tab' + (n === span ? ' active' : '') + '" type="button" data-span="' + n + '" aria-pressed="' + (n === span) + '">' + n + ' weeks</button>'; }).join('') + '</div>';
-        var stages = p.rtp ? block('Rehab, stage by stage', table(['Week', 'Stage', 'Cuts', 'High-intensity cuts', 'Planted left', 'Back squat top set, kg'], B.weeksOf(p).map(function (w) { return { cells: [w.i === 0 ? 'This week' : -w.i + (w.i === -1 ? ' week ago' : ' weeks ago'), w.stage, w.cuts, w.hi, pc(w.plantL), w.top] }; }), { from: 2 })) : '';
-        return '<div class="toolbar time-bar"><span class="soft">' + (moved.length ? 'What moved is first' : 'Grouped the same way as the session') + '. Select a chart to open what is behind it</span>' + seg + '</div>' + stages +
-          (moved.length ? block(p.rtp ? 'Still different from before the injury' : 'What moved', '<div class="grid">' + moved.map(card).join('') + '</div>', two(moved) ? LEGS : '') : '') +
-          ['Biomechanics', 'Movement', 'Load', 'Gym'].map(function (g) { var L = T.filter(function (t) { return t.group === g && moved.indexOf(t) < 0; }); return L.length ? block(g, '<div class="grid">' + L.map(card).join('') + '</div>') : ''; }).join('');
+        : ch.length ? 'Moved away from usual: ' + ch.map(say).join('; ') + '. Nothing else has moved enough to be called changed.' : 'Nothing has moved enough to be called changed from usual.',
+      page: true, body: function (ctx) {
+        var span = ctx.span || 8, kinds = KINDS.filter(function (g) { return of(T, g).length; }), at = kinds.indexOf(ctx.time) > -1 ? ctx.time : 'all';
+        var tab = function (id, name, L) { var m = L.filter(function (t) { return moved.indexOf(t) > -1; }), c = ch.filter(function (x) { return m.indexOf(x.t) > -1; });
+          return '<button class="tab' + (id === at ? ' active' : '') + '" type="button" data-time="' + id + '" aria-pressed="' + (id === at) + '">' + name + ' · ' + L.length + (id !== 'all' && c.length ? ' <span class="tab-dot ' + (c.every(function (x) { return x.better; }) ? 'better' : p.rtp ? 'rtp' : 'outside') + '" role="img" aria-label="' + m.length + ' changed"></span>' : '') + '</button>'; };
+        var bar = '<div class="ot-bar"><div class="segment" role="group" aria-label="What to show">' + tab('all', 'All', T) + kinds.map(function (g) { return tab(g, g, of(T, g)); }).join('') + '</div>' +
+          '<div class="segment" role="group" aria-label="Period">' + [4, 8].map(function (n) { return '<button class="tab' + (n === span ? ' active' : '') + '" type="button" data-span="' + n + '" aria-pressed="' + (n === span) + '">' + n + ' weeks</button>'; }).join('') + '</div></div>';
+        var sect = function (title, soft, inner) { return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">' + title + '</h2><span class="soft">' + soft + '</span></div>' + inner + '</section>'; };
+        var view;
+        if (at === 'all') {
+          view = (p.rtp ? sect('Rehab, stage by stage', 'From gym-only rehab 7 weeks ago to modified team training this week', '<div class="card ot-stages">' + table(['Week', 'Stage', 'Cuts', 'High-intensity cuts', 'Planted left', 'Back squat top set, kg'], B.weeksOf(p).map(function (w) { return { cells: [w.i === 0 ? 'This week' : -w.i + (w.i === -1 ? ' week ago' : ' weeks ago'), w.stage, w.cuts, w.hi, pc(w.plantL), w.top] }; }), { from: 2 }) + '</div>') : '') +
+            (moved.length ? sect(p.rtp ? many(moved.length) + ' still different from before the injury' : allGood ? many(moved.length) + ' improving' : moved.length + (moved.length === 1 ? ' change' : ' changes') + ' to review', 'Compared with ' + (p.rtp ? 'the player before the injury' : 'what is usual for the player'),
+              moved.length === 1 ? '<div class="grid">' + otLead(p, moved[0], span) + '</div>' : otCards(p, moved, span)) : '') +
+            sect(moved.length ? rest.length + ' other measures' : many(T.length), (moved.length ? 'Nothing else' : 'Nothing') + ' has moved enough to be called changed', '<div class="ot-lists">' + kinds.map(function (g) { var L = of(rest, g); return L.length ? otRows(p, g, L, span) : ''; }).join('') + '</div>');
+        } else {
+          var hot = of(moved, at), cold = of(rest, at);
+          view = sect(at, hot.length ? hot.length + ' of ' + many(of(T, at).length) + (hot.length === 1 ? ' has' : ' have') + (allGood ? ' improved' : ' changed') + ' from ' + than : of(T, at).some(function (t) { return t.unit === '°' || t.unit === '%' || t.share; }) ? 'Nothing here has moved enough to be called changed' : 'No limit has been agreed for these, so they are never called changed', (hot.length ? '<div class="grid ot-leads">' + hot.map(function (t) { return otLead(p, t, span); }).join('') + '</div>' : '') + (cold.length ? otCards(p, cold, span) : ''));
+        }
+        var seen = at === 'all' ? T : of(T, at);
+        return '<div class="ot">' + bar + view + '<div class="ot-notes"><b>What “' + (p.rtp ? 'before injury' : 'usual') + '” means</b><p>' + (p.rtp ? 'The player before the injury, where that was measured.' : 'The player’s own average from 7 to 4 weeks ago, in the same type of session. It stays the same when you switch to 4 weeks.') +
+          ' A measure is called changed at 8° or 8 points, or 10% for exit speed. Distances, counts, weights and step length have no agreed limit, so they are never called changed.</p><p>' + legsNote(p, seen) + '</p></div></div>';
       } };
   }
   /* the rehab as steps: what is done, where the player is now, what is still to come */

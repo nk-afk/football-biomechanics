@@ -11,7 +11,7 @@
   function groupOf(id) { return sec(id).group; }
   function inGroup(g) { return allSections.filter(function (s) { return s.group === g; }); }
   function worstIn(list) { return list.slice().sort(function (a, b) { return B.RANK[b.level] - B.RANK[a.level]; })[0]; }
-  var asked = sec(params.get('s')) || (params.get('g') === 'biomech' && sec(params.get('area'))) || null, shown = { ex: null, span: 8, cut: null, pitch: 'all', mom: null };
+  var asked = sec(params.get('s')) || (params.get('g') === 'biomech' && sec(params.get('area'))) || null, shown = { ex: null, span: 8, cut: null, pitch: 'all', mom: null, time: params.get('t') || 'all' };
   var group = asked ? asked.group : GROUPS.indexOf(params.get('g')) > -1 ? params.get('g') : 'running', sections = allSections;
 
   /* ---- Header ----------------------------------------------------------------------- */
@@ -106,7 +106,7 @@
       return '<button class="tab' + (s.id === current.id ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (s.id === current.id) + '" data-section="' + s.id + '">' +
         s.tab + (s.level !== 'normal' ? ' <span class="tab-dot ' + s.level + '"></span>' : '') + '</button>';
     }).join('');
-    sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span, cut: shown.cut, pitch: shown.pitch, mom: shown.mom, key: heroOn() ? hero.state.key : null });
+    sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span, cut: shown.cut, pitch: shown.pitch, mom: shown.mom, time: shown.time, key: heroOn() ? hero.state.key : null });
     C.mount(sectionEl); window.BioCompare.mount(sectionEl);
   }
 
@@ -114,7 +114,7 @@
     var st = hero.state;
     if (heroOn() && current.id !== 'sides' && current.id !== st.area && sec(st.area)) current = sec(st.area);      // a rep of another kind brings its own tab
     if (view !== 'session') { renderDelivery(); renderMoment(); renderSection(); return; }
-    history.replaceState(null, '', U.playerUrl(pl.id) + '&g=' + group + '&s=' + current.id + '&area=' + st.area + '&i=' + st.i + '&m=' + st.key);
+    history.replaceState(null, '', U.playerUrl(pl.id) + '&g=' + group + '&s=' + current.id + '&area=' + st.area + '&i=' + st.i + '&m=' + st.key + (current.id === 'time' && shown.time !== 'all' ? '&t=' + shown.time : ''));
     renderDelivery(); renderMoment(); renderKino(); renderTop(); renderSection();
   }
   /* Biomechanics: the chosen measure is the player's own, so the picker, the answer, the dots, the pictures and the cards below always agree.
@@ -134,9 +134,9 @@
 
   /* ---- Events: everything drives the video ------------------------------------------------ */
   function toHero() { if (heroOn()) heroEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }     // only as far as needed
-  function openSection(id, play) {
+  function openSection(id, play, clip) {
     current = sec(id); setGroup(groupOf(id));
-    if (play && heroOn()) hero.load(Object.assign({}, current.clip)); else renderAll();
+    if (play && heroOn()) hero.load(Object.assign({}, clip || current.clip)); else renderAll();
   }
   document.getElementById('dPrev').addEventListener('click', function () { step(-1); });
   document.getElementById('dNext').addEventListener('click', function () { step(1); });
@@ -177,7 +177,11 @@
   sectionEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('tr[data-drill], tr[data-ex], .trend-card')) { e.preventDefault(); e.target.click(); } });
   function openOther(e) {                                  // a trend card or link opens the section behind it, on its own tab
     var o = e.target.closest('[data-open]'); if (!o || !sec(o.dataset.open)) return false;
-    openSection(o.dataset.open, true); setView('session', true); viewSeg.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
+    /* it opens on the same measure: the same angle and leg, the same exercise, the same part of the page */
+    var d = o.dataset, rep = d.rep && Fd.furthest(pl, d.rep, { leg: d.leg || null });
+    if (d.exercise) shown.ex = d.exercise; if (d.time) shown.time = d.time;
+    openSection(d.open, true, rep ? { area: sec(d.open).area, i: rep.i, key: d.rep } : null); setView('session', true);
+    (document.getElementById(d.at) || viewSeg).scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
   }
   function drawCuts() { document.getElementById('mvChips').innerHTML = Fd.chipsOf(pl, shown); document.getElementById('mvPitch').innerHTML = Fd.pitchOf(pl, shown); document.getElementById('mvCut').innerHTML = Fd.cutOf(pl, shown); }
   sectionEl.addEventListener('click', function (e) {
@@ -192,7 +196,9 @@
     }
     if (mark) { shown.cut = +mark.dataset.i; drawCuts(); return; }   // a cut on the pitch fills the Selected cut panel
     var sp = e.target.closest('[data-span]'), ex = e.target.closest('[data-ex]');
-    if (sp) { shown.span = +sp.dataset.span; renderSection(); return; }
+    if (sp) { shown.span = +sp.dataset.span; renderSection(); sectionEl.querySelector('[data-span="' + shown.span + '"]').focus({ preventScroll: true }); return; }
+    var tm = e.target.closest('[data-time]');
+    if (tm) { shown.time = tm.dataset.time; renderAll(); sectionEl.querySelector('[data-time="' + shown.time + '"]').focus({ preventScroll: true }); return; }   // a category on Over time
     if (ex) { shown.ex = ex.dataset.ex; renderSection(); return; }
     var clip = e.target.closest('[data-clip]');
     if (clip && clip.hasAttribute('data-still') && !heroOn()) { openStill({ area: clip.dataset.area, i: +clip.dataset.i, key: clip.dataset.m }); return; }

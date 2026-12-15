@@ -105,30 +105,44 @@ window.BioCharts = (function () {
     return '<div class="rc-field rf-pick"><span>Show on the pitch</span><div class="fchips" role="group" aria-label="Show on the pitch">' + chip('all', 'All') + B.drills.filter(function (d) { return o.events.some(function (e) { return e.drill === d; }); }).map(function (d) { return chip(d.id, d.short); }).join('') + '</div></div>';
   }
 
-  /* ---- one measure, week by week. NEW COMPONENT (.trend): left leg blue, right leg amber, a single series blue.
-     o: { p, t: a BIO.TRACK entry, span: 4 | 8 }. The numbers for this week sit in the head, so the lines carry no labels. ---- */
+  /* ---- one measure, week by week (.trend). Left leg blue, right leg grey, a single series blue. Where something changed, that line takes the
+     player's status colour (red changed, orange return to play, green improving) and the other leg is grey.
+     o: { p, t: a BIO.TRACK entry, span: 4 | 8, range }. The numbers for this week sit in the head, so the lines carry no labels.
+     o.plot: only the chart, for a card with its own head: 'card' (scale on the left, L and R at the line ends), 'big' (also every week's number, and the
+     weeks "usual" comes from), 'mini' (the lines alone, for a row). ---- */
   function weekWord(i) { return i === 0 ? 'This week' : i === -1 ? '1 week ago' : -i + ' weeks ago'; }
   function ticks(lo, hi) { var raw = (hi - lo) / 3.2, p = Math.pow(10, Math.floor(Math.log10(raw))), s = [1, 2, 2.5, 5, 10].map(function (k) { return k * p; }).filter(function (k) { return k >= raw; })[0], out = [], v = Math.ceil(lo / s) * s; for (; v <= hi + 1e-9; v += s) out.push(Math.round(v * 100) / 100); return out; }
   function trend(o) {
-    var p = o.p, t = o.t, W = B.weeksOf(p).filter(function (w) { return w.i > -(o.span || 8); }), ch = B.changesOf(p), two = t.keys.length > 1;
-    var S = t.keys.map(function (k, j) { return { k: k, name: two ? (j ? 'Right' : 'Left') : t.label, cls: j ? 's2' : 's1', v: W.map(function (w) { return w[k]; }), now: B.nowOf(p, k), norm: B.normalOf(p, k), hit: ch.filter(function (c) { return c.key === k; })[0] }; });
+    var p = o.p, t = o.t, W = B.weeksOf(p).filter(function (w) { return w.i > -(o.span || 8); }), ch = B.changesOf(p), two = t.keys.length > 1, any = ch.some(function (c) { return t.keys.indexOf(c.key) > -1; }), big = o.plot === 'big', mini = o.plot === 'mini';
+    var S = t.keys.map(function (k, j) { var c = ch.filter(function (x) { return x.key === k; })[0]; return { k: k, name: two ? (j ? 'Right' : 'Left') : t.label, cls: c ? (c.better ? 'good' : p.rtp ? 'rtp' : 'out') : j || any ? 's2' : 's1', v: W.map(function (w) { return w[k]; }), now: B.nowOf(p, k), norm: B.normalOf(p, k), hit: c }; });
     var xs = []; S.forEach(function (s) { xs = xs.concat(s.v.filter(B.has), B.has(s.norm) ? [s.norm] : []); }); if (o.range) xs = xs.concat(o.range);      // two charts side by side keep one scale
     var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs), least = t.unit === '°' || t.unit === '%' ? 12 : t.unit === 'cm' ? 8 : Math.max(Math.abs(hi) * 0.12, 2), mid = (lo + hi) / 2;
-    if (hi - lo < least) { lo = mid - least / 2; hi = mid + least / 2; } var pad = (hi - lo) * 0.1; lo -= pad; hi += pad; if (t.unit === '%') hi = Math.min(hi, 106);
+    if (hi - lo < least) { lo = mid - least / 2; hi = mid + least / 2; } var pad = (hi - lo) * (big ? 0.16 : 0.1); lo -= pad; hi += pad; if (t.unit === '%') hi = Math.min(hi, 106);
     if (lo < 0 && t.id !== 'step') lo = 0;
-    var y = function (v) { return (v - lo) / (hi - lo) * 100; }, n = W.length, x = function (i) { return n === 1 ? 50 : 2 + i / (n - 1) * 96; };
+    var y = function (v) { return (v - lo) / (hi - lo) * 100; }, n = W.length, x = function (i) { return n === 1 ? 50 : big ? 5 + i / (n - 1) * 90 : 2 + i / (n - 1) * 96; };
     var norms = S.filter(function (s) { return B.has(s.norm); }), one = norms.length && Math.max.apply(null, norms.map(function (s) { return s.norm; })) - Math.min.apply(null, norms.map(function (s) { return s.norm; })) <= 2;
-    var lines = !norms.length ? [] : one ? [{ v: (norms.filter(function (s) { return s.hit; })[0] || { norm: B.mean(norms.map(function (s) { return s.norm; })) }).norm, name: '' }] : norms.map(function (s) { return { v: s.norm, name: s.name + ' ' }; });
+    var same = norms.length && norms.every(function (s) { return U.norm(s.norm, t.unit, t.dp) === U.norm(norms[0].norm, t.unit, t.dp); });      // shown as one number: one dashed line
+    var lines = !norms.length ? [] : one && (!o.plot || any || same) ? [{ v: (norms.filter(function (s) { return s.hit; })[0] || { norm: B.mean(norms.map(function (s) { return s.norm; })) }).norm, name: '' }] : norms.map(function (s) { return { v: s.norm, name: s.name + ' ' }; });
     var word = U.normWord(p).toLowerCase();
-    var plot = '<div class="tr-plot">' + ticks(lo, hi).map(function (v) { return '<span class="tr-grid" style="bottom:' + y(v) + '%"></span><span class="tr-y" style="bottom:' + y(v) + '%">' + F.num(v, { dp: v % 1 ? 1 : 0 }) + '</span>'; }).join('') +
+    /* card and big: L and R at the ends of the lines, kept apart when the lines end close together */
+    var ends = '', E = two && o.plot && !mini ? S.filter(function (s) { return B.has(s.now); }).map(function (s) { return { s: s, y: y(s.now) }; }).sort(function (q, r) { return q.y - r.y; }) : [], room = big ? 8 : 13;
+    if (E.length === 2 && E[1].y - E[0].y < room) { var c0 = (E[0].y + E[1].y) / 2; E[0].y = c0 - room / 2; E[1].y = c0 + room / 2; }
+    E.forEach(function (e) { ends += '<span class="tr-end ' + e.s.cls + '" style="left:' + x(n - 1) + '%;bottom:' + e.y.toFixed(1) + '%">' + e.s.name.charAt(0) + '</span>'; });
+    /* big: the number of every week on the line that changed, on the side away from the other line; and the weeks "usual" is taken from */
+    var lead = S.filter(function (s) { return s.hit; })[0] || S[0], other = S.filter(function (s) { return s !== lead; })[0];
+    var nums = big ? W.map(function (w, i) { var v = lead.v[i], ref = other ? other.v[i] : lead.norm; return B.has(v) ? '<span class="tr-num ' + lead.cls + (B.has(ref) && v < ref ? ' under' : '') + '" style="left:' + x(i) + '%;bottom:' + y(v) + '%">' + f(v, t.unit, t.dp) + '</span>' : ''; }).join('') : '';
+    var base = big && !p.rtp ? W.map(function (w, i) { return w.i <= -4 ? i : -1; }).filter(function (i) { return i > -1; }) : [], half0 = n > 1 ? 45 / (n - 1) : 50;
+    var from = base.length ? '<span class="tr-from" style="left:' + (x(base[0]) - half0) + '%;width:' + (x(base[base.length - 1]) - x(base[0]) + 2 * half0) + '%"><i>Usual is the average of these ' + base.length + ' weeks</i></span>' : '';
+    var plot = '<div class="tr-plot' + (o.plot ? ' ' + o.plot : '') + '">' + from + (mini ? [] : ticks(lo, hi)).map(function (v) { return '<span class="tr-grid" style="bottom:' + y(v) + '%"></span><span class="tr-y" style="bottom:' + y(v) + '%">' + F.num(v, { dp: v % 1 ? 1 : 0 }) + '</span>'; }).join('') +
       lines.map(function (l) { return '<span class="tr-norm" style="bottom:' + y(l.v) + '%"></span>'; }).join('') +
       '<svg class="tr-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + S.slice().reverse().map(function (s) {
         var run = [], out = ''; s.v.concat([null]).forEach(function (v, i) { if (B.has(v)) run.push(x(i) + ',' + (100 - y(v))); else { if (run.length > 1) out += '<polyline class="' + s.cls + '" points="' + run.join(' ') + '"/>'; run = []; } }); return out; }).join('') + '</svg>' +
-      S.slice().reverse().map(function (s) { var v = s.v[n - 1]; return B.has(v) ? '<span class="tr-dot ' + s.cls + (s.hit && !s.hit.better ? ' out' : '') + '" style="left:' + x(n - 1) + '%;bottom:' + y(v) + '%"></span>' : ''; }).join('') +
-      W.map(function (w, i) { var tip = weekWord(w.i) + ' · ' + S.map(function (s) { return (two ? s.name + ' ' : '') + f(s.v[i], t.unit, t.dp); }).join(' · ') + (w.stage ? ' · ' + w.stage : ''), half = n > 1 ? 48 / (n - 1) : 50; return '<span class="tr-hit" tabindex="0" style="left:' + (x(i) - half) + '%;width:' + half * 2 + '%" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '"></span>'; }).join('') + '</div>' +
-      '<div class="tr-x"><span>' + weekWord(W[0].i) + '</span><span>This week</span></div>';
+      S.slice().reverse().map(function (s) { var v = s.v[n - 1]; return B.has(v) ? '<span class="tr-dot ' + s.cls + '" style="left:' + x(n - 1) + '%;bottom:' + y(v) + '%"></span>' : ''; }).join('') + nums + ends +
+      (mini ? [] : W).map(function (w, i) { var tip = weekWord(w.i) + ' · ' + S.map(function (s) { return (two ? s.name + ' ' : '') + f(s.v[i], t.unit, t.dp); }).join(' · ') + (w.stage ? ' · ' + w.stage : ''), half = n > 1 ? 48 / (n - 1) : 50; return '<span class="tr-hit" tabindex="0" style="left:' + (x(i) - half) + '%;width:' + half * 2 + '%" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '"></span>'; }).join('') + '</div>' +
+      (mini ? '' : big ? '<div class="tr-x big">' + W.map(function (w, i) { return '<span style="left:' + x(i) + '%">' + weekWord(w.i) + '</span>'; }).join('') + '</div>' : '<div class="tr-x' + (o.plot ? ' card' : '') + '"><span>' + weekWord(W[0].i) + '</span><span>This week</span></div>');
+    if (o.plot) return plot;
     var head = '<div class="tr-head"><div><span class="row-title">' + t.label + '</span><span class="row-sub">' + (lines.length ? '<i class="tr-nkey"></i>' + U.normWord(p) + ' ' + lines.map(function (l) { return l.name.toLowerCase() + U.norm(l.v, t.unit, t.dp); }).join(', ') : t.where) + '</span></div>' +
-      '<div class="tr-now">' + S.map(function (s) { return '<span>' + (two ? '<i class="tr-key ' + s.cls + '"></i><em>' + s.name + '</em>' : '') + '<b' + (s.hit && !s.hit.better ? ' class="mr-out"' : '') + '>' + (t.id === 'step' ? U.signed(s.now, t.unit, 0) : f(s.now, t.unit, t.dp)) + '</b></span>'; }).join('') + '</div></div>';
+      '<div class="tr-now">' + S.map(function (s) { return '<span>' + (two ? '<i class="tr-key ' + s.cls + '"></i><em>' + s.name + '</em>' : '') + '<b' + (s.hit ? ' class="' + s.cls + '"' : '') + '>' + (t.id === 'step' ? U.signed(s.now, t.unit, 0) : f(s.now, t.unit, t.dp)) + '</b></span>'; }).join('') + '</div></div>';
     return '<div class="trend">' + head + plot + '</div>';
   }
   return { reps: reps, drillRows: drillRows, matchRows: matchRows, sides: sides, pitch: pitch, pitchChips: pitchChips, trend: trend };

@@ -349,6 +349,7 @@ a.list-row{color:inherit}
 .ball-ctx .pill{border:1px solid var(--pill-border);background:transparent;color:var(--text-muted);font-size:var(--text-xs)}
 .tab-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:var(--tight-gap);vertical-align:2px;background:var(--text-soft)}   /* to watch: neutral */
 .tab-dot.outside{background:var(--status-review)}
+.ot .tab-dot.better{background:var(--status-plan)}.ot .tab-dot.rtp{background:var(--status-partial)}
 
 /* Findings strip: clip + question + answer */
 .finding .clip-meta{display:flex;flex-direction:column;gap:var(--tight-gap)}
@@ -1022,7 +1023,7 @@ a.icon-btn{text-decoration:none}
 .squad-wrap .dtable :is(th,td){padding-left:var(--space-3);padding-right:var(--space-3)}
 .squad-wrap .pc-sub{white-space:nowrap}
 
-/* ---- Week-by-week line (.trend): NEW COMPONENT. Left leg blue, right leg amber; the dashed line is the player's normal ---- */
+/* ---- Week-by-week line (.trend): NEW COMPONENT. Left leg blue, right leg grey; a line that changed takes the player's status colour; the dashed line is the player's normal ---- */
 .trend{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
 .tr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);min-height:52px}
 .tr-head .row-title,.tr-head .row-sub{display:block}
@@ -1031,9 +1032,10 @@ a.icon-btn{text-decoration:none}
 .tr-now span{display:inline-flex;align-items:baseline;gap:5px;font-size:var(--text-xs);color:var(--text-soft);white-space:nowrap}
 .tr-now em{font-style:normal}
 .tr-now b{font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
-.tr-now b.mr-out{color:var(--status-review)}
+:is(.trend,.ot) .s1{--tr:var(--series-blue)}:is(.trend,.ot) .s2{--tr:#8E8E98}:is(.trend,.ot) .out{--tr:var(--status-review)}:is(.trend,.ot) .rtp{--tr:var(--status-partial)}:is(.trend,.ot) .good{--tr:var(--status-plan)}
+.tr-now b:is(.out,.rtp,.good){color:var(--tr)}
 .tr-key{width:10px;height:3px;border-radius:calc(2px * var(--smooth));align-self:center}
-.tr-key.s1{background:var(--series-blue)}.tr-key.s2{background:var(--series-amber)}
+.tr-key{background:var(--tr)}
 .tr-nkey{display:inline-block;width:14px;border-top:1.5px dashed var(--text-muted);vertical-align:4px;margin-right:6px}
 .tr-plot{position:relative;height:112px;margin-right:34px}
 .tr-grid{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--separator)}
@@ -1041,10 +1043,9 @@ a.icon-btn{text-decoration:none}
 .tr-norm{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed var(--text-muted);opacity:.75}
 .tr-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .tr-lines polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
-.tr-lines .s1{stroke:var(--series-blue)}.tr-lines .s2{stroke:var(--series-amber)}
+.tr-lines polyline{stroke:var(--tr)}
 .tr-dot{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,50%);box-shadow:0 0 0 2px var(--bg-surface);pointer-events:none}
-.tr-dot.s1{background:var(--series-blue)}.tr-dot.s2{background:var(--series-amber)}
-.tr-dot.out{width:11px;height:11px;box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--status-review)}
+.tr-dot{background:var(--tr)}
 .tr-hit{position:absolute;top:0;bottom:0}
 .tr-hit:hover{background:linear-gradient(90deg,transparent calc(50% - .5px),var(--text-faint) calc(50% - .5px),var(--text-faint) calc(50% + .5px),transparent calc(50% + .5px))}
 .tr-hit:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:calc(4px * var(--smooth))}
@@ -1056,8 +1057,54 @@ a.icon-btn{text-decoration:none}
 .rpt .trend-card:hover{background:var(--state-hover)}
 .rpt .span-6>.trend{background:var(--bg-subtle);border-radius:var(--radius-md);padding:var(--space-4)}
 .rpt .tr-dot{box-shadow:0 0 0 2px var(--bg-subtle)}
-.rpt .tr-dot.out{box-shadow:0 0 0 2px var(--bg-subtle),0 0 0 4px var(--status-review)}
-.time-bar{align-items:center}
+#mvTurns{scroll-margin-top:var(--space-10)}                                    /* where a cutting measure on Over time lands */
+/* Over time (.ot-*): category tabs, change cards, one large card, slim rows. The charts are .trend plots without their own head */
+.ot :is(.out,.rtp,.good):not(polyline,.tr-dot){color:var(--tr)}
+.ot-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.ot-bar + .page-section{margin-top:var(--space-8)}
+.ot-card{display:flex;flex-direction:column;padding:var(--space-5) var(--space-6)}
+.ot-head .row-title,.ot-head .row-sub{display:block}
+.ot-head .row-title,.ot-say .row-title{font-size:var(--text-lg)}
+.ot-head .row-sub{margin-top:var(--space-1)}
+.ot-now{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4);margin:var(--space-4) 0 var(--space-6)}
+.ot-now b{font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:1.1;color:var(--text-strong);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ot-now > span{font-size:var(--text-base);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ot-go{margin-top:var(--space-5);font-size:var(--text-sm)}
+.tr-plot:is(.card,.big){margin:0 24px 0 48px}
+.tr-plot.card{height:120px;padding:0;border:0;border-radius:0;background:none;overflow:visible}
+.tr-plot:is(.card,.big) .tr-y{left:auto;right:100%;margin:0 12px 0 0;white-space:nowrap}
+.tr-x.card{margin:var(--space-3) 24px 0 48px;padding:0;border:0;border-radius:0;background:none}
+.tr-end{position:absolute;margin-left:11px;transform:translateY(50%);font-size:var(--text-xs);font-weight:var(--weight-bold);line-height:1;color:var(--tr)}
+.ot-leads{margin-bottom:var(--grid-gap)}
+.ot-lead{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.3fr);gap:var(--space-8);padding:var(--space-6)}
+.ot-say{display:flex;flex-direction:column;align-items:flex-start}
+.ot-big{margin:var(--space-4) 0 var(--space-2);font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:1.15;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.ot-usual{font-size:var(--text-base);color:var(--text-muted)}
+.ot-move{margin:var(--space-5) 0 var(--space-1);font-size:var(--text-lg);font-weight:var(--weight-bold)}
+.ot-say .ot-go{margin-top:auto;padding-top:var(--space-5)}
+.tr-plot.big{height:210px;margin-top:var(--space-6)}
+.tr-x.big{position:relative;display:block;height:16px;margin:var(--space-3) 24px 0 48px}
+.tr-x.big span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tr-num{position:absolute;transform:translate(-50%,-10px);font-size:var(--text-sm);font-weight:var(--weight-semibold);line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
+.tr-num.under{transform:translate(-50%,calc(100% + 10px))}
+.tr-from{position:absolute;top:-24px;bottom:0;border-radius:calc(6px * var(--smooth));background:rgba(255,255,255,.035)}
+.tr-from i{position:absolute;left:0;right:0;top:7px;text-align:center;font-style:normal;font-size:var(--text-xs);line-height:1;color:var(--text-soft);white-space:nowrap}
+.ot-lists{display:flex;flex-direction:column;gap:var(--grid-gap)}
+.ot-list{padding:var(--space-3) var(--space-4)}
+.ot-row{appearance:none;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:var(--space-8);box-sizing:border-box;width:100%;min-height:52px;padding:var(--space-2);border:0;border-top:1px solid var(--separator);border-radius:0;background:none;font:inherit;font-size:var(--text-base);text-align:left;color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}
+.ot-row > :nth-child(n+3){text-align:right;white-space:nowrap}
+.ot-row b{font-weight:var(--weight-semibold);color:var(--text-strong)}
+.ot-row.head{min-height:44px;border-top:0;cursor:default;font-size:var(--text-xs);color:var(--text-soft)}
+.ot-row.head b{font-size:var(--text-md);font-weight:var(--weight-bold)}
+button.ot-row:hover{background:var(--state-hover)}
+button.ot-row:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.tr-plot.mini{height:26px;margin:0}
+.tr-plot.mini .tr-dot{width:7px;height:7px}
+.tr-plot.mini .tr-norm{border-top-width:1px;opacity:.5}
+.ot-stages{padding:var(--space-3) var(--space-5)}
+.ot-notes{margin-top:var(--group-gap);font-size:var(--text-sm);line-height:var(--leading-normal);color:var(--text-soft)}
+.ot-notes b{font-weight:var(--weight-semibold);color:var(--text-muted)}
+.ot-notes p{max-width:900px;margin:var(--space-1) 0 0}
 .time-more{margin-top:var(--space-4)}
 /* one leg's plot in the rep chart */
 .rc-leg{font-size:var(--text-sm);margin-bottom:var(--space-2)}
