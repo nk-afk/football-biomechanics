@@ -571,7 +571,10 @@ window.BioFindings = (function () {
     if (t.id === 'prev') { var off = p.data.sets.filter(function (s) { return s.status === 'Not done'; })[0]; if (off) ex = { name: off.ex }; }        // prevention work: an exercise with a skipped set
     return 'data-open="' + t.open + '"' + (t.group === 'Biomechanics' ? ' data-rep="' + (c && c.side ? t.rep.replace(/L$/, c.side) : t.rep) + '"' + (c && c.side ? ' data-leg="' + c.side + '"' : '') : '') + (ex ? ' data-exercise="' + ex.name + '"' : '') + (t.group === 'Movement' ? ' data-at="mvTurns"' : '');
   }
-  function usualLine(p, t, long) { var u = usualText(p, t, long); if (long) u = u.replace('Left ', 'left ').replace(' / Right ', ', right '); return u ? U.normWord(p) + ' ' + u : p.rtp ? 'Not measured before the injury' : 'No history yet'; }
+  var DASH = '<i class="tr-nkey" aria-hidden="true"></i>';                                                                  // the dashed line, beside every "Usual"
+  /* what the dashed line is, once at the top of the charts: a first-time reader does not know the word "usual" */
+  function usualKey(p) { return '<span class="ot-key">' + DASH + (p.rtp ? '<b>Dashed line = before injury</b>the player’s own level back then' : '<b>Dashed line = usual</b>the player’s own average, 7 to 4 weeks ago') + '</span>'; }
+  function usualLine(p, t, long) { var u = usualText(p, t, long); if (long) u = u.replace('Left ', 'left ').replace(' / Right ', ', right '); return u ? DASH + U.normWord(p) + ' ' + u : p.rtp ? 'Not measured before the injury' : 'No history yet'; }
   function otGo(t) { return '<span class="link ot-go">Open in ' + t.group + '<i class="ph ph-arrow-right" aria-hidden="true"></i></span>'; }
   function otCard(p, t, span, cols) {
     var c = B.changesOf(p).filter(function (x) { return x.t === t; })[0];
@@ -586,7 +589,7 @@ window.BioFindings = (function () {
   /* equal cards, two in a row; an odd number ends with three in a row, so no row has a hole */
   function otCards(p, L, span) { var odd = L.length % 2 && L.length > 2; return '<div class="grid">' + L.map(function (t, i) { return otCard(p, t, span, odd && i >= L.length - 3 ? 4 : 6); }).join('') + '</div>'; }
   function otRows(p, g, L, span) {
-    return '<div class="card ot-list"><div class="ot-row head"><b>' + g + ' · ' + L.length + '</b><span>Last ' + span + ' weeks</span><span>This week</span><span>' + U.normWord(p) + '</span></div>' + L.map(function (t) {
+    return '<div class="card ot-list"><div class="ot-row head"><b>' + g + ' · ' + L.length + '</b><span>Last ' + span + ' weeks</span><span>This week</span><span>' + DASH + U.normWord(p) + '</span></div>' + L.map(function (t) {
       return '<button class="ot-row" type="button" ' + behind(p, t) + '><span>' + t.label + '</span>' + C.trend({ p: p, t: t, span: span, plot: 'mini' }) + '<b>' + nowText(p, t) + '</b><span class="soft">' + (usualText(p, t) || F.MISSING) + '</span></button>'; }).join('') + '</div>';
   }
   function time(p) {
@@ -606,7 +609,8 @@ window.BioFindings = (function () {
       period: function (span) { return '<div class="segment" role="group" aria-label="Period">' + [4, 8].map(function (n) { return '<button class="tab' + (n === span ? ' active' : '') + '" type="button" data-span="' + n + '" aria-pressed="' + (n === span) + '">' + n + ' weeks</button>'; }).join('') + '</div>'; },
       page: true, body: function (ctx) {
         var span = ctx.span || 8, kinds = KINDS.filter(function (g) { return of(T, g).length; }), at = kinds.indexOf(ctx.time) > -1 ? ctx.time : 'all';
-        var sect = function (title, soft, inner) { return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">' + title + '</h2><span class="soft">' + soft + '</span></div>' + inner + '</section>'; };
+        var keyed = false, sect = function (title, soft, inner) { var key = !keyed && inner.indexOf('tr-plot') > -1 ? usualKey(p) : ''; if (key) keyed = true;      // on the first section with charts
+          return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">' + title + '</h2><span class="soft">' + soft + '</span>' + key + '</div>' + inner + '</section>'; };
         var view;
         if (at === 'all') {
           view = (p.rtp ? sect('Rehab, stage by stage', 'From gym-only rehab 7 weeks ago to modified team training this week', '<div class="card ot-stages">' + table(['Week', 'Stage', 'Cuts', 'High-intensity cuts', 'Planted left', 'Back squat top set, kg'], B.weeksOf(p).map(function (w) { return { cells: [w.i === 0 ? 'This week' : -w.i + (w.i === -1 ? ' week ago' : ' weeks ago'), w.stage, w.cuts, w.hi, pc(w.plantL), w.top] }; }), { from: 2 }) + '</div>') : '') +
