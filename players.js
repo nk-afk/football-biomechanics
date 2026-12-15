@@ -25,7 +25,7 @@
   var looks = players.filter(function (p) { return p.status !== 'normal' && p.look.lead; }).sort(function (a, b) { return RANKS[b.status] - RANKS[a.status]; });
   $('look').innerHTML = looks.map(lookCard).join('');
   $('lookCount').textContent = (players.length - looks.length) + ' players as usual';
-  $('usualNote').textContent = 'Usual is the player’s own average, 7 to 4 weeks ago';
+  $('usualNote').textContent = 'Usual: own average, 7 to 4 weeks ago';
 
   /* ---- The squad ---------------------------------------------------------------------- */
   var COLS = [                                                             // key: what it sorts by, highest first · in: the drill it happened in, only where that says something (the other three are always highest in 11v11, the longest game)

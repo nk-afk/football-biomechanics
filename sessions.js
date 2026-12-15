@@ -51,7 +51,7 @@
     var L = data(), all = cur === 'all', t = best(L, function (r) { return r.m.topSpeed; });
     $('breakMain').classList.toggle('side', all);
     $('sumTitle').textContent = all ? 'Whole session' : B.DRILL[cur].name;
-    $('sumNote').textContent = all ? 'Squad averages and individual extremes' : F.join(St.has(cur) ? B.DRILL[cur].key : F.join('Squad averages', B.DRILL[cur].format), L.length < B.players.length ? L.length + ' of ' + B.players.length + ' players' : null);
+    $('sumNote').textContent = all ? 'Squad averages and individual extremes' : F.join(St.has(cur) ? B.DRILL[cur].key : B.DRILL[cur].format, L.length < B.players.length ? L.length + ' of ' + B.players.length + ' players' : null);
     var side = $('kpiSide'); $('kpis').hidden = all || !!side; $('kpis').innerHTML = ''; $('averages').hidden = !all; $('averages').innerHTML = all ? averages(L, t) : '';       // beside the video, unless key moments sit there
     if (all) return;
     $('kpis').className = St.has(cur) ? 'po' : 'kpis';
@@ -168,7 +168,7 @@
     /* only inside a drill: across a session the highest angle is often just that player's normal, and Who needs a look shows the real changes */
     if (!all) html += angles('Knee inward at foot plant', 'cut_in_knee') + angles('Knee inward on landing', 'lan_in') + angles('Knee bend when braking', 'dec_knee') + angles('Support-knee bend at ball contact', 'str_knee');
     $('highs').innerHTML = html;
-    $('highsNote').textContent = all ? '' : 'Lowest and highest player in ' + B.DRILL[cur].name + ' · angles are drill averages · select a player to open it';
+    $('highsNote').textContent = all ? '' : 'Lowest and highest player · angles are averages';
   }
 
   /* ---- every player: load, movement or biomechanics, for the session or one drill ----
@@ -242,7 +242,7 @@
   function renderSquad() {
     renderTable(); renderBoards(); var b = view === 'boards';
     $('boards').hidden = !b; $('measPick').hidden = !b; $('tableBox').hidden = b;
-    $('squadNote').textContent = 'Compare players' + (cur === 'all' ? '' : ' in ' + B.DRILL[cur].name) + ' · select a player to open their session';
+    $('squadNote').textContent = (cur === 'all' ? 'Whole session' : B.DRILL[cur].name) + ' · select a player to open';
     select($('viewPick'), view, [['boards', 'Position boards'], ['table', 'Full table']]);
   }
 

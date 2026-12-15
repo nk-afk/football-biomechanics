@@ -62,7 +62,14 @@
 /* Page layout ------------------------------------------------------------ */
 .sample-note{margin-bottom:var(--grid-gap)}
 .col{display:flex;flex-direction:column;gap:var(--grid-gap);min-width:0}
-.sec-head{display:flex;align-items:baseline;gap:var(--space-3);margin-bottom:var(--space-4)}
+/* Section heading, everywhere: the title, and right under it one short subtitle (a label, not a sentence). A status sits beside the title;
+   a legend or a count sits at the far right */
+.sec-head{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:var(--space-3);row-gap:3px;align-items:center;margin-bottom:var(--space-4)}
+.sec-head > :is(.sec-title,.break-title){grid-area:1 / 1;margin:0}
+.sec-head > .soft{grid-area:2 / 1 / auto / span 3;font-size:var(--text-sm);line-height:var(--leading-snug)}
+.sec-head > .soft:empty{display:none}
+.sec-head > :is(.snap-right,.ot-key,.dl-key){grid-area:1 / 3 / span 2 / auto;justify-self:end;align-self:end;font-size:var(--text-sm)}
+.sec-head:not(:has(> .soft:not(.snap-right,:empty))) > :is(.snap-right,.ot-key,.dl-key){grid-row:1}
 .sec-title{margin:0;font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text)}
 
 /* KPI group in a narrow card: two per row (variant of .kpis) */
@@ -788,7 +795,6 @@ a.drill-card{text-decoration:none}
 .tsp-bar::after{content:"";position:absolute;right:0;top:-6px;width:2px;height:20px;border-radius:calc(1px * var(--smooth));background:var(--text-muted)}
 /* NEW COMPONENT: the Movement tab (.mv-*), from the user's own design (14 Dec) — propose for the design system:
    fastest run beside its picture, then changes of direction with the cut chosen on the pitch */
-.sec-head:has(+ .mv-card){align-items:center}
 .mv-card{display:flex;flex-direction:column;gap:var(--space-6)}
 .mv-run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-10)}
 .mv-nums{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-5);min-width:0}
@@ -1069,7 +1075,6 @@ button.ds-seg:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .dl-rate i{display:block;height:100%;border-radius:calc(4px * var(--smooth));background:var(--series-blue)}
 .dl-rate u{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;background:var(--text-strong);box-shadow:0 0 0 1px var(--bg-surface)}
 .dl-rate + .row-sub{margin-top:var(--space-3)}
-.sec-head:has(.dl-key){justify-content:space-between}
 .dl-key{display:flex;gap:var(--space-4);font-size:var(--text-sm);color:var(--text-muted)}
 .dl-key i{display:inline-block;box-sizing:border-box;width:10px;height:10px;margin-right:var(--space-2);border-radius:50%;background:var(--text-strong)}
 .dl-key i.open{border:2px solid var(--text-muted);background:none}
