@@ -338,7 +338,7 @@ window.BIO = (function () {
     var R = drillsOf(p).map(function (x) { return { v: drillValue(p, d, x.id, leg), n: p.data.drills[x.id].near || 1 }; }).filter(function (x) { return has(x.v); });   // no session column: weight the drills by reps measured
     return R.length ? round(sum(R.map(function (x) { return x.v * x.n; })) / sum(R.map(function (x) { return x.n; })), d.dp) : null;
   }
-  function band(n) { return has(n) ? [round(Math.max(0, n - NOISE), 0), round(n + NOISE, 0)] : null; }
+  function band(n) { return has(n) ? [Math.max(0, n - NOISE), n + NOISE] : null; }              // exact: a rep is judged by the same 8 degrees as every average. Rounded only where it is written
   function profile(p, area) {
     var k = p.id + '|' + area; if (CACHE[k]) return CACHE[k];
     var ev = eventsOf(p, area);

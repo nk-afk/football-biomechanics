@@ -40,7 +40,7 @@ window.BioUI = (function () {
     lo -= p; hi += p;
     return function (v) { return Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
   }
-  function outside(v, range) { return !!range && B.has(v) && (v < range[0] || v > range[1]); }
+  function outside(v, range) { return !!range && B.has(v) && (v >= range[1] || (range[0] > 0 && v <= range[0])); }      // the edge counts: 8 degrees is a change
 
   function legWord(f) { return f === 'L' ? 'left' : 'right'; }
   /* a number shaded by how far it is from the player's normal (angles only). 3° and under stays plain */
@@ -82,6 +82,11 @@ window.BioUI = (function () {
   function backUrl(fallback) { return store('bio-last') || fallback; }
   function goingBack() { store('bio-return', true); }
   function playerUrl(id) { return 'player.html?id=' + id + FROM_Q; }
+  function select(host, value, opts) {                                            // the design system's Select, redrawn only when its list changes
+    var key = opts.map(function (o) { return o[0]; }).join(); if (host.dataset.key === key && host.firstChild.dropdown.value === value) return; host.dataset.key = key;
+    host.innerHTML = '<div class="dropdown" data-dropdown data-align="right" data-value="' + value + '"><button class="dd-btn wide" type="button"><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button><div class="dd-menu">' + opts.map(function (o) { return '<button class="dd-opt" type="button" data-value="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    window.MeridianDropdown.init(host.firstChild);
+  }
   function repUrl(id, area, i, key) { return playerUrl(id) + '&g=biomech&area=' + area + '&i=' + i + (key ? '&m=' + key : ''); }   // one rep, in the video
 
   /* Range bar (NEW COMPONENT in app.css): band = normal range, dot = value */
@@ -92,5 +97,5 @@ window.BioUI = (function () {
   }
 
   return { LEVEL: LEVEL, tag: tag, dot: dot, drill: drill, val: val, read: read, heat: heat, heatPair: heatPair, norm: norm, normWord: normWord, pair: pair, legWord: legWord, signed: signed, rangeText: rangeText, scale: scale, outside: outside,
-           playerUrl: playerUrl, repUrl: repUrl, keepPlace: keepPlace, placeBack: placeBack, settle: settle, backUrl: backUrl, goingBack: goingBack, FROM: FROM, FROM_Q: FROM_Q, setNav: setNav, rangeBar: rangeBar };
+           playerUrl: playerUrl, repUrl: repUrl, select: select, keepPlace: keepPlace, placeBack: placeBack, settle: settle, backUrl: backUrl, goingBack: goingBack, FROM: FROM, FROM_Q: FROM_Q, setNav: setNav, rangeBar: rangeBar };
 })();

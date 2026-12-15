@@ -9,28 +9,29 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="corners.css?v=106">
-<link rel="stylesheet" href="app.css?v=106">
+<link rel="stylesheet" href="corners.css?v=112">
+<link rel="stylesheet" href="app.css?v=112">
 <script src="design-system/format.js"></script>
 <script src="design-system/overlay.js"></script>
 <script src="design-system/toast.js"></script>
-<script src="demo-data.js?v=106"></script>
-<script src="data.js?v=106"></script>
-<script src="common.js?v=106"></script>
-<script src="charts.js?v=106"></script>
+<script src="demo-data.js?v=112"></script>
+<script src="data.js?v=112"></script>
+<script src="common.js?v=112"></script>
+<script src="charts.js?v=112"></script>
+<script src="design-system/dropdown.js"></script>
 <script src="design-system/clip-player.js"></script>
-<script src="moments.js?v=106"></script>
-<script src="stills.js?v=106"></script>
-<script src="stillvideo.js?v=106"></script>
-<script src="poses.js?v=106"></script>
-<script src="posed.js?v=106"></script>
-<script src="clips.js?v=106"></script>
-<script src="replayer.js?v=106"></script>
-<script src="kinogram.js?v=106"></script>
-<script src="findings.js?v=106"></script>
-<script src="compare.js?v=106"></script>
-<script src="attention.js?v=106"></script>
-<script src="profile.js?v=106"></script>
+<script src="moments.js?v=112"></script>
+<script src="stills.js?v=112"></script>
+<script src="stillvideo.js?v=112"></script>
+<script src="poses.js?v=112"></script>
+<script src="posed.js?v=112"></script>
+<script src="clips.js?v=112"></script>
+<script src="replayer.js?v=112"></script>
+<script src="kinogram.js?v=112"></script>
+<script src="findings.js?v=112"></script>
+<script src="compare.js?v=112"></script>
+<script src="attention.js?v=112"></script>
+<script src="profile.js?v=112"></script>
 </head>
 <body>
 <div class="app">
@@ -77,6 +78,8 @@
         <div id="viewProfile" hidden></div>
 
         <div id="viewSession" hidden>
+        <div class="area-bar"><div class="tabs" role="tablist" id="tabs"></div><div class="bm-pick" id="bmPick" hidden><span id="bmPickLabel">Measure</span><div id="measPick" role="group" aria-labelledby="bmPickLabel"></div></div></div>
+        <div id="bmTop" hidden></div>
         <section class="page-section" id="heroSec">
       <div class="grid">
         <div class="span-8 hero-col"><div id="hero"></div><div class="card" id="kino"></div></div>
@@ -98,18 +101,12 @@
           <div class="chart-head"><span class="eyebrow" id="sumHead">This rep</span></div>
           <dl class="pf-facts" id="sumFacts"></dl>
           <div class="mrows" id="momRows"></div>
-          <p class="chart-note">Grey band: what is usual for the player, 8° either side. Red marks an angle outside it: a prompt to watch the clip, not a verdict.</p>
+          <p class="chart-note" id="dNote">Grey band: what is usual for the player, 8° either side. Red marks an angle outside it: a prompt to watch the clip, not a verdict.</p>
         </div>
       </div>
     </section>
 
-        <section class="page-section" id="groupSec" hidden>
-      <div class="sec-head"><h2 class="sec-title" id="groupTitle"></h2><span class="soft" id="groupNote"></span></div>
-      <div class="card" id="groupCard"></div>
-    </section>
-
         <section class="page-section" id="detail">
-      <div class="area-bar"><div class="tabs" role="tablist" id="tabs"></div></div>
       <div id="section"></div>
     </section>
     </div>
@@ -119,6 +116,6 @@
   <div class="dlg-head"><h2 class="dlg-title" id="clipDlgTitle">Clip</h2><button class="icon-btn dlg-close" type="button" data-close aria-label="Close"><i class="ph ph-x"></i></button></div>
   <div class="dlg-body"><div id="clipHost"></div></div>
 </dialog>
-<script src="player.js?v=106"></script>
+<script src="player.js?v=112"></script>
 </body>
 </html>

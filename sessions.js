@@ -212,11 +212,7 @@
     });
   }
   function boardTop(v) { var k = Math.pow(10, Math.floor(Math.log10(v))); return Math.round([1, 1.2, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12].filter(function (x) { return x * k >= v * 1.03; })[0] * k * 100) / 100; }
-  function select(host, value, opts) {                                            // the design system's Select, redrawn only when its list changes
-    var key = opts.map(function (o) { return o[0]; }).join(); if (host.dataset.key === key && host.firstChild.dropdown.value === value) return; host.dataset.key = key;
-    host.innerHTML = '<div class="dropdown" data-dropdown data-align="right" data-value="' + value + '"><button class="dd-btn wide" type="button"><span class="dd-value"></span><i class="ph ph-caret-down dd-caret"></i></button><div class="dd-menu">' + opts.map(function (o) { return '<button class="dd-opt" type="button" data-value="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    window.MeridianDropdown.init(host.firstChild);
-  }
+  var select = U.select;
   function renderBoards() {
     var M = measures(), m = M.filter(function (x) { return x.id === meas[show]; })[0] || M[0], all = cur === 'all';
     var R = data().map(function (r) { return Object.assign({ p: r.p, m: r.m }, m.read(r)); }), V = R.filter(function (r) { return has(r.v); });

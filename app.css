@@ -858,6 +858,44 @@ a.drill-card{text-decoration:none}
 .dl-head{margin-bottom:var(--space-5)}
 .dl-head h2{display:flex;align-items:center;gap:var(--space-3);margin:0;font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text-strong)}
 .dl-head p{margin:var(--space-1) 0 var(--space-4);font-size:var(--text-base);color:var(--text-muted)}
+/* NEW COMPONENT: Biomechanics led by one measure (.bm-*), from the user's own design (15 Dec) — propose for the design system */
+.bm-pick{display:flex;align-items:center;gap:var(--space-3);flex:none;font-size:var(--text-sm);color:var(--text-muted)}
+.bm-pick[hidden]{display:none}
+.bm-answer{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:var(--space-6);padding:var(--space-5) var(--space-6)}
+.bm-answer h2{margin:var(--space-2) 0 var(--space-3);font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
+.bm-answer.out .eyebrow:first-child{color:var(--status-review)}
+.bm-answer .bm-seen .eyebrow:first-child{color:var(--text-soft)}
+.bm-legs{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-8)}
+.bm-leg{display:inline-flex;align-items:baseline;gap:var(--space-2);font-size:var(--text-base);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.bm-leg b{font-size:var(--text-3xl);font-weight:var(--weight-bold);line-height:1;color:var(--text-strong)}
+.bm-leg.out b{color:var(--status-review)}
+.bm-leg.rtp b{color:var(--status-partial)}
+.bm-answer .row-sub{margin:var(--space-3) 0 0}
+.bm-seen{display:flex;flex-direction:column;justify-content:center;gap:var(--space-1);padding-left:var(--space-6);border-left:1px solid var(--separator)}
+.bm-seen b{font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
+.bm-seen .row-sub{margin:0}
+.bm-reps{margin-top:var(--grid-gap);padding:var(--space-5) var(--space-6)}
+.bm-reps .sub-title{margin:0}
+.bm-reps .chart-head{margin-bottom:var(--space-3)}
+.bm-reps .chart-note{margin:var(--space-2) 0 0}
+#viewSession{margin-top:var(--group-gap)}
+#bmTop + .page-section{margin-top:var(--grid-gap)}
+#bmTop[hidden] + .page-section{margin-top:0}
+.page-section[hidden] + #detail{margin-top:0}
+.dl-card > .row-sub{margin:calc(-1 * var(--space-2)) 0 var(--space-3)}
+.bm-peers{display:flex;flex-direction:column;gap:var(--space-2)}
+.bm-peer{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(36px,max-content) 72px;gap:var(--space-3);align-items:center;font-size:var(--text-sm);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.bm-peer .dl-rate i{background:var(--text-faint)}
+.bm-peer.me .dl-rate i{background:var(--series-blue)}
+.bm-peer.out .dl-rate i{background:var(--status-review)}
+.bm-peer.rtp .dl-rate i{background:var(--status-partial)}
+.bm-peer b{min-width:62px;text-align:right;font-weight:var(--weight-semibold);color:var(--text)}
+.bm-peer.me span:first-child,.bm-peer.me b{font-weight:var(--weight-bold);color:var(--text-strong)}
+.bm-peer.out b{color:var(--status-review)}
+.bm-peer.rtp b{color:var(--status-partial)}
+.bm-peer .soft{font-size:var(--text-xs);text-align:right}
+.bm-folds{display:flex;flex-direction:column;gap:var(--grid-gap)}
+.ld-all > :is(.rpt-clips,.rpt-callouts){margin:0 var(--space-6)}
 /* the setup strip (.ds-*): the session on one line, then format, area and key actions */
 .ds{padding:var(--space-3) var(--space-5)}
 .ds-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)}
@@ -936,7 +974,7 @@ button.ds-seg:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .dl-key i{display:inline-block;box-sizing:border-box;width:10px;height:10px;margin-right:var(--space-2);border-radius:50%;background:var(--text-strong)}
 .dl-key i.open{border:2px solid var(--text-muted);background:none}
 .dl-sides{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-2) 0}
-.dl-side{--dl:var(--text-strong);display:grid;grid-template-columns:40px minmax(0,1fr) 112px;gap:var(--space-3);align-items:center;font-size:var(--text-sm);color:var(--text-muted)}
+.dl-side{--dl:var(--text-strong);display:grid;grid-template-columns:48px minmax(0,1fr) minmax(112px,max-content);gap:var(--space-3);align-items:center;font-size:var(--text-sm);color:var(--text-muted)}
 .dl-side.out{--dl:var(--status-review)}
 .dl-side.rtp{--dl:var(--status-partial)}
 .dl-rail{position:relative;height:4px;border-radius:calc(2px * var(--smooth));background:var(--track)}
@@ -944,7 +982,7 @@ button.ds-seg:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .dl-rail b,.dl-rail u{position:absolute;top:50%;box-sizing:border-box;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%}
 .dl-rail u{border:2px solid var(--text-muted);background:var(--bg-surface)}
 .dl-rail b{width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--dl)}
-.dl-read{text-align:right;font-variant-numeric:tabular-nums}
+.dl-read{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dl-read b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--dl)}
 .dl-none{margin-top:var(--space-4)}
 /* NEW COMPONENT: cuts on a football pitch (.rc-field). Field lines as in the design system's .pitch-panel */

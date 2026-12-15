@@ -20,6 +20,7 @@
   document.getElementById('sub').textContent = F.join(pl.pos, S.title, B.drillsOf(pl).length + ' of ' + B.drills.length + ' drills', B.movement(pl).min + ' min', pl.gps ? null : 'video only, no GPS');
   var idx = order.indexOf(pl);
   U.setNav();
+  if (pl.rtp) document.getElementById('dNote').textContent = document.getElementById('dNote').textContent.replace('what is usual for the player', 'before the injury');
   document.getElementById('prevBtn').href = U.playerUrl(order[(idx - 1 + order.length) % order.length].id) + '&g=' + group;
   document.getElementById('nextBtn').href = U.playerUrl(order[(idx + 1) % order.length].id) + '&g=' + group;
   document.getElementById('pos').textContent = (idx + 1) + ' of ' + order.length;
@@ -45,20 +46,12 @@
   /* ---- Start: the section in the URL, else the tab's opener (Biomechanics: the one that needs a look) ---- */
   function openerOf(g) { var l = inGroup(g); return g === 'biomech' ? worstIn(l) : l[0]; }
   var current = asked || openerOf(group);
-  var heroSec = document.getElementById('heroSec'), groupSec = document.getElementById('groupSec');
+  var heroSec = document.getElementById('heroSec'), topEl = document.getElementById('bmTop'), pickEl = document.getElementById('bmPick');
 
-  /* Against the players in the same position: follows the kind of rep in the video */
-  function renderGroup() {
-    var area = hero.state.area, kind = B.KIND_LABEL[pl.role], foot = meta().foot, rows = B.measures[area].map(function (d) { var g = d.sided ? foot : null; return { def: d, leg: g, items: B.groupOf(pl, area, d.key, g), me: pl.id }; });
-    document.getElementById('groupTitle').textContent = 'Against the other ' + kind;
-    document.getElementById('groupNote').textContent = B.areas[area].label + ' · session averages · filled dot: ' + pl.name + ' · select a measure to see it on the video';
-    document.getElementById('groupCard').innerHTML = window.BioCharts.group({ rows: rows });
-  }
-  groupSec.addEventListener('click', function (e) { var k = e.target.closest('[data-key]'); if (k && B.has(meta().vals[k.dataset.key])) { hero.select(k.dataset.key); toHero(); } });
   function heroOn() { return group === 'biomech'; }
   function setGroup(g) {
     group = g; sections = inGroup(g); if (groupOf(current.id) !== g) current = openerOf(g);
-    heroSec.hidden = !heroOn(); groupSec.hidden = !heroOn(); if (!heroOn() && typeof hero !== 'undefined' && hero) hero.pause();
+    heroSec.hidden = !heroOn(); if (!heroOn()) topEl.hidden = pickEl.hidden = true; if (!heroOn() && typeof hero !== 'undefined' && hero) hero.pause();
   }
   setGroup(group || groupOf(current.id));
   var start = Object.assign({}, (group === 'biomech' && current.clip) || openerOf('biomech').clip);
@@ -113,21 +106,34 @@
       return '<button class="tab' + (s.id === current.id ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (s.id === current.id) + '" data-section="' + s.id + '">' +
         s.tab + (s.level !== 'normal' ? ' <span class="tab-dot ' + s.level + '"></span>' : '') + '</button>';
     }).join('');
-    sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span, cut: shown.cut, pitch: shown.pitch, mom: shown.mom });
+    sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span, cut: shown.cut, pitch: shown.pitch, mom: shown.mom, key: heroOn() ? hero.state.key : null });
     C.mount(sectionEl); window.BioCompare.mount(sectionEl);
   }
 
   function renderAll() {
     var st = hero.state;
+    if (heroOn() && current.id !== 'sides' && current.id !== st.area && sec(st.area)) current = sec(st.area);      // a rep of another kind brings its own tab
     if (view !== 'session') { renderDelivery(); renderMoment(); renderSection(); return; }
     history.replaceState(null, '', U.playerUrl(pl.id) + '&g=' + group + '&s=' + current.id + '&area=' + st.area + '&i=' + st.i + '&m=' + st.key);
-    renderDelivery(); renderMoment(); renderKino(); renderGroup(); renderSection();
+    renderDelivery(); renderMoment(); renderKino(); renderTop(); renderSection();
   }
+  /* Biomechanics: the chosen measure is the player's own, so the picker, the answer, the dots, the pictures and the cards below always agree.
+     Left vs right looks across measures, so it has no picker */
+  function renderTop() {
+    var st = hero.state, one = heroOn() && current.id !== 'sides'; topEl.hidden = pickEl.hidden = !one; if (!one) { topEl.innerHTML = ''; return; }
+    U.select(document.getElementById('measPick'), Fd.legsOf(st.key).id, Fd.measuresOf(pl, st.area)); topEl.innerHTML = Fd.biomechTop(pl, st);
+  }
+  function choose(id) {                                         // a measure: on this rep where it was taken, else on the rep furthest from usual
+    var M = Fd.legsOf(id), e = meta(), x = M.L.filter(function (l) { return B.has(e.vals[l.key]) && (!l.leg || l.leg === e.foot); })[0];
+    if (x) hero.select(x.key); else { var rep = Fd.furthest(pl, id) || B.eventsOf(pl, hero.state.area)[0]; hero.load({ area: hero.state.area, i: rep.i, key: id, angles: true }); }
+  }
+  document.getElementById('measPick').addEventListener('change', function (e) { if (e.detail) choose(e.detail.value); });
+  topEl.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (!b) return; hero.load({ area: b.dataset.area, i: +b.dataset.i, key: b.dataset.m }); var f = topEl.querySelector('.bp-dot.current'); if (f) f.focus({ preventScroll: true }); toHero(); });
   function renderKino() { BioKino.render(kinoEl, hero); BioKino.mark(kinoEl, hero.momentOf(hero.state.key).key); }
   kinoEl.addEventListener('click', function (e) { var b = e.target.closest('[data-moment]'); if (b) { hero.seekMoment(b.dataset.moment); toHero(); } });
 
   /* ---- Events: everything drives the video ------------------------------------------------ */
-  function toHero() { if (heroOn()) heroEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function toHero() { if (heroOn()) heroEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }     // only as far as needed
   function openSection(id, play) {
     current = sec(id); setGroup(groupOf(id));
     if (play && heroOn()) hero.load(Object.assign({}, current.clip)); else renderAll();
@@ -171,7 +177,7 @@
   sectionEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('tr[data-drill], tr[data-ex], .trend-card')) { e.preventDefault(); e.target.click(); } });
   function openOther(e) {                                  // a trend card or link opens the section behind it, on its own tab
     var o = e.target.closest('[data-open]'); if (!o || !sec(o.dataset.open)) return false;
-    openSection(o.dataset.open, true); setView('session', true); (heroOn() ? heroSec : viewSeg).scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
+    openSection(o.dataset.open, true); setView('session', true); viewSeg.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
   }
   function drawCuts() { document.getElementById('mvChips').innerHTML = Fd.chipsOf(pl, shown); document.getElementById('mvPitch').innerHTML = Fd.pitchOf(pl, shown); document.getElementById('mvCut').innerHTML = Fd.cutOf(pl, shown); }
   sectionEl.addEventListener('click', function (e) {

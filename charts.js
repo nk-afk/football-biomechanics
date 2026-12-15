@@ -5,8 +5,6 @@
 
    BioCharts.reps(o)        one dot per rep over the player's normal, grouped by drill; left and right apart
    BioCharts.drillRows(o)   one bar per drill (a total, or a peak)
-   BioCharts.normalRows(o)  each measure: today against the player's normal, and players in the same position
-   BioCharts.group(o)       each measure: every player in that position as a dot, this player filled
    BioCharts.sides(o)       each measure: left leg against right leg
    BioCharts.pitch(o)       changes of direction on a football pitch, hard cuts as arrows, o.drill for one drill, o.picked rings one cut
    BioCharts.trend(o)       one measure, week by week, with the player's normal as a dashed line
@@ -25,7 +23,7 @@ window.BioCharts = (function () {
     var pos = function (v) { return (v - lo) / (hi - lo) * 100; };
     var plots = legs.map(function (g) {
       var mine = ev.filter(function (e) { return !g || e.foot === g; }), n = mine.length, b = r.rangeFor(g), norm = r.normalFor(g); if (!n) return '';
-      var s = (g ? '<div class="rc-leg"><b>' + (g === 'L' ? 'Left' : 'Right') + ' leg</b> <span class="soft">today ' + f(r.valueFor(g), d.unit, d.dp) + (B.has(norm) ? ' · usual ' + U.norm(norm, d.unit, d.dp) : '') + '</span></div>' : '') + '<div class="rc-points" style="height:' + (o.height || 150) + 'px">';
+      var s = (g ? '<div class="rc-leg"><b>' + (g === 'L' ? 'Left' : 'Right') + ' leg</b> <span class="soft">today ' + f(r.valueFor(g), d.unit, d.dp) + (B.has(norm) ? ' · ' + (o.word || 'usual') + ' ' + U.norm(norm, d.unit, d.dp) : '') + '</span></div>' : '') + '<div class="rc-points" style="height:' + (o.height || 150) + 'px">';
       if (b) s += '<span class="bp-band" style="bottom:' + pos(b[0]) + '%;height:' + (pos(b[1]) - pos(b[0])) + '%"></span><span class="bp-edge" style="bottom:' + pos(b[1]) + '%">' + f(b[1], d.unit, d.dp) + '</span><span class="bp-edge low" style="bottom:' + pos(b[0]) + '%">' + f(b[0], d.unit, d.dp) + '</span>';
       var axis = '';
       B.drills.forEach(function (dr) {
@@ -59,37 +57,6 @@ window.BioCharts = (function () {
       return '<span class="mb-k" style="' + row + '">' + r.label + '</span><span class="mb-track" style="' + row + '"><span style="width:' + at(r.v || 0) + '"></span></span><span class="mb-v" style="' + row + '">' + f(r.v, '%', 0) + '</span>';
     }).join('') + '<span class="mb-line" style="grid-row:2 / span ' + rows.length + '" aria-hidden="true"><i style="left:' + at(100) + '"></i></span>' +
       '<span class="mb-axis" style="grid-row:' + (rows.length + 2) + '" aria-hidden="true">' + [0, 50, 100, top].map(function (v) { return '<i' + (v === 100 ? ' class="match"' : v === top ? ' class="end"' : '') + ' style="left:' + at(v) + '">' + v + '%</i>'; }).join('') + '</span></div></div>';
-  }
-
-  /* ---- each measure today against the player's normal (one line per leg where legs are kept apart) ---- */
-  function normalRows(o) {
-    var lines = [];
-    o.rows.forEach(function (r) { (r.def.sided ? ['L', 'R'] : [null]).forEach(function (g) { var v = r.valueFor(g); if (B.has(v)) lines.push({ r: r, g: g, v: v, n: r.normalFor(g), b: r.rangeFor(g), team: o.team ? o.team(r.def.key, g) : null }); }); });
-    var anyNorm = lines.some(function (x) { return B.has(x.n); });
-    return '<div class="rc-rows">' + lines.map(function (x) {
-      var d = x.r.def, xs = [x.v].concat(x.b || [], B.has(x.team) ? [x.team] : []), lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs), pad = (hi - lo || 4) * 0.2; lo -= pad; hi += pad;
-      var pos = function (v) { return ((v - lo) / (hi - lo) * 100).toFixed(1); }, changed = B.has(x.n) && Math.abs(x.v - x.n) >= B.NOISE;
-      return '<button class="rc-row" type="button" data-key="' + d.key + '"' + (x.g ? ' data-leg="' + x.g + '"' : '') + '><span class="rc-label">' + d.label + (x.g ? ', ' + U.legWord(x.g) : '') + ' <span class="soft">' + d.unit + '</span></span><span class="rangebar rc-bar">' +
-        (x.b ? '<span class="rb-band" style="left:' + pos(x.b[0]) + '%;width:' + (pos(x.b[1]) - pos(x.b[0])) + '%"></span>' : '') +
-        (B.has(x.team) ? '<span class="rc-team" style="left:' + pos(x.team) + '%" data-tip="' + esc(o.teamLabel + ' ' + f(x.team, d.unit, d.dp)) + '"></span>' : '') +
-        '<span class="rb-dot ' + (changed ? 'outside' : 'normal') + '" style="left:' + pos(x.v) + '%" data-tip="Today · ' + f(x.v, d.unit, d.dp) + '"></span></span>' +
-        '<span class="rc-nums num">' + (changed ? '<b class="mr-out">' + f(x.v, d.unit, d.dp) + '</b>' : f(x.v, d.unit, d.dp)) + ' <span class="soft">' + (B.has(x.n) ? '· ' + o.normWord.toLowerCase() + ' ' + U.norm(x.n, d.unit, d.dp) : '· no history yet') + '</span></span></button>';
-    }).join('') + '</div><div class="legend row rc-legend"><span class="legend-item"><span class="rc-key t-stock"></span>Today</span>' + (anyNorm ? '<span class="legend-item"><span class="rc-key bandkey"></span>' + o.normWord + ', 8° either side</span>' : '') + '<span class="legend-item"><span class="rc-key teamkey"></span>' + o.teamLabel + '</span></div>';
-  }
-
-  /* ---- every player in that position today -------------------------------------------- */
-  function group(o) {
-    return '<div class="rc-rows">' + o.rows.map(function (r) {
-      var d = r.def, mine = r.items.filter(function (x) { return x.p.id === r.me; })[0], n = r.items.length; if (!mine || n < 2) return '';
-      var vs = r.items.map(function (x) { return x.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), pad = (hi - lo || 1) * 0.15; lo -= pad; hi += pad;
-      var pos = function (v) { return ((v - lo) / (hi - lo) * 100).toFixed(1); };
-      var rank = r.items.filter(function (x) { return x.v > mine.v; }).length + 1, same = r.items.filter(function (x) { return x.v === mine.v; }).length - 1, nth = function (k) { var t = k % 100; return k + (t > 10 && t < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[k % 10] || 'th'); };
-      var place = same === n - 1 ? 'same as the others' : (same ? 'joint ' : '') + (rank === 1 ? 'highest of ' + n : rank + same === n ? 'lowest of ' + n : nth(rank) + ' highest of ' + n);
-      return '<button class="rc-row" type="button" data-key="' + d.key + '"><span class="rc-label">' + d.label + (r.leg ? ', ' + U.legWord(r.leg) : '') + ' <span class="soft">' + d.unit + '</span></span><span class="rangebar rc-bar">' +
-        r.items.filter(function (x) { return x !== mine; }).map(function (x) { return '<span class="rb-dot open" style="left:' + pos(x.v) + '%" data-tip="' + esc(x.p.name + ' · ' + x.p.pos + ' · ' + U.read(d, x.v)) + '"></span>'; }).join('') +
-        '<span class="rb-dot normal me" style="left:' + pos(mine.v) + '%" data-tip="' + esc(mine.p.name + ' · ' + U.read(d, mine.v)) + '"></span></span>' +
-        '<span class="rc-nums num">' + U.read(d, mine.v) + ' <span class="soft">· ' + place + '</span></span></button>';
-    }).join('') + '</div>';
   }
 
   /* ---- left leg against right leg -------------------------------------------------------- */
@@ -145,7 +112,7 @@ window.BioCharts = (function () {
   function trend(o) {
     var p = o.p, t = o.t, W = B.weeksOf(p).filter(function (w) { return w.i > -(o.span || 8); }), ch = B.changesOf(p), two = t.keys.length > 1;
     var S = t.keys.map(function (k, j) { return { k: k, name: two ? (j ? 'Right' : 'Left') : t.label, cls: j ? 's2' : 's1', v: W.map(function (w) { return w[k]; }), now: B.nowOf(p, k), norm: B.normalOf(p, k), hit: ch.filter(function (c) { return c.key === k; })[0] }; });
-    var xs = []; S.forEach(function (s) { xs = xs.concat(s.v.filter(B.has), B.has(s.norm) ? [s.norm] : []); });
+    var xs = []; S.forEach(function (s) { xs = xs.concat(s.v.filter(B.has), B.has(s.norm) ? [s.norm] : []); }); if (o.range) xs = xs.concat(o.range);      // two charts side by side keep one scale
     var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs), least = t.unit === '°' || t.unit === '%' ? 12 : t.unit === 'cm' ? 8 : Math.max(Math.abs(hi) * 0.12, 2), mid = (lo + hi) / 2;
     if (hi - lo < least) { lo = mid - least / 2; hi = mid + least / 2; } var pad = (hi - lo) * 0.1; lo -= pad; hi += pad; if (t.unit === '%') hi = Math.min(hi, 106);
     if (lo < 0 && t.id !== 'step') lo = 0;
@@ -164,5 +131,5 @@ window.BioCharts = (function () {
       '<div class="tr-now">' + S.map(function (s) { return '<span>' + (two ? '<i class="tr-key ' + s.cls + '"></i><em>' + s.name + '</em>' : '') + '<b' + (s.hit && !s.hit.better ? ' class="mr-out"' : '') + '>' + (t.id === 'step' ? U.signed(s.now, t.unit, 0) : f(s.now, t.unit, t.dp)) + '</b></span>'; }).join('') + '</div></div>';
     return '<div class="trend">' + head + plot + '</div>';
   }
-  return { reps: reps, drillRows: drillRows, matchRows: matchRows, normalRows: normalRows, group: group, sides: sides, pitch: pitch, pitchChips: pitchChips, trend: trend };
+  return { reps: reps, drillRows: drillRows, matchRows: matchRows, sides: sides, pitch: pitch, pitchChips: pitchChips, trend: trend };
 })();
