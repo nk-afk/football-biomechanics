@@ -1449,8 +1449,8 @@ button.kn-hit:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
 .step:last-child::before{display:none}
 .step-dot{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--bg-surface);box-shadow:inset 0 0 0 2px var(--text-faint)}
 .step.done .step-dot{background:var(--text-muted);box-shadow:none}
-.step.now .step-dot{background:var(--bg-surface);box-shadow:inset 0 0 0 4px var(--status-partial),0 0 0 3px color-mix(in srgb,var(--status-partial) 30%,transparent)}
-.step.now span:last-child{color:var(--status-partial)}
+.step.now .step-dot{background:var(--bg-surface);box-shadow:inset 0 0 0 4px var(--series-blue),0 0 0 3px color-mix(in srgb,var(--series-blue) 30%,transparent)}      /* blue = where the player is now; orange would read as a problem */
+.step.now span:last-child{color:var(--series-blue)}
 .step b{display:block;font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-muted)}
 .step.now b{color:var(--text-strong)}
 .step.done b{color:var(--text)}
@@ -1492,7 +1492,7 @@ button.kn-hit:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
 .nl-steps li{position:relative;padding-left:var(--space-5);font-size:var(--text-sm);color:var(--text-muted)}
 .nl-steps li::before{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:50%;background:var(--grey-200);opacity:.6}
 .nl-steps li.now{color:var(--text-strong);font-weight:var(--weight-semibold)}
-.nl-steps li.now::before{background:var(--nl);opacity:1}
+.nl-steps li.now::before{background:var(--series-blue);opacity:1}
 .nl-steps em{display:block;margin-top:2px;font-style:normal;font-size:var(--text-xs);font-weight:var(--weight-medium);color:var(--text-soft)}
 .nl-go{margin-top:var(--space-5);padding-top:var(--space-4);text-decoration:none}
 .nl-go small{margin-left:var(--space-3);font-size:var(--text-xs);color:var(--text-soft)}
