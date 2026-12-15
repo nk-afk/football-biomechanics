@@ -52,9 +52,9 @@ window.BioCharts = (function () {
   /* ---- per-minute rates as a share of a match: one line at 100% runs through every row (.mb) ---- */
   function matchRows(rows) {
     var top = Math.max(125, 25 * Math.ceil(Math.max.apply(null, rows.map(function (r) { return r.v || 0; })) / 25)), at = function (v) { return (100 * v / top).toFixed(2) + '%'; };
-    return '<div class="mb-box"><div class="mb"><span class="mb-top"><b style="left:' + at(100) + '">Match · 100%</b></span>' + rows.map(function (r, i) {
+    return '<div class="mb-box"><div class="mb' + (rows.some(function (r) { return r.sub; }) ? ' two' : '') + '"><span class="mb-top"><b style="left:' + at(100) + '">Match · 100%</b></span>' + rows.map(function (r, i) {
       var row = 'grid-row:' + (i + 2);                                                  // fixed rows: the match line shares the bars' cells
-      return '<span class="mb-k" style="' + row + '">' + r.label + '</span><span class="mb-track" style="' + row + '"><span style="width:' + at(r.v || 0) + '"></span></span><span class="mb-v" style="' + row + '">' + f(r.v, '%', 0) + '</span>';
+      return '<span class="mb-k" style="' + row + '">' + (r.sub ? '<span>' + r.label + '<small>' + r.sub + '</small></span>' : r.label) + '</span><span class="mb-track" style="' + row + '"><span style="width:' + at(r.v || 0) + '"></span></span><span class="mb-v" style="' + row + '">' + f(r.v, '%', 0) + '</span>';
     }).join('') + '<span class="mb-line" style="grid-row:2 / span ' + rows.length + '" aria-hidden="true"><i style="left:' + at(100) + '"></i></span>' +
       '<span class="mb-axis" style="grid-row:' + (rows.length + 2) + '" aria-hidden="true">' + [0, 50, 100, top].map(function (v) { return '<i' + (v === 100 ? ' class="match"' : v === top ? ' class="end"' : '') + ' style="left:' + at(v) + '">' + v + '%</i>'; }).join('') + '</span></div></div>';
   }

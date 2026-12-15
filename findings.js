@@ -637,16 +637,41 @@ window.BioFindings = (function () {
   function comeback(p) {
     if (!p.rtp) return null;
     var G = B.rtp.game, cut = cutRep(p), hi = G.filter(function (g) { return /^High-intensity/.test(g.label); })[0];
-    var clean = function (s) { return s.replace('GYM · ', 'Gym: ').replace('TRAINING · ', 'Training: ').replace('Plant-knee bend', 'knee bend at foot plant').replace('Knee inward at plant', 'knee inward at foot plant').replace('Drop-jump', 'drop-jump').replace('Split-squat', 'split-squat').replace('hip flexion', 'hip bend'); };
+    var min = B.movement(p).min, per90 = function (g) { return Math.round(g.now * min / 90); };                       // the rates are scaled up from one short session: say how many it really was
+    var G0 = function (re) { return G.filter(function (g) { return re.test(g.label); })[0]; }, left = G0(/planted on the left/), step = G0(/^Step/);
     return { id: 'return', group: 'time', area: 'cut', tab: 'Return to play', q: 'How close is the player to where they were before the injury?', level: 'normal',
       a: 'Per 90 minutes the player cuts about as often as in a match, but only ' + hi.pct + '% as often at high intensity, and plants on the operated left leg for ' + G[3].now + '% of cuts, against ' + G[3].before + '% before.',
       clip: cut ? { area: 'cut', i: cut.i, key: cutKey(cut) } : null, clipTitle: cut ? 'Cut · ' + cut.what : '',
       limits: 'A prompt for the conversation with the medical staff, not a clearance.',
-      body: function () {
-        return block('Where the player is now', steps(p), 'The medical staff decide when the player moves on.') +
-          block('What a match asks for, against today', table(['Measure', 'Before injury, matches', 'Today', 'Today against a match'], G.map(function (g) { return { cells: [g.label.replace(' · ', ', '), g.before, String(g.now).replace('-', '−'), g.pct === null ? null : '<b class="cell-top">' + g.pct + '%</b>'] }; }))) +
-          block('Each leg, against before the injury', table(['Measure', 'Operated left, today', 'Before', 'Difference', 'Right, today', 'Before', 'Difference'], B.rtp.sides.map(function (s) { return { cells: [clean(s.label), val(s.L, '°', 0), val(s.preL, '°', 0), U.signed(s.L - s.preL, '°', 0), val(s.R, '°', 0), val(s.preR, '°', 0), U.signed(s.R - s.preR, '°', 0)] }; })), 'Less than 8° is within measurement noise.');
-      } };
+      page: true, body: function () { return nowPart(p, hi, left) + matchBoard(p, cut) + legsPart(p); } };
+
+    /* where the player is: the conclusion, then the stages. The stage is named once, on the line */
+    function nowPart() {
+      return '<section class="page-section"><div class="card"><h2 class="rt-say">Back to cutting as often as in a match, but only ' + hi.pct + '% as often at high intensity, and less off the operated left leg</h2>' + steps(p) + '<p class="chart-note">The medical staff decide when the player moves on.</p></div></section>';
+    }
+    /* what a match asked for before the injury, beside the one thing that is still changed: the leg the player plants on */
+    function matchBoard() {
+      var n = function (v) { return String(v).replace('-', '−'); }, count = function (g) { var k = per90(g); return k + (k === 1 ? ' cut' : ' cuts') + ' in ' + min + ' min'; };
+      var row = function (re, label, sub) { var g = G0(re); return { label: label, v: g.pct, sub: sub(g) }; };
+      var rows = [row(/^Cuts ≥45/, 'Cuts', function (g) { return count(g) + ' · before ' + n(g.before) + ' per 90'; }), row(/^High-intensity/, 'High-intensity cuts', function (g) { return count(g) + ' · before ' + n(g.before) + ' per 90'; }),
+        row(/^High cuts/, 'High-intensity cuts in recovery runs or counterattacks', function (g) { return count(g) + ' · before ' + n(g.before) + ' per 90'; }), row(/^Approach/, 'Speed into cuts', function (g) { return val(g.now, 'km/h', 1) + ' · before ' + val(g.before, 'km/h', 1); })];
+      var leg = function (name, now, was, hot) { return '<div class="rt-leg' + (hot ? ' hot' : '') + '"><span>' + name + '</span><b>' + now + '%</b><span class="dl-rate" aria-hidden="true"><i style="width:' + now + '%"></i><u style="left:' + was + '%"></u></span><small>Before injury ' + was + '%</small></div>'; };
+      return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Today against a match before the injury</h2><span class="soft">Cuts are scaled from the ' + min + ' minutes trained to 90</span></div><div class="grid"><div class="card span-8 rt-match"><div class="match-card flush">' + C.matchRows(rows) + '</div><p class="chart-note">A cut is a turn of 45° or more, started at 14.4 km/h or faster.</p></div>' +
+        '<div class="span-4 col"><div class="card rt-plant"><div class="rt-head"><h3 class="sub-title">Cuts planted on each leg</h3><span class="rtp">' + U.signed(left.now - left.before, '', 0) + ' points on the left</span></div>' + leg('Left, operated', left.now, left.before, true) + leg('Right', 100 - left.now, 100 - left.before) +
+          '<div class="rt-step"><span>Step length, left minus right</span><span>' + U.signed(step.now, 'cm', 0) + ', before ' + step.before + ' cm</span></div></div>' +
+        (cut ? '<div class="card rt-clip mv-clip">' + shot('cut', cut, cutKey(cut), 'Watch the cut') + '<div><b>' + cut.what + '</b><span class="row-sub">' + F.join(cut.drill.name, cut.time + ' into the drill') + '</span></div></div>' : '') + '</div></div></section>';
+    }
+    /* both legs on one scale, one row per measure; the band is the 8 degrees that count as a change. Each row opens the page behind it */
+    function legsPart() {
+      var ID = [[/Drop-jump knee bend/, 'djk'], [/Drop-jump knee inward/, 'dji'], [/hip flexion/, 'ssh'], [/Split-squat depth/, 'ss'], [/Plant-knee bend/, 'pk'], [/inward at plant/, 'pi']], N = B.NOISE, top = N + 4;
+      var rows = B.rtp.sides.map(function (s) { var id = ID.filter(function (x) { return x[0].test(s.label); })[0][1]; return { t: B.TRACK.filter(function (t) { return t.id === id; })[0], legs: [['L', s.preL, s.L], ['R', s.preR, s.R]].map(function (x) { return { g: x[0], was: x[1], now: x[2], by: x[2] - x[1], out: Math.abs(x[2] - x[1]) >= N }; }) }; });
+      var out = rows.filter(function (r) { return r.legs.some(function (l) { return l.out; }); }).length, at = function (v) { return (50 + 50 * Math.max(-top, Math.min(top, v)) / top).toFixed(1) + '%'; };
+      var num = function (l) { return '<span class="rt-num' + (l.out ? ' rtp' : '') + '"><span>' + l.was + '° → <b>' + l.now + '°</b></span><em>' + (l.by ? U.signed(l.by, '°', 0) : '0°') + '</em></span>'; };
+      return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Each leg against before the injury</h2><span class="soft">' + (out ? out + ' of ' + rows.length + ' measures changed by ' + N + '° or more' : 'Everything is within ' + N + '° of before the injury') + '</span></div><div class="card rt-legs"><div class="rt-row head"><span>Measure</span><span class="rt-scale" aria-hidden="true">' + [-N, 0, N].map(function (v) { return '<i style="left:' + at(v) + '">' + (v ? U.signed(v, '°', 0) : '0°') + '</i>'; }).join('') + '</span><span><i class="rt-key l"></i>Left, operated</span><span><i class="rt-key r"></i>Right</span></div>' +
+        rows.map(function (r) {
+          return '<button class="rt-row" type="button" ' + behind(p, r.t) + '><span>' + r.t.label + '<small>' + r.t.where + '</small></span><span class="rt-plot" aria-hidden="true"><s style="left:' + at(-N) + ';right:' + at(-N) + '"></s><u></u>' + r.legs.map(function (l) { return '<span class="' + (l.out ? 'out' : l.g === 'L' ? 'l' : 'r') + '"><i style="left:' + at(Math.min(0, l.by)) + ';width:' + (50 * Math.min(top, Math.abs(l.by)) / top).toFixed(1) + '%"></i><b style="left:' + at(l.by) + '"></b></span>'; }).join('') + '</span>' + r.legs.map(num).join('') + '</button>'; }).join('') + '</div>' +
+        '<p class="chart-note">The band is ' + N + '° either side of before the injury. Less than ' + N + '° is within measurement noise. Select a row to open it.</p></section>';
+    }
   }
 
   var CACHE = {};

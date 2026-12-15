@@ -526,6 +526,44 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .pt-status:is(.out,.rtp,.good){font-weight:var(--weight-semibold)}
 .pt-status.out{color:var(--status-review)}.pt-status.rtp{color:var(--status-partial)}.pt-status.good{color:var(--status-plan)}
 .pt .pt-video{color:var(--text-soft)}
+/* Return to play (.rt-*): the stages, a match before the injury, the planted leg, both legs on one scale */
+.rt-say{text-wrap:balance;margin:0 0 var(--space-6);font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
+.rt-say ~ .chart-note,.rt-match .chart-note{margin-bottom:0}
+.rt-match{display:flex;flex-direction:column;justify-content:space-between}
+.rt-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-5)}
+.rt-head .sub-title{margin:0}
+.rt-head .rtp,.rt-num.rtp{color:var(--status-partial)}
+.rt-head .rtp{font-size:var(--text-sm);font-weight:var(--weight-semibold);white-space:nowrap}
+.rt-leg{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:var(--space-2);margin-bottom:var(--space-5);font-size:var(--text-sm);color:var(--text-muted)}
+.rt-leg b{font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:1.1;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.rt-leg :is(.dl-rate,small){grid-column:1 / -1}
+.rt-leg small{font-size:var(--text-xs);color:var(--text-soft)}
+.rt-leg .dl-rate i{background:#7C7C85}
+.rt-leg.hot b{color:var(--status-partial)}
+.rt-leg.hot .dl-rate i{background:var(--status-partial)}
+.rt-step{display:flex;justify-content:space-between;gap:var(--space-3);padding-top:var(--space-4);border-top:1px solid var(--separator);font-size:var(--text-sm);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.mv-clip.rt-clip{flex:1;display:grid;grid-template-columns:168px minmax(0,1fr);align-items:center;gap:var(--space-4);padding:var(--space-3)}
+.rt-legs{padding:var(--space-3) var(--space-3)}
+.rt-row{appearance:none;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.9fr) minmax(0,.9fr) minmax(0,.9fr);align-items:center;column-gap:var(--space-8);box-sizing:border-box;width:100%;min-height:60px;padding:var(--space-2);border:0;border-top:1px solid var(--separator);border-radius:0;background:none;font:inherit;font-size:var(--text-base);text-align:left;color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}
+.rt-row.head{min-height:40px;border-top:0;cursor:default;font-size:var(--text-xs);color:var(--text-soft)}
+button.rt-row:hover{background:var(--state-hover)}
+button.rt-row:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.rt-row small{display:block;margin-top:2px;font-size:var(--text-xs);color:var(--text-soft)}
+.rt-scale{position:relative;height:16px}
+.rt-scale i{position:absolute;transform:translateX(-50%);font-style:normal}
+.rt-key{display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#8E8E98}
+.rt-key.l{background:var(--series-blue)}
+.rt-plot{position:relative;display:flex;flex-direction:column;justify-content:center;gap:10px;height:44px}
+.rt-plot s{position:absolute;top:0;bottom:0;border-radius:calc(4px * var(--smooth));background:rgba(255,255,255,.045)}
+.rt-plot > u{position:absolute;top:0;bottom:0;left:50%;border-left:1px solid var(--text-faint)}
+.rt-plot > span{--rt:#8E8E98;position:relative;height:8px}
+.rt-plot > .l{--rt:var(--series-blue)}.rt-plot > .out{--rt:var(--status-partial)}
+.rt-plot > span i{position:absolute;top:3px;height:2px;background:var(--rt)}
+.rt-plot > span b{position:absolute;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--rt)}
+.rt-num{display:flex;justify-content:space-between;gap:var(--space-3);color:var(--text-muted)}
+.rt-num b{font-weight:var(--weight-semibold);color:var(--text-strong)}
+.rt-num em{font-style:normal;font-weight:var(--weight-semibold);color:var(--text-muted)}
+.rt-num.rtp em{color:var(--status-partial)}
 /* the two tab rows, sliding in on the way up (player.js: showBars). The strip behind them belongs to the first row */
 .bars-in .view-bar{position:sticky;top:12px;z-index:calc(var(--z-sticky) + 1)}
 .bars-in .area-bar{position:sticky;top:var(--bar-2);z-index:calc(var(--z-sticky) + 2)}
@@ -1402,11 +1440,12 @@ button.kn-hit:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
 .steps{list-style:none;display:flex;margin:var(--space-2) 0 0;padding:0}
 .step{flex:1;min-width:0;position:relative;padding:24px var(--space-2) 0 0;font-size:var(--text-xs);color:var(--text-soft)}
 .step::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--track)}
-.step.done::before{background:var(--series-blue)}
+.step.done::before{background:var(--text-faint)}
 .step:last-child::before{display:none}
 .step-dot{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--bg-surface);box-shadow:inset 0 0 0 2px var(--text-faint)}
-.step.done .step-dot{background:var(--series-blue);box-shadow:none}
-.step.now .step-dot{background:var(--bg-surface);box-shadow:inset 0 0 0 4px var(--series-blue),0 0 0 3px color-mix(in srgb,var(--series-blue) 30%,transparent)}
+.step.done .step-dot{background:var(--text-muted);box-shadow:none}
+.step.now .step-dot{background:var(--bg-surface);box-shadow:inset 0 0 0 4px var(--status-partial),0 0 0 3px color-mix(in srgb,var(--status-partial) 30%,transparent)}
+.step.now span:last-child{color:var(--status-partial)}
 .step b{display:block;font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-muted)}
 .step.now b{color:var(--text-strong)}
 .step.done b{color:var(--text)}
@@ -1498,6 +1537,8 @@ button.kn-hit:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
 .mb-top{grid-column:2;position:relative;height:22px}
 .mb-top b{position:absolute;top:0;transform:translateX(-50%);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--series-amber);white-space:nowrap}
 .mb-k{grid-column:1;height:52px;display:flex;align-items:center;font-size:var(--text-sm);color:var(--text-muted)}
+.mb.two .mb-k{height:76px;padding-right:var(--space-4);line-height:var(--leading-snug);color:var(--text)}
+.mb-k small{display:block;margin-top:3px;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
 .mb-track{grid-column:2;height:8px;border-radius:calc(4px * var(--smooth));background:var(--track);overflow:hidden}
 .mb-track > span{display:block;height:100%;min-width:3px;border-radius:calc(4px * var(--smooth));background:var(--series-blue)}
 .mb-v{grid-column:3;text-align:right;font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums}
