@@ -123,7 +123,7 @@
     var P = $('lookPanel'); P.style.setProperty('--nl', HUE[x.status]);
     P.innerHTML = '<div class="nl-head"><div><span class="nl-name">' + p.name + '</span><span class="nl-sub">' + F.join(p.pos, p.rtp ? 'Compared with before the injury' : 'Compared with usual') + '</span></div>' + U.tag(x.status) + '</div><div class="nl-tiles">' +
       x.facts.map(function (c) { return tile(nameOf(c), F.join(c.side ? (c.side === 'L' ? 'Left leg' : 'Right leg') : c.t.where, short(c) ? null : c.t.unit), bars(c)); }).join('') + (p.rtp ? tile('Rehab stage', 'Last 4 weeks', steps()) : '') + '</div>' +
-      '<a class="link drill-go nl-go" href="' + U.playerUrl(p.id) + '&s=' + x.open + '"><span>Open player session' + (x.rest ? '<small>' + x.rest + ' more ' + (x.rest === 1 ? 'change' : 'changes') + ' there</small>' : '') + '</span><i class="ph ph-arrow-down-right"></i></a>';
+      '<a class="link drill-go nl-go" href="' + U.playerUrl(p.id) + '&s=' + x.open + x.at + '"><span>Open player session' + (x.rest ? '<small>' + x.rest + ' more ' + (x.rest === 1 ? 'change' : 'changes') + ' there</small>' : '') + '</span><i class="ph ph-arrow-down-right"></i></a>';
   }
   function renderMatch() {
     var M = [['distance', 'refMpm', 'Distance'], ['above', 'refHs', 'High-speed running'], ['ad', 'refAd', 'Accelerations + decelerations']].map(function (m) { return { label: m[2], rows: B.drills.map(function (d) { return { label: d.name, v: St.matchOf(d.id)(m[0], m[1]) }; }) }; });

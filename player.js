@@ -273,6 +273,8 @@
   });
   vProfile.addEventListener('click', function (e) { var o = e.target.closest('[data-open]'); if (o) { openSection(o.dataset.open, true); setView('session'); } });
 
+  var landOn = location.hash.slice(1);                         // a headline about part of a page opens on that part (attention.js); read before the address is rewritten
   renderAll();
   setView(view, true);
+  if (landOn) { var land = function () { var el = document.getElementById(landOn); if (el) el.scrollIntoView({ block: 'start', behavior: 'instant' }); }; land(); window.addEventListener('load', function () { setTimeout(land, 0); }); }
 })();

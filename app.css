@@ -478,6 +478,40 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 /* Profile view (player page) + Players table */
 .view-bar{margin:calc(-1 * var(--space-2)) 0 var(--header-gap)}
 /* player page: the player's name is level with the logo, previous / next and search beside it */
+/* Players (.pk-*: one player against their own usual · .pt-*: the squad in one table) */
+.pk{--pk:var(--status-review);display:flex;flex-direction:column;padding:var(--space-5);text-decoration:none;color:inherit}
+.pk.rtp{--pk:var(--status-partial)}
+.pk.good{--pk:var(--status-plan)}
+.pk:hover{background:var(--state-hover)}
+.pk:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.pk-top{display:flex;align-items:center;gap:var(--space-3)}
+.pk-top > span:nth-child(2){flex:1;min-width:0}
+.pk .pc-ava{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:var(--radius-sm);background:var(--bg-elevated);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text-muted)}
+.pk-top b{display:block;font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:1.25;color:var(--text-strong)}
+.pk-top > span:nth-child(2) > span{font-size:var(--text-sm);color:var(--text-muted)}
+.pk-what{margin:var(--space-5) 0 var(--space-4);font-size:var(--text-base);color:var(--text)}
+.pk-line{position:relative;display:block;height:12px}
+.pk-line::before{content:"";position:absolute;left:0;right:0;top:4px;height:4px;border-radius:calc(2px * var(--smooth));background:var(--track)}
+.pk-line i{position:absolute;top:4px;height:4px;background:var(--pk)}
+.pk-line :is(u,b){position:absolute;top:0;box-sizing:border-box;width:12px;height:12px;margin-left:-6px;border-radius:50%}
+.pk-line u{border:2px solid var(--text-muted);background:var(--bg-surface)}
+.pk-line b{background:var(--pk)}
+.pk-scale{display:flex;justify-content:space-between;margin-top:var(--space-1);font-size:var(--text-eyebrow);color:var(--text-faint);font-variant-numeric:tabular-nums}
+.pk-nums{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3);font-size:var(--text-base);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.pk-nums b{font-weight:var(--weight-bold);color:var(--pk)}
+.pk-foot{display:flex;align-items:center;justify-content:space-between;margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--separator);font-size:var(--text-sm);color:var(--text-soft)}
+.pt-wrap{padding:var(--space-2) var(--space-3) var(--space-3);overflow-x:auto}
+.pt th{background:none;white-space:nowrap}
+.pt td{height:56px;font-variant-numeric:tabular-nums}
+.pt td b{display:block;font-size:var(--text-md);font-weight:var(--weight-semibold);line-height:1.25;color:var(--text-strong)}
+.pt .pt-band th{position:static;height:36px;padding:0 var(--space-3);border:0;border-radius:var(--radius-sm);background:var(--bg-subtle);font-size:var(--text-base);font-weight:var(--weight-bold);letter-spacing:0;text-transform:none;text-align:left;color:var(--text)}
+.pt .pt-band:hover{background:none}
+.pt .pt-band span{margin-left:var(--space-2);font-weight:var(--weight-medium);color:var(--text-soft)}
+.pt td.num .pc-sub{display:block;margin-top:2px;font-size:var(--text-xs);font-weight:var(--weight-medium);color:var(--text-soft)}
+.pt-status{font-size:var(--text-base);color:var(--text-soft)}
+.pt-status:is(.out,.rtp,.good){font-weight:var(--weight-semibold)}
+.pt-status.out{color:var(--status-review)}.pt-status.rtp{color:var(--status-partial)}.pt-status.good{color:var(--status-plan)}
+.pt .pt-video{color:var(--text-soft)}
 /* the two tab rows, sliding in on the way up (player.js: showBars). The strip behind them belongs to the first row */
 .bars-in .view-bar{position:sticky;top:12px;z-index:calc(var(--z-sticky) + 1)}
 .bars-in .area-bar{position:sticky;top:var(--bar-2);z-index:calc(var(--z-sticky) + 2)}
