@@ -14,7 +14,9 @@
     return '<button class="dd-opt" type="button" data-value="' + x.id + '"' + (x.ready ? '' : ' disabled') + '>' + F.join(x.type, x.title) + '</button>';
   }).join('');
   window.MeridianDropdown.init($('sessionPick'));
-  $('pageSub').textContent = F.join(S.title, B.players.length + ' players', S.minutes + ' min of drills in a ' + S.elapsed + ' min session', S.venue);
+  /* the title says which session this is (the menu already says Sessions); its length is in the line right below, so it is not repeated here */
+  $('pageTitle').textContent = S.title; document.title = document.title.replace(/^[^·]+/, S.title + ' ');
+  $('pageSub').textContent = F.join(B.players.length + ' players', S.venue);
   function n0(v) { return has(v) ? F.num(v) : F.MISSING; }
   function n1(v) { return has(v) ? F.num(v, { dp: 1 }) : F.MISSING; }
   function data() { return B.players.map(function (p) { var m = B.movement(p, cur); return m ? { p: p, m: m, d: cur } : null; }).filter(Boolean); }
@@ -330,7 +332,7 @@
   function go(e) { var b = e.target.closest('[data-open]'); if (b) { if (e.type === 'click') toggle(b.dataset.open); return; } var tr = e.target.closest('tr[data-href]'); if (tr) location.href = tr.dataset.href; }
   $('squadBody').addEventListener('click', go);
   $('squadBody').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); });
-  $('sessionLine').innerHTML = U.sessionCard(B.drills); renderDrills(); renderLook(); render();
+  $('sessionLine').innerHTML = U.sessionCard(B.drills, S.minutes + ' min of drills, ' + (S.elapsed - S.minutes) + ' min of breaks'); renderDrills(); renderLook(); render();
   if (St.has(cur) && was.moment !== null && was.moment !== undefined) story.show(was.moment);
   U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null, look: look, view: view, meas: meas, opened: opened, knee: kneePick.current() }; });
   U.settle(place);

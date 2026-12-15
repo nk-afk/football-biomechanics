@@ -102,9 +102,9 @@ window.BioUI = (function () {
     return '<div class="ds-top"><span class="eyebrow">The session, ' + all + ' min</span><p>' + said + '</p></div><div class="ds-line">' + line + '</div>';
   }
   /* the same line as a card of its own, before any drill is chosen */
-  function sessionCard(mine) {
+  function sessionCard(mine, said) {                                    // said: other words on the right, when everyone took part
     var D = B.drills, gaps = D.slice(1).map(function (x, i) { return x.start - D[i].start - D[i].min; }).filter(function (g) { return g > 0; }), missed = D.filter(function (d) { return mine.indexOf(d) < 0; });
-    return '<div class="card ds">' + sessionLine(mine, null, missed.length ? 'Not in ' + missed.map(function (d) { return d.name; }).join(' or ') : gaps.length + ' breaks, ' + gaps.reduce(function (a, b) { return a + b; }, 0) + ' min in all') + '</div>';
+    return '<div class="card ds">' + sessionLine(mine, null, missed.length ? 'Not in ' + missed.map(function (d) { return d.name; }).join(' or ') : said || gaps.length + ' breaks, ' + gaps.reduce(function (a, b) { return a + b; }, 0) + ' min in all') + '</div>';
   }
 
   /* Range bar (NEW COMPONENT in app.css): band = normal range, dot = value */
