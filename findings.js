@@ -597,12 +597,15 @@ window.BioFindings = (function () {
     return { id: 'time', group: 'time', area: 'cut', tab: p.rtp ? 'Week by week' : 'Over time', q: '', level: B.statusOf(p) === 'rtp' ? 'normal' : B.statusOf(p),
       a: p.rtp ? 'From gym-only rehab 7 weeks ago to modified team training this week: ' + B.nowOf(p, 'cuts') + ' cuts, ' + B.nowOf(p, 'hi') + ' of them at high intensity.'
         : ch.length ? 'Moved away from usual: ' + ch.map(say).join('; ') + '. Nothing else has moved enough to be called changed.' : 'Nothing has moved enough to be called changed from usual.',
+      /* its categories are the second row of tabs, underlined like every other second row; at = the open one, or null while another tab is open */
+      tabs: function (at) {
+        var kinds = KINDS.filter(function (g) { return of(T, g).length; }); if (at && kinds.indexOf(at) < 0) at = 'all';
+        return [['all', 'All', T]].concat(kinds.map(function (g) { return [g, g, of(T, g)]; })).map(function (k) { var m = k[2].filter(function (t) { return moved.indexOf(t) > -1; }), c = ch.filter(function (x) { return m.indexOf(x.t) > -1; });
+          return '<button class="tab' + (k[0] === at ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (k[0] === at) + '" data-time="' + k[0] + '">' + k[1] + ' · ' + k[2].length + (k[0] !== 'all' && c.length ? ' <span class="tab-dot ' + (c.every(function (x) { return x.better; }) ? 'better' : p.rtp ? 'rtp' : 'outside') + '" role="img" aria-label="' + m.length + ' changed"></span>' : '') + '</button>'; }).join('');
+      },
+      period: function (span) { return '<div class="segment" role="group" aria-label="Period">' + [4, 8].map(function (n) { return '<button class="tab' + (n === span ? ' active' : '') + '" type="button" data-span="' + n + '" aria-pressed="' + (n === span) + '">' + n + ' weeks</button>'; }).join('') + '</div>'; },
       page: true, body: function (ctx) {
         var span = ctx.span || 8, kinds = KINDS.filter(function (g) { return of(T, g).length; }), at = kinds.indexOf(ctx.time) > -1 ? ctx.time : 'all';
-        var tab = function (id, name, L) { var m = L.filter(function (t) { return moved.indexOf(t) > -1; }), c = ch.filter(function (x) { return m.indexOf(x.t) > -1; });
-          return '<button class="tab' + (id === at ? ' active' : '') + '" type="button" data-time="' + id + '" aria-pressed="' + (id === at) + '">' + name + ' · ' + L.length + (id !== 'all' && c.length ? ' <span class="tab-dot ' + (c.every(function (x) { return x.better; }) ? 'better' : p.rtp ? 'rtp' : 'outside') + '" role="img" aria-label="' + m.length + ' changed"></span>' : '') + '</button>'; };
-        var bar = '<div class="ot-bar"><div class="segment" role="group" aria-label="What to show">' + tab('all', 'All', T) + kinds.map(function (g) { return tab(g, g, of(T, g)); }).join('') + '</div>' +
-          '<div class="segment" role="group" aria-label="Period">' + [4, 8].map(function (n) { return '<button class="tab' + (n === span ? ' active' : '') + '" type="button" data-span="' + n + '" aria-pressed="' + (n === span) + '">' + n + ' weeks</button>'; }).join('') + '</div></div>';
         var sect = function (title, soft, inner) { return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">' + title + '</h2><span class="soft">' + soft + '</span></div>' + inner + '</section>'; };
         var view;
         if (at === 'all') {
@@ -615,7 +618,7 @@ window.BioFindings = (function () {
           view = sect(at, hot.length ? hot.length + ' of ' + many(of(T, at).length) + (hot.length === 1 ? ' has' : ' have') + (allGood ? ' improved' : ' changed') + ' from ' + than : of(T, at).some(function (t) { return t.unit === '°' || t.unit === '%' || t.share; }) ? 'Nothing here has moved enough to be called changed' : 'No limit has been agreed for these, so they are never called changed', (hot.length ? '<div class="grid ot-leads">' + hot.map(function (t) { return otLead(p, t, span); }).join('') + '</div>' : '') + (cold.length ? otCards(p, cold, span) : ''));
         }
         var seen = at === 'all' ? T : of(T, at);
-        return '<div class="ot">' + bar + view + '<div class="ot-notes"><b>What “' + (p.rtp ? 'before injury' : 'usual') + '” means</b><p>' + (p.rtp ? 'The player before the injury, where that was measured.' : 'The player’s own average from 7 to 4 weeks ago, in the same type of session. It stays the same when you switch to 4 weeks.') +
+        return '<div class="ot">' + view + '<div class="ot-notes"><b>What “' + (p.rtp ? 'before injury' : 'usual') + '” means</b><p>' + (p.rtp ? 'The player before the injury, where that was measured.' : 'The player’s own average from 7 to 4 weeks ago, in the same type of session. It stays the same when you switch to 4 weeks.') +
           ' A measure is called changed at 8° or 8 points, or 10% for exit speed. Distances, counts, weights and step length have no agreed limit, so they are never called changed.</p><p>' + legsNote(p, seen) + '</p></div></div>';
       } };
   }

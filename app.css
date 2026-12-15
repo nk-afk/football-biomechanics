@@ -91,7 +91,7 @@
    ============================================================================ */
 .area-ic{border-radius:var(--radius-sm);color:var(--text-muted)}
 .area-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--grid-gap)}
-.area-bar .tabs{flex:1}
+.area-bar .tabs{flex:1;gap:26px}                                             /* every underlined row of tabs */
 .ph-actions .num{font-size:var(--text-sm);min-width:52px;text-align:center}
 
 /* NEW COMPONENT: measure tile — propose for the design system ---------------
@@ -349,7 +349,7 @@ a.list-row{color:inherit}
 .ball-ctx .pill{border:1px solid var(--pill-border);background:transparent;color:var(--text-muted);font-size:var(--text-xs)}
 .tab-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:var(--tight-gap);vertical-align:2px;background:var(--text-soft)}   /* to watch: neutral */
 .tab-dot.outside{background:var(--status-review)}
-.ot .tab-dot.better{background:var(--status-plan)}.ot .tab-dot.rtp{background:var(--status-partial)}
+[data-time] .tab-dot.better{background:var(--status-plan)}[data-time] .tab-dot.rtp{background:var(--status-partial)}
 
 /* Findings strip: clip + question + answer */
 .finding .clip-meta{display:flex;flex-direction:column;gap:var(--tight-gap)}
@@ -480,14 +480,14 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 /* player page: the player's name is level with the logo, previous / next and search beside it */
 /* the two tab rows, sliding in on the way up (player.js: showBars). The strip behind them belongs to the first row */
 .bars-in .view-bar{position:sticky;top:12px;z-index:calc(var(--z-sticky) + 1)}
-.bars-in :is(.area-bar,.area-bar[hidden] ~ #detail .ot-bar){position:sticky;top:var(--bar-2);z-index:calc(var(--z-sticky) + 2)}
+.bars-in .area-bar{position:sticky;top:var(--bar-2);z-index:calc(var(--z-sticky) + 2)}
 .bars-in .view-bar::before{content:"";position:absolute;z-index:-1;top:-12px;left:calc(-1 * var(--page-pad-x));right:calc(-1 * var(--page-pad-x));height:var(--bars-h);box-sizing:border-box;border-bottom:1px solid transparent;background:var(--bg-page)}
 .bars-in.bars-line .view-bar::before{border-color:var(--separator)}
 .bars-in.bars-line .area-bar .tabs{border-color:transparent}                  /* one line under the rows, not two */
-.bars-enter :is(.view-bar,.area-bar,.ot-bar){animation:bars-enter .2s ease-out}
-.bars-out :is(.view-bar,.area-bar,.ot-bar){transform:translateY(calc(-1 * var(--bars-h) - 12px));transition:transform .18s ease-in}
+.bars-enter :is(.view-bar,.area-bar){animation:bars-enter .2s ease-out}
+.bars-out :is(.view-bar,.area-bar){transform:translateY(calc(-1 * var(--bars-h) - 12px));transition:transform .18s ease-in}
 @keyframes bars-enter{from{transform:translateY(calc(-1 * var(--bars-h) - 12px))}}
-@media (prefers-reduced-motion:reduce){.bars-enter :is(.view-bar,.area-bar,.ot-bar){animation:none}.bars-out :is(.view-bar,.area-bar,.ot-bar){transition:none}}
+@media (prefers-reduced-motion:reduce){.bars-enter :is(.view-bar,.area-bar){animation:none}.bars-out :is(.view-bar,.area-bar){transition:none}}
 #hero{scroll-margin-top:150px}                                                /* scrolling up to the player leaves room for the rows */
 .pl-top{display:flex;justify-content:space-between;gap:var(--space-6)}
 .pl-top .page-head{flex:1;min-width:0}
@@ -1071,8 +1071,6 @@ a.icon-btn{text-decoration:none}
 #mvTurns{scroll-margin-top:var(--space-10)}                                    /* where a cutting measure on Over time lands */
 /* Over time (.ot-*): category tabs, change cards, one large card, slim rows. The charts are .trend plots without their own head */
 .ot :is(.out,.rtp,.good):not(polyline,.tr-dot){color:var(--tr)}
-.ot-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3)}
-.ot-bar + .page-section{margin-top:var(--space-8)}
 .ot-card{display:flex;flex-direction:column;padding:var(--space-5) var(--space-6)}
 .ot-head .row-title,.ot-head .row-sub{display:block}
 .ot-head .row-title,.ot-say .row-title{font-size:var(--text-lg)}

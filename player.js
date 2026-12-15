@@ -32,10 +32,10 @@
   });
 
   /* ---- The two tab rows come back on the way up: scrolling down they leave with the page, scrolling up they slide in at the top (.bars-in), the main
-     tabs and, under them, the second row of the tab that is open (.area-bar, or the categories on Over time). They stay where they are in the page:
+     tabs and, under them, the second row of the tab that is open (.area-bar). They stay where they are in the page:
      only their position changes, so nothing below them moves. ---- */
   var pageEl = document.querySelector('main.page'), viewBar = document.querySelector('.view-bar'), BAR = 12, lastY = window.scrollY, turnY = lastY, leaving = null;
-  function secondRow() { return [document.querySelector('.area-bar'), document.querySelector('.ot-bar')].filter(function (b) { return b && b.offsetHeight; })[0] || null; }
+  function secondRow() { var b = document.querySelector('.area-bar'); return b.offsetHeight ? b : null; }
   function fitBars() {                                            // how tall the strip behind the rows is, and whether the rows have left their own place
     var two = secondRow(), low = two || viewBar, at = two ? BAR + viewBar.offsetHeight + BAR : BAR;
     pageEl.style.setProperty('--bar-2', BAR + viewBar.offsetHeight + BAR + 'px'); pageEl.style.setProperty('--bars-h', at + low.offsetHeight + BAR + 'px');
@@ -132,10 +132,12 @@
 
   /* ---- One finding in full -------------------------------------------------------------- */
   var tabs = document.getElementById('tabs'), sectionEl = document.getElementById('section');
+  var spanEl = document.createElement('div'); tabs.parentNode.appendChild(spanEl);                                         // 4 or 8 weeks, beside the categories of Over time
   function renderSection() {
-    tabs.parentNode.hidden = sections.length < 2;                       // one section (Running): no tab bar, just the page
+    tabs.parentNode.hidden = sections.length < 2 && !current.tabs;      // one section (Gym): no tab bar, just the page
+    spanEl.hidden = !current.period; spanEl.innerHTML = current.period ? current.period(shown.span) : '';
     tabs.innerHTML = sections.map(function (s) {
-      return '<button class="tab' + (s.id === current.id ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (s.id === current.id) + '" data-section="' + s.id + '">' +
+      return s.tabs ? s.tabs(s === current ? shown.time : null) : '<button class="tab' + (s.id === current.id ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (s.id === current.id) + '" data-section="' + s.id + '">' +
         s.tab + (s.level !== 'normal' ? ' <span class="tab-dot ' + s.level + '"></span>' : '') + '</button>';
     }).join('');
     sectionEl.innerHTML = Fd.render(current, { pl: pl, i: hero.state.area === current.area ? hero.state.i : -1, ex: shown.ex, span: shown.span, cut: shown.cut, pitch: shown.pitch, mom: shown.mom, time: shown.time, key: heroOn() ? hero.state.key : null });
@@ -173,7 +175,12 @@
   document.getElementById('dPrev').addEventListener('click', function () { step(-1); });
   document.getElementById('dNext').addEventListener('click', function () { step(1); });
   momRows.addEventListener('click', function (e) { var b = e.target.closest('[data-key]'); if (b) hero.select(b.dataset.key); });
-  tabs.addEventListener('click', function (e) { var t = e.target.closest('[data-section]'); if (!t) return; var pinned = barsPinned(); openSection(t.dataset.section, heroOn()); if (pinned) toTabs(); });
+  tabs.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-section], [data-time]'); if (!t) return; var pinned = barsPinned(), kind = t.dataset.time;
+    if (kind) shown.time = kind; openSection(kind ? 'time' : t.dataset.section, heroOn()); if (pinned) toTabs();
+    if (kind) tabs.querySelector('[data-time="' + kind + '"]').focus({ preventScroll: true });
+  });
+  spanEl.addEventListener('click', function (e) { var b = e.target.closest('[data-span]'); if (!b) return; shown.span = +b.dataset.span; renderSection(); spanEl.querySelector('[data-span="' + shown.span + '"]').focus({ preventScroll: true }); });
 
   /* ---- A clip, larger: on Biomechanics it plays in the video above; elsewhere it opens in a dialog.
      A drill picture opens in its own player, with the way to its angles underneath ---- */
@@ -227,10 +234,7 @@
       sectionEl.querySelector('[data-pitch="' + shown.pitch + '"]').focus({ preventScroll: true }); return;
     }
     if (mark) { shown.cut = +mark.dataset.i; drawCuts(); return; }   // a cut on the pitch fills the Selected cut panel
-    var sp = e.target.closest('[data-span]'), ex = e.target.closest('[data-ex]');
-    if (sp) { shown.span = +sp.dataset.span; renderSection(); sectionEl.querySelector('[data-span="' + shown.span + '"]').focus({ preventScroll: true }); return; }
-    var tm = e.target.closest('[data-time]');
-    if (tm) { var pin = barsPinned(); shown.time = tm.dataset.time; renderAll(); if (pin) toTabs(); sectionEl.querySelector('[data-time="' + shown.time + '"]').focus({ preventScroll: true }); return; }   // a category on Over time
+    var ex = e.target.closest('[data-ex]');
     if (ex) { shown.ex = ex.dataset.ex; renderSection(); return; }
     var clip = e.target.closest('[data-clip]');
     if (clip && clip.hasAttribute('data-still') && !heroOn()) { openStill({ area: clip.dataset.area, i: +clip.dataset.i, key: clip.dataset.m }); return; }
