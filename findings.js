@@ -322,11 +322,27 @@ window.BioFindings = (function () {
       return { key: now.key, cells: [now.label + ' <span class="soft">' + now.unit + '</span>', { v: cell(now) === null ? F.MISSING : '<b class="cell-top">' + cell(now, p) + '</b>' }, cell(all, p), norm, med] };
     }).filter(Boolean);
   }
-  function setupOf(d, x) { return '<div class="rpt-cond"><span><i class="ph ph-clock"></i><b>When</b> ' + d.start + '–' + (d.start + x.min) + ' min</span><span><i class="ph ph-users-three"></i><b>Format</b> ' + d.format + '</span><span><i class="ph ph-rectangle"></i><b>Area</b> ' + d.area + '</span><span><i class="ph ph-person-arms-spread"></i><b>Key action</b> ' + d.key + '</span></div>'; }
+  /* The setup strip of a drill. First the whole session on one line, the same on every drill: only the highlight moves, and the others open on a click.
+     The gaps are the minutes between drills: "break", since what was done in them is not recorded. Then how the drill was run, to scale, and its key actions */
+  function setupOf(p, d) {
+    var all = B.session.elapsed, mine = B.drillsOf(p), D = B.drills, k = D.indexOf(d), end = function (x) { return x.start + x.min; }, pc = function (v) { return (100 * v / all).toFixed(3) + '%'; }, name = function (x) { return x.id === 'D1' ? x.name : x.short; }, P = d.plan;
+    var gap = function (a, b) { return a && b && mine.indexOf(a) > -1 && mine.indexOf(b) > -1 ? b.start - end(a) : 0; }, before = gap(D[k - 1], d), after = gap(d, D[k + 1]);
+    var line = D.map(function (x, q) {
+      var did = mine.indexOf(x) > -1, at = 'style="left:' + pc(x.start) + ';width:' + pc(x.min) + '"', txt = '<b>' + name(x) + '</b><span>' + x.start + '–' + end(x) + '</span>', nx = D[q + 1];
+      return (x === d ? '<span class="ds-seg on" aria-current="true" ' + at + '>' + txt + '</span>' : did ? '<button class="ds-seg" type="button" data-drill="' + x.id + '" aria-label="Open ' + x.name + ', minute ' + x.start + ' to ' + end(x) + '" ' + at + '>' + txt + '</button>' : '<span class="ds-seg off" data-tip="Did not take part" ' + at + '>' + txt + '</span>') +
+        (nx ? '<span class="ds-gap" style="left:' + pc(end(x)) + ';width:' + pc(nx.start - end(x)) + '"><i>' + (nx.start - end(x)) + ' min</i></span>' : '');
+    }).join('');
+    var said = ['<b>Minute ' + d.start + ' to ' + end(d) + '</b>', d.min + ' min in this drill', before ? before + ' min break before' : null, after ? after + ' min break after' : null].filter(Boolean).join(' · ');
+    var L = 105, H = 68, w = P.size ? P.size[0] : L / 2, h = P.size ? P.size[1] : H, box = '<rect class="ds-area" x="' + (P.size ? (L - w) / 2 : L / 2) + '" y="' + (H - h) / 2 + '" width="' + w + '" height="' + h + '"/>';
+    return '<div class="card ds"><div class="ds-top"><span class="eyebrow">The session, ' + all + ' min</span><p>' + said + '</p></div><div class="ds-line">' + line + '</div><div class="ds-row">' +
+      '<div><div class="ds-txt"><span class="eyebrow">Format</span><b>' + P.what + '</b>' + (P.sub || P.blocks ? '<span>' + [P.blocks ? P.blocks[0] + ' blocks of ' + P.blocks[1] + ' min' : null, P.sub].filter(Boolean).join(', ') + '</span>' : '') + '</div>' + (P.blocks ? '<div class="ds-blocks" aria-hidden="true">' + new Array(P.blocks[0] + 1).join('<i>' + P.blocks[1] + '</i>') + '</div>' : '') + '</div>' +
+      '<div><svg class="ds-pitch" viewBox="-1 -1 107 70" aria-hidden="true"><rect width="' + L + '" height="' + H + '"/><path d="M52.5 0V68"/><circle cx="52.5" cy="34" r="9.15"/>' + box + '</svg><div class="ds-txt"><span class="eyebrow">Area</span><b>' + (P.size ? d.area : 'Half the pitch') + '</b><span>To scale on a full pitch</span></div></div>' +
+      '<div><div class="ds-txt"><span class="eyebrow">Key actions</span><span class="ds-acts">' + P.act.map(function (a) { return '<span><i class="ph ' + a[0] + '" aria-hidden="true"></i>' + a[1] + '</span>'; }).join('') + '</span></div></div></div></div>';
+  }
   /* ---- One drill in full (the user's design, 15 Dec): what stands out, the moments on a timeline, load and movement, the angles against what is usual ---- */
   function drillPage(p, x, ctx) {
     var d = x.drill, at = attention(p), here = at && at.drill === d, rows = measuresIn(p, d);
-    return '<div class="dl-page"><div class="dl-head"><h2>' + d.name + (here && at.tone === 'out' ? ' ' + U.tag('outside') : '') + '</h2><p>' + d.goal + '</p>' + setupOf(d, x) + '</div>' + notesOf(p, d, true) +
+    return '<div class="dl-page"><div class="dl-head"><h2>' + d.name + (here && at.tone === 'out' ? ' ' + U.tag('outside') : '') + '</h2><p>' + d.goal + '</p>' + setupOf(p, d) + '</div>' + notesOf(p, d, true) +
       (momentList(p, d).length ? '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Moments to review</h2></div><div class="card dl-moments" id="dlMoments">' + momentsOf(p, d, ctx) + '</div></section>' : '') + loadIn(p, x) + sidesIn(p, d) +
       (rows.length ? '<section class="page-section">' + fold('All measurements', rows.length + (rows.length === 1 ? ' measure' : ' measures') + ' in this drill, beside the whole session, ' + U.normWord(p).toLowerCase() + ' and the squad', table(['Measure', 'This drill', 'Whole session', U.normWord(p), 'Squad, this drill'], rows), 'Where a number has two sides it reads left / right. Squad is the median. Select a row to watch a rep.') + '</section>'
         : '<p class="chart-note dl-none">No actions close enough to the camera to measure joint angles in this drill.</p>') + '</div>';

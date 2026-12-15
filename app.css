@@ -858,6 +858,39 @@ a.drill-card{text-decoration:none}
 .dl-head{margin-bottom:var(--space-5)}
 .dl-head h2{display:flex;align-items:center;gap:var(--space-3);margin:0;font-size:var(--text-xl);font-weight:var(--weight-bold);color:var(--text-strong)}
 .dl-head p{margin:var(--space-1) 0 var(--space-4);font-size:var(--text-base);color:var(--text-muted)}
+/* the setup strip (.ds-*): the session on one line, then format, area and key actions */
+.ds{padding:var(--space-3) var(--space-5)}
+.ds-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)}
+.dl-head .ds p{margin:0;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.ds-top p b{font-weight:var(--weight-bold);color:var(--text-strong)}
+.ds-line{position:relative;height:28px;margin:var(--space-2) 0 var(--space-3)}
+.ds-line::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--track)}
+.ds-seg{appearance:none;position:absolute;top:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:var(--space-2);height:28px;padding:0 var(--space-2);overflow:hidden;border:0;border-radius:calc(6px * var(--smooth));background:var(--bg-elevated);font:inherit;font-size:var(--text-sm);white-space:nowrap;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.ds-seg b{font-weight:var(--weight-semibold);color:var(--text)}
+.ds-seg span{font-size:var(--text-xs)}
+button.ds-seg{cursor:pointer}
+button.ds-seg:hover{background:var(--bg-hover)}
+button.ds-seg:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ds-seg.on{background:var(--series-blue);color:rgba(255,255,255,.85)}
+.ds-seg.on b{color:#fff}
+.ds-seg.off{background:var(--bg-surface);box-shadow:inset 0 0 0 1px var(--separator)}
+.ds-seg.off,.ds-seg.off b{color:var(--text-faint)}
+.ds-gap{position:absolute;top:0;display:flex;align-items:center;justify-content:center;height:28px;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ds-row{display:grid;grid-template-columns:1.15fr 1fr 1.15fr;padding-top:var(--space-3);border-top:1px solid var(--separator)}
+.ds-gap i{padding:0 5px;font-style:normal;background:var(--bg-surface)}
+.ds-row > div{display:flex;align-items:center;gap:var(--space-4);min-width:0}
+.ds-row > div + div{padding-left:var(--space-5);border-left:1px solid var(--separator)}
+.ds-row > div:first-child{justify-content:space-between;padding-right:var(--space-5)}
+.ds-txt{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--text-xs);color:var(--text-soft)}
+.ds-txt > b{font-size:var(--text-md);font-weight:var(--weight-bold);line-height:1.3;color:var(--text-strong)}
+.ds-blocks{display:flex;gap:3px;flex:none}
+.ds-blocks i{display:grid;place-items:center;width:30px;height:24px;border-radius:calc(4px * var(--smooth));background:var(--bg-elevated);font-style:normal;font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text);font-variant-numeric:tabular-nums}
+.ds-pitch{flex:none;width:80px;height:52px;fill:none;stroke:rgba(255,255,255,.35)}
+.ds-pitch *{stroke-width:1px;vector-effect:non-scaling-stroke}
+.ds-pitch .ds-area{fill:color-mix(in srgb,var(--series-blue) 30%,transparent);stroke:var(--series-blue)}
+.ds-acts{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);margin-top:var(--space-1);font-size:var(--text-base);color:var(--text)}
+.ds-acts span{display:inline-flex;align-items:center;gap:6px}
+.ds-acts i{font-size:18px;color:var(--text-muted)}
 .dl-moments{padding:var(--space-5)}
 .dl-view{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
 .dl-view .posed{position:absolute;inset:0}
