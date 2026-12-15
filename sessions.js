@@ -315,6 +315,7 @@
     choose(id); focusSeg();
     $('breakdown').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
+  $('sessionLine').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b) open(b.dataset.drill); });
   $('drillCards').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(b.dataset.drill); } });
   $('look').addEventListener('click', function (e) { var b = e.target.closest('[data-look]'); if (b) pickLook(b.dataset.look); });
   $('drillSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-drill]'); if (b && b.dataset.drill !== cur) pick(b.dataset.drill); });
@@ -329,7 +330,7 @@
   function go(e) { var b = e.target.closest('[data-open]'); if (b) { if (e.type === 'click') toggle(b.dataset.open); return; } var tr = e.target.closest('tr[data-href]'); if (tr) location.href = tr.dataset.href; }
   $('squadBody').addEventListener('click', go);
   $('squadBody').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); });
-  renderDrills(); renderLook(); render();
+  $('sessionLine').innerHTML = U.sessionCard(B.drills); renderDrills(); renderLook(); render();
   if (St.has(cur) && was.moment !== null && was.moment !== undefined) story.show(was.moment);
   U.keepPlace(function () { return { role: role, sort: sort, moment: St.has(cur) ? story.current() : null, look: look, view: view, meas: meas, opened: opened, knee: kneePick.current() }; });
   U.settle(place);

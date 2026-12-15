@@ -219,7 +219,7 @@ window.BioFindings = (function () {
     var m = B.movement(p), by = m.by, missed = B.drills.filter(function (d) { return B.drillsOf(p).indexOf(d) < 0; });
     return { id: 'drills', group: 'drills', area: 'running', tab: 'All drills', q: 'What did the player do, and what did each drill ask for?', level: 'normal',
       a: by.length + ' drills, ' + m.min + ' minutes. ' + (p.gps ? m.distanceIn.name + ' was the biggest block of work and ' + m.mpmIn.name + ' was the fastest, at ' + m.mpm + ' m per minute.' : 'Video only, so there are no distances or speeds from GPS.') + (missed.length ? ' Not in ' + missed.map(function (d) { return low(d.name); }).join(' or ') + '.' : ''),
-      page: true, body: function () { return '<div class="dr-page">' + notesOf(p) + drillList(p, m, by, missed) + drillTables(p, by) + '</div>'; } };
+      page: true, body: function () { return '<div class="dr-page">' + U.sessionCard(B.drillsOf(p)) + notesOf(p) + drillList(p, m, by, missed) + drillTables(p, by) + '</div>'; } };
   }
   /* What needs a coach's attention, and in which drill: { drill, tone, key, leg, v, n, title, text, i (the rep to open), reps }, or null. The ONE source for
      All drills, the drill's own page, the red marks in the tables and the moments to watch, so they always agree.
@@ -325,16 +325,11 @@ window.BioFindings = (function () {
   /* The setup strip of a drill. First the whole session on one line, the same on every drill: only the highlight moves, and the others open on a click.
      The gaps are the minutes between drills: "break", since what was done in them is not recorded. Then how the drill was run, to scale, and its key actions */
   function setupOf(p, d) {
-    var all = B.session.elapsed, mine = B.drillsOf(p), D = B.drills, k = D.indexOf(d), end = function (x) { return x.start + x.min; }, pc = function (v) { return (100 * v / all).toFixed(3) + '%'; }, name = function (x) { return x.id === 'D1' ? x.name : x.short; }, P = d.plan;
+    var mine = B.drillsOf(p), D = B.drills, k = D.indexOf(d), end = function (x) { return x.start + x.min; }, P = d.plan;
     var gap = function (a, b) { return a && b && mine.indexOf(a) > -1 && mine.indexOf(b) > -1 ? b.start - end(a) : 0; }, before = gap(D[k - 1], d), after = gap(d, D[k + 1]);
-    var line = D.map(function (x, q) {
-      var did = mine.indexOf(x) > -1, at = 'style="left:' + pc(x.start) + ';width:' + pc(x.min) + '"', txt = '<b>' + name(x) + '</b><span>' + x.start + '–' + end(x) + '</span>', nx = D[q + 1];
-      return (x === d ? '<span class="ds-seg on" aria-current="true" ' + at + '>' + txt + '</span>' : did ? '<button class="ds-seg" type="button" data-drill="' + x.id + '" aria-label="Open ' + x.name + ', minute ' + x.start + ' to ' + end(x) + '" ' + at + '>' + txt + '</button>' : '<span class="ds-seg off" data-tip="Did not take part" ' + at + '>' + txt + '</span>') +
-        (nx ? '<span class="ds-gap" style="left:' + pc(end(x)) + ';width:' + pc(nx.start - end(x)) + '"><i>' + (nx.start - end(x)) + ' min</i></span>' : '');
-    }).join('');
     var said = ['<b>Minute ' + d.start + ' to ' + end(d) + '</b>', d.min + ' min in this drill', before ? before + ' min break before' : null, after ? after + ' min break after' : null].filter(Boolean).join(' · ');
     var L = 105, H = 68, w = P.size ? P.size[0] : L / 2, h = P.size ? P.size[1] : H, box = '<rect class="ds-area" x="' + (P.size ? (L - w) / 2 : L / 2) + '" y="' + (H - h) / 2 + '" width="' + w + '" height="' + h + '"/>';
-    return '<div class="card ds"><div class="ds-top"><span class="eyebrow">The session, ' + all + ' min</span><p>' + said + '</p></div><div class="ds-line">' + line + '</div><div class="ds-row">' +
+    return '<div class="card ds">' + U.sessionLine(mine, d, said) + '<div class="ds-row">' +
       '<div><div class="ds-txt"><span class="eyebrow">Format</span><b>' + P.what + '</b>' + (P.sub || P.blocks ? '<span>' + [P.blocks ? P.blocks[0] + ' blocks of ' + P.blocks[1] + ' min' : null, P.rest ? P.rest + ' min rest' : null, P.sub].filter(Boolean).join(', ') + '</span>' : '') + '</div>' + (P.blocks ? '<div class="ds-blocks" aria-hidden="true">' + new Array(P.blocks[0] + 1).join('<i>' + P.blocks[1] + '</i>') + '</div>' : '') + '</div>' +
       '<div><svg class="ds-pitch" viewBox="-1 -1 107 70" aria-hidden="true"><rect width="' + L + '" height="' + H + '"/><path d="M52.5 0V68"/><circle cx="52.5" cy="34" r="9.15"/>' + box + '</svg><div class="ds-txt"><span class="eyebrow">Area</span><b>' + (P.size ? d.area : 'Half the pitch') + '</b><span>To scale on a full pitch</span></div></div>' +
       '<div><div class="ds-txt"><span class="eyebrow">Key actions</span><span class="ds-acts">' + P.act.map(function (a) { return '<span><i class="ph ' + a[0] + '" aria-hidden="true"></i>' + a[1] + '</span>'; }).join('') + '</span></div></div></div></div>';

@@ -899,9 +899,11 @@ a.drill-card{text-decoration:none}
 /* the setup strip (.ds-*): the session on one line, then format, area and key actions */
 .ds{padding:var(--space-3) var(--space-5)}
 .ds-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)}
-.dl-head .ds p{margin:0;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.ds-top p,.dl-head .ds p{margin:0;font-size:var(--text-sm);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .ds-top p b{font-weight:var(--weight-bold);color:var(--text-strong)}
 .ds-line{position:relative;height:28px;margin:var(--space-2) 0 var(--space-3)}
+.ds-line:last-child{margin-bottom:var(--space-1)}
+.dr-page > .ds{margin-bottom:var(--grid-gap)}
 .ds-line::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--track)}
 .ds-seg{appearance:none;position:absolute;top:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:var(--space-2);height:28px;padding:0 var(--space-2);overflow:hidden;border:0;border-radius:calc(6px * var(--smooth));background:var(--bg-elevated);font:inherit;font-size:var(--text-sm);white-space:nowrap;color:var(--text-muted);font-variant-numeric:tabular-nums}
 .ds-seg b{font-weight:var(--weight-semibold);color:var(--text)}

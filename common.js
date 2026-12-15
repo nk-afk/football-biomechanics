@@ -89,6 +89,24 @@ window.BioUI = (function () {
   }
   function repUrl(id, area, i, key) { return playerUrl(id) + '&g=biomech&area=' + area + '&i=' + i + (key ? '&m=' + key : ''); }   // one rep, in the video
 
+  /* The whole session on one line: every drill to scale, with the breaks between them. The ONE source for the top of Sessions, a player's All drills
+     and each drill page. mine = the drills that were taken part in (the others are greyed out), on = the drill to highlight, said = the words on the right.
+     The gaps say "break", since what was done in them is not recorded. Blocks and buttons carry data-drill: the page decides what a click opens */
+  function sessionLine(mine, on, said) {
+    var all = B.session.elapsed, D = B.drills, end = function (x) { return x.start + x.min; }, pc = function (v) { return (100 * v / all).toFixed(3) + '%'; };
+    var line = D.map(function (x, q) {
+      var at = 'style="left:' + pc(x.start) + ';width:' + pc(x.min) + '"', txt = '<b>' + (x.id === 'D1' ? x.name : x.short) + '</b><span>' + x.start + '–' + end(x) + '</span>', nx = D[q + 1];
+      return (x === on ? '<span class="ds-seg on" aria-current="true" ' + at + '>' + txt + '</span>' : mine.indexOf(x) > -1 ? '<button class="ds-seg" type="button" data-drill="' + x.id + '" aria-label="Open ' + x.name + ', minute ' + x.start + ' to ' + end(x) + '" ' + at + '>' + txt + '</button>' : '<span class="ds-seg off" data-tip="Did not take part" ' + at + '>' + txt + '</span>') +
+        (nx ? '<span class="ds-gap" style="left:' + pc(end(x)) + ';width:' + pc(nx.start - end(x)) + '"><i>' + (nx.start - end(x)) + ' min</i></span>' : '');
+    }).join('');
+    return '<div class="ds-top"><span class="eyebrow">The session, ' + all + ' min</span><p>' + said + '</p></div><div class="ds-line">' + line + '</div>';
+  }
+  /* the same line as a card of its own, before any drill is chosen */
+  function sessionCard(mine) {
+    var D = B.drills, gaps = D.slice(1).map(function (x, i) { return x.start - D[i].start - D[i].min; }).filter(function (g) { return g > 0; }), missed = D.filter(function (d) { return mine.indexOf(d) < 0; });
+    return '<div class="card ds">' + sessionLine(mine, null, missed.length ? 'Not in ' + missed.map(function (d) { return d.name; }).join(' or ') : gaps.length + ' breaks, ' + gaps.reduce(function (a, b) { return a + b; }, 0) + ' min in all') + '</div>';
+  }
+
   /* Range bar (NEW COMPONENT in app.css): band = normal range, dot = value */
   function rangeBar(value, range, extra, level) {
     var pos = scale((extra || []).filter(B.has).concat(range || [], [value]), 0.15);
@@ -97,5 +115,5 @@ window.BioUI = (function () {
   }
 
   return { LEVEL: LEVEL, tag: tag, dot: dot, drill: drill, val: val, read: read, heat: heat, heatPair: heatPair, norm: norm, normWord: normWord, pair: pair, legWord: legWord, signed: signed, rangeText: rangeText, scale: scale, outside: outside,
-           playerUrl: playerUrl, repUrl: repUrl, select: select, keepPlace: keepPlace, placeBack: placeBack, settle: settle, backUrl: backUrl, goingBack: goingBack, FROM: FROM, FROM_Q: FROM_Q, setNav: setNav, rangeBar: rangeBar };
+           playerUrl: playerUrl, repUrl: repUrl, select: select, keepPlace: keepPlace, placeBack: placeBack, settle: settle, backUrl: backUrl, goingBack: goingBack, FROM: FROM, FROM_Q: FROM_Q, setNav: setNav, rangeBar: rangeBar, sessionLine: sessionLine, sessionCard: sessionCard };
 })();
