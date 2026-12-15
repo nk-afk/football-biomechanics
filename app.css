@@ -1071,9 +1071,9 @@ a.icon-btn{text-decoration:none}
 #mvTurns{scroll-margin-top:var(--space-10)}                                    /* where a cutting measure on Over time lands */
 /* Over time (.ot-*): category tabs, change cards, one large card, slim rows. The charts are .trend plots without their own head */
 .ot :is(.out,.rtp,.good):not(polyline,.tr-dot){color:var(--tr)}
-.ot .tr-nkey{width:22px;margin-right:8px;border-top-color:var(--text)}
-.ot-key{margin-left:auto;font-size:var(--text-sm);color:var(--text-muted);white-space:nowrap}
-.ot-key b{margin-right:8px;font-weight:var(--weight-semibold);color:var(--text)}
+.ot .tr-nkey{width:22px;margin-right:8px;opacity:.75}                          /* the same gray as the line in the charts (.tr-norm) */
+.ot-key{margin-left:auto;font-size:var(--text-sm);color:var(--text-soft);white-space:nowrap}
+.ot-key b{margin-right:8px;font-weight:var(--weight-medium);color:var(--text-muted)}
 .ot-card{display:flex;flex-direction:column;padding:var(--space-5) var(--space-6)}
 .ot-head .row-title,.ot-head .row-sub{display:block}
 .ot-head .row-title,.ot-say .row-title{font-size:var(--text-lg)}
