@@ -478,6 +478,17 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 /* Profile view (player page) + Players table */
 .view-bar{margin:calc(-1 * var(--space-2)) 0 var(--header-gap)}
 /* player page: the player's name is level with the logo, previous / next and search beside it */
+/* the two tab rows, sliding in on the way up (player.js: showBars). The strip behind them belongs to the first row */
+.bars-in .view-bar{position:sticky;top:12px;z-index:calc(var(--z-sticky) + 1)}
+.bars-in :is(.area-bar,.area-bar[hidden] ~ #detail .ot-bar){position:sticky;top:var(--bar-2);z-index:calc(var(--z-sticky) + 2)}
+.bars-in .view-bar::before{content:"";position:absolute;z-index:-1;top:-12px;left:calc(-1 * var(--page-pad-x));right:calc(-1 * var(--page-pad-x));height:var(--bars-h);box-sizing:border-box;border-bottom:1px solid transparent;background:var(--bg-page)}
+.bars-in.bars-line .view-bar::before{border-color:var(--separator)}
+.bars-in.bars-line .area-bar .tabs{border-color:transparent}                  /* one line under the rows, not two */
+.bars-enter :is(.view-bar,.area-bar,.ot-bar){animation:bars-enter .2s ease-out}
+.bars-out :is(.view-bar,.area-bar,.ot-bar){transform:translateY(calc(-1 * var(--bars-h) - 12px));transition:transform .18s ease-in}
+@keyframes bars-enter{from{transform:translateY(calc(-1 * var(--bars-h) - 12px))}}
+@media (prefers-reduced-motion:reduce){.bars-enter :is(.view-bar,.area-bar,.ot-bar){animation:none}.bars-out :is(.view-bar,.area-bar,.ot-bar){transition:none}}
+#hero{scroll-margin-top:150px}                                                /* scrolling up to the player leaves room for the rows */
 .pl-top{display:flex;justify-content:space-between;gap:var(--space-6)}
 .pl-top .page-head{flex:1;min-width:0}
 .pl-top .ph-row{height:var(--sidebar-logo-h)}
@@ -883,7 +894,7 @@ a.drill-card{text-decoration:none}
 #bmTop + .page-section{margin-top:var(--grid-gap)}
 #bmTop[hidden] + .page-section{margin-top:0}
 .page-section[hidden] + #detail{margin-top:0}
-.dl-card > .row-sub{margin:calc(-1 * var(--space-2)) 0 var(--space-3)}
+.dl-card > .sub-title + .row-sub{margin:calc(-1 * var(--space-2)) 0 var(--space-3)}
 .bm-peers{display:flex;flex-direction:column;gap:var(--space-2)}
 .bm-peer{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(36px,max-content) 72px;gap:var(--space-3);align-items:center;font-size:var(--text-sm);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .bm-peer .dl-rate i{background:var(--text-faint)}
