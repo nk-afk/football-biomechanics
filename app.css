@@ -1447,7 +1447,7 @@ button.kn-hit:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
 .step::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--track)}
 .step.done::before{background:var(--text-faint)}
 .step:last-child::before{display:none}
-.step-dot{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--bg-surface);box-shadow:inset 0 0 0 2px var(--text-faint)}
+.step-dot{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--bg-surface);box-shadow:inset 0 0 0 2px var(--track)}      /* to come: the same grey as the line that leads there */
 .step.done .step-dot{background:var(--text-muted);box-shadow:none}
 .step.now .step-dot{background:var(--bg-surface);box-shadow:inset 0 0 0 4px var(--series-blue),0 0 0 3px color-mix(in srgb,var(--series-blue) 30%,transparent)}      /* blue = where the player is now; orange would read as a problem */
 .step.now span:last-child{color:var(--series-blue)}
