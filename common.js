@@ -56,8 +56,8 @@ window.BioUI = (function () {
   function setNav() {
     if (FROM !== 'players') return;
     var sq = document.getElementById('navSessions'), pl = document.getElementById('navPlayers');
-    if (sq) { sq.classList.remove('active'); sq.removeAttribute('aria-current'); }
-    if (pl) pl.classList.add('active');
+    if (sq) { sq.classList.remove('active'); sq.removeAttribute('aria-current'); sq.querySelector('i').classList.replace('ph-fill', 'ph'); }
+    if (pl) { pl.classList.add('active'); pl.querySelector('i').classList.replace('ph', 'ph-fill'); }
   }
   /* ---- Going back to the exact place: a list page saves itself when it is left (address, scroll, filters),
      and the player page's Back, or the browser's own, brings it back as it was. Kept per tab.
