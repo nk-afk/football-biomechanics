@@ -1,5 +1,5 @@
 /* ============================================================================
-   Report charts (.rc-*, .bands, .trend) · football
+   Report charts (.rc-*, .trend) · football
    ----------------------------------------------------------------------------
    Every function returns an HTML string. Reps carry data-i, so a click plays that rep.
 
@@ -9,7 +9,6 @@
    BioCharts.group(o)       each measure: every player in that position as a dot, this player filled
    BioCharts.sides(o)       each measure: left leg against right leg
    BioCharts.pitch(o)       changes of direction on a football pitch, hard cuts as arrows, o.drill for one drill, o.picked rings one cut
-   BioCharts.bands(o)       one total split into ordered bands
    BioCharts.trend(o)       one measure, week by week, with the player's normal as a dashed line
    ============================================================================ */
 window.BioCharts = (function () {
@@ -139,16 +138,6 @@ window.BioCharts = (function () {
     return '<div class="rc-field rf-pick"><span>Show on the pitch</span><div class="fchips" role="group" aria-label="Show on the pitch">' + chip('all', 'All') + B.drills.filter(function (d) { return o.events.some(function (e) { return e.drill === d; }); }).map(function (d) { return chip(d.id, d.short); }).join('') + '</div></div>';
   }
 
-  /* ---- band bar: one total split into ordered bands (sequential blue, light → dark) ---------- */
-  function bands(o) {
-    var total = o.parts.reduce(function (a, p) { return a + p.v; }, 0) || 1;
-    return '<div class="bands">' + o.parts.map(function (p, k) {
-      return '<span class="band b' + (k + 1) + '" style="width:' + (100 * p.v / total) + '%" data-tip="' + esc(p.label + ' · ' + f(p.v, o.unit, o.dp || 0) + ' · ' + Math.round(100 * p.v / total) + '%') + '"></span>';
-    }).join('') + '</div><div class="bands-legend">' + o.parts.map(function (p, k) {
-      return '<span class="bl-item"><i class="band b' + (k + 1) + '"></i><span class="bl-label">' + p.label + (p.sub ? '<em>' + p.sub + '</em>' : '') + '</span><b>' + f(p.v, o.unit, o.dp || 0) + '</b>' + (p.tag || '') + '</span>';
-    }).join('') + '</div>';
-  }
-
   /* ---- one measure, week by week. NEW COMPONENT (.trend): left leg blue, right leg amber, a single series blue.
      o: { p, t: a BIO.TRACK entry, span: 4 | 8 }. The numbers for this week sit in the head, so the lines carry no labels. ---- */
   function weekWord(i) { return i === 0 ? 'This week' : i === -1 ? '1 week ago' : -i + ' weeks ago'; }
@@ -175,5 +164,5 @@ window.BioCharts = (function () {
       '<div class="tr-now">' + S.map(function (s) { return '<span>' + (two ? '<i class="tr-key ' + s.cls + '"></i><em>' + s.name + '</em>' : '') + '<b' + (s.hit && !s.hit.better ? ' class="mr-out"' : '') + '>' + (t.id === 'step' ? U.signed(s.now, t.unit, 0) : f(s.now, t.unit, t.dp)) + '</b></span>'; }).join('') + '</div></div>';
     return '<div class="trend">' + head + plot + '</div>';
   }
-  return { reps: reps, drillRows: drillRows, matchRows: matchRows, normalRows: normalRows, group: group, sides: sides, pitch: pitch, pitchChips: pitchChips, bands: bands, trend: trend };
+  return { reps: reps, drillRows: drillRows, matchRows: matchRows, normalRows: normalRows, group: group, sides: sides, pitch: pitch, pitchChips: pitchChips, trend: trend };
 })();

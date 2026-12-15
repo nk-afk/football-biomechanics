@@ -34,7 +34,7 @@
   var view = params.get('view') || 'session';                                   // opens on Running & movement load; Profile is the last tab
   var viewSeg = document.getElementById('viewSeg'), vProfile = document.getElementById('viewProfile'), vSession = document.getElementById('viewSession');
   function setView(v, keepScroll) {
-    view = v; renderFocus(v === 'profile' ? 'profile' : group);
+    view = v;
     vProfile.hidden = v !== 'profile'; vSession.hidden = v !== 'session';
     [].forEach.call(viewSeg.children, function (b) { var on = b.dataset.view === v && (v === 'profile' || b.dataset.group === group); b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
     if (v === 'profile') { hero && hero.pause(); history.replaceState(null, '', U.playerUrl(pl.id) + '&view=profile'); }
@@ -59,7 +59,6 @@
   function setGroup(g) {
     group = g; sections = inGroup(g); if (groupOf(current.id) !== g) current = openerOf(g);
     heroSec.hidden = !heroOn(); groupSec.hidden = !heroOn(); if (!heroOn() && typeof hero !== 'undefined' && hero) hero.pause();
-    renderFocus(view === 'profile' ? 'profile' : g);
   }
   setGroup(group || groupOf(current.id));
   var start = Object.assign({}, (group === 'biomech' && current.clip) || openerOf('biomech').clip);
@@ -105,15 +104,6 @@
     }).join('') || '<p class="row-sub">Too far from the sideline camera for joint angles. Not measured, not zero.</p>';
   }
   function markRow() { [].forEach.call(momRows.querySelectorAll('[data-key]'), function (b) { b.classList.toggle('active', b.dataset.key === hero.state.key); }); }
-
-  /* ---- One headline above the tabs: Drills leads with its own number and its drill. ---- */
-  function renderFocus(g) {
-    var el = document.getElementById('focus'), m = B.movement(pl), o;
-    el.hidden = g !== 'drills' || !pl.gps || current.id === 'drills' || !!Fd.notesOf(pl, B.DRILL[current.id.slice(6)]);   // All drills and the drills with a note show it themselves
-    if (el.hidden) { el.innerHTML = ''; return; }
-    o = { n: m.adMin.toFixed(1), unit: 'acc + dec per min', what: U.drill(m.adMinIn, { long: true, tip: false }) + ' had the most accelerations and decelerations per minute <span class="soft">session average ' + m.avgAdMin.toFixed(1) + '</span>', icon: 'arrow-right', next: 'Open ' + m.adMinIn.name, attr: 'data-drill="' + m.adMinIn.id + '"' };
-    el.innerHTML = '<div class="card fl-list"><a class="fl-row fl-self" href="#" ' + o.attr + '><span class="fl-media"><span class="fl-num"><b>' + o.n + '</b><span>' + o.unit + '</span></span></span><span class="fl-body"><span class="fl-what">' + o.what + '</span><span class="fl-do"><i class="ph ph-' + o.icon + '"></i>' + o.next + '</span></span><i class="ph ph-caret-right chev"></i></a></div>';
-  }
 
   /* ---- One finding in full -------------------------------------------------------------- */
   var tabs = document.getElementById('tabs'), sectionEl = document.getElementById('section');
@@ -174,7 +164,6 @@
     var w = e.target.closest('[data-watch]'); if (!w) return false;
     e.preventDefault(); (heroOn() ? show : openStill)({ area: w.dataset.area, i: +w.dataset.watch, key: w.dataset.m }); return true;
   }
-  document.getElementById('focus').addEventListener('click', function (e) { if (!watchFrom(e)) openDrill(e); });
   function openDrill(e) {                                   // any drill row or card opens that drill
     var d = e.target.closest('[data-drill]'); if (!d) return false;
     e.preventDefault(); openSection('drill-' + d.dataset.drill); setView('session', true); viewSeg.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
