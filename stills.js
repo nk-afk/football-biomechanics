@@ -23,6 +23,7 @@ window.BioStills = (function () {
   function url(n) { return 'media/' + n + '.jpg'; }
   function cover(id) { return url(COVER[id]); }
   function of(area, e) {
+    if (e.pin && e.pin.pic) return url(e.pin.pic);                                            // a named moment has its own (data.js), the one its map was drawn from
     var m = ACTION[e.drill.id], n = m[area + ':' + e.what] || m[e.what];
     return !n ? cover(e.drill.id) : url(typeof n === 'string' ? n : n[e.i % n.length]);
   }

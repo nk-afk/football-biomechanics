@@ -212,13 +212,14 @@ window.BIO = (function () {
   };
   var DEF = {}; Object.keys(measures).forEach(function (a) { measures[a].forEach(function (d) { d.area = a; DEF[d.key] = d; }); });
 
-  /* ---- Named moments: these reps are as given, everything around them is fitted ------------ */
+  /* ---- Named moments: these reps are as given, everything around them is fitted ------------
+     pic: the picture that shows it. x, y, face: where it happens in that picture (drillstory.js, SPOTS), so the Movement pitch and the moment map agree */
   var MOMENTS = {
-    'P17|cut|D3': [{ at: 4.59, what: 'Recovery run', foot: 'L', cin: 19.9, cout: 16.7, angle: 81, inward: 26, star: true },
+    'P17|cut|D3': [{ at: 4.59, what: 'Recovery run', foot: 'L', cin: 19.9, cout: 16.7, angle: 81, inward: 26, star: true, pic: 'd3-buildup', x: 51.6, y: 17.5, face: 114 },
                   { at: 11.77, what: 'Recovery run', foot: 'R', angle: 81 }],                // the cut to compare it with: the same turn, off the other leg
-    'P05|cut|D3': [{ at: 20.91, what: 'Build-up support', foot: 'L', cin: 22.3, cout: 17.3, angle: 51, hi: true, star: true }],
-    'U01|cut|D3': [{ at: 8.54, what: 'Recovery run', foot: 'R', cin: 14.4, cout: 5.4, angle: 150, star: true }],
-    'P13|decel|D3': [{ at: 8.82, what: 'Recovery run', star: true }]
+    'P05|cut|D3': [{ at: 20.91, what: 'Build-up support', foot: 'L', cin: 22.3, cout: 17.3, angle: 51, hi: true, star: true, pic: 'd3-support', x: 55, y: 19.5, face: 45 }],
+    'U01|cut|D3': [{ at: 8.54, what: 'Recovery run', foot: 'R', cin: 14.4, cout: 5.4, angle: 150, star: true, pic: 'd3-recovery', x: 23.4, y: 43.7, face: 221 }],
+    'P13|decel|D3': [{ at: 8.82, what: 'Recovery run', star: true, pic: 'd3-stop' }]
   };
 
   /* ---- Reps ------------------------------------------------------------------------------- */
@@ -312,7 +313,7 @@ window.BIO = (function () {
   function eventsOf(p, area) {
     var k = p.id + '|' + area; if (EVENTS[k]) return EVENTS[k];
     var list = [], word = areas[area].event; word = word.charAt(0).toUpperCase() + word.slice(1);
-    drillsOf(p).forEach(function (d) { var place = rng(k + d.id + '|place'), face = rng(k + d.id + '|face'); MAKE[area](p, d, rng(k + d.id)).forEach(function (e) { e.drill = d; if (area === 'cut') { Object.assign(e, placeOf(p, d, e, place)); e.face = facing(e, face); } list.push(e); }); });
+    drillsOf(p).forEach(function (d) { var place = rng(k + d.id + '|place'), face = rng(k + d.id + '|face'); MAKE[area](p, d, rng(k + d.id)).forEach(function (e) { e.drill = d; if (area === 'cut') { Object.assign(e, placeOf(p, d, e, place)); e.face = facing(e, face); if (e.pin && has(e.pin.x)) Object.assign(e, { x: e.pin.x, y: e.pin.y, face: e.pin.face }); } list.push(e); }); });
     var angles = measures[area].filter(function (d) { return d.unit === '°'; });
     list.forEach(function (e, i) {
       e.i = i; e.time = clock(e.at); e.label = word + ' ' + (i + 1); e.full = e.label + ' · ' + e.drill.name; e.star = !!(e.pin && e.pin.star);

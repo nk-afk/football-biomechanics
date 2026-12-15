@@ -28,14 +28,15 @@ window.BioStory = (function () {
     }
   };
   /* Where everyone was at each key moment, for the moment map: metres on the 75 x 55 m pitch of the drill, own team attacking right, its left side at the top.
-     The workbook has no positions, so these are placed by hand to fit the moment. The chosen player's own spot is NOT here: it comes from data.js, so it is
-     the same spot as on the Movement pitch. own / other: goalkeeper first · ball: where it is · pass: where it came from · way: which way play is moving.
-     Real tracking would replace this table, one entry per moment */
+     The workbook has no positions. The PICTURE of the moment decides: everyone in it was placed against its pitch lines (own team = red bibs), and those it
+     does not show stand where they normally would, outside the frame. The goal in it is always the own goal: on its left (u01, p13) the map lies like the
+     picture; on its right (p17, p05) the map is drawn turned half round (turn), so the goal is on the same side in both. A new picture needs a new entry here, and the same spot in MOMENTS (data.js), which the
+     Movement pitch reads too. own / other: goalkeeper first, then who is in the picture, then who is not · ball · pass: where it came from · way: which way play is moving */
   var SPOTS = {
-    p17: { from: [51, 2.4], way: -1, ball: [28.2, 5.3], pass: [43.5, 24], own: [[3, 27.5], [20, 11], [15.5, 21.5], [16, 33], [21, 43.5], [28.5, 27], [35, 19], [37, 35.5], [45.5, 44], [51, 27.5]], other: [[71, 27.5], [56, 45], [57, 33.5], [56, 21.5], [53, 11], [47, 31], [43, 23.2], [41, 38.5], [29.6, 6], [22.5, 27.5], [28, 46]] },
-    u01: { from: [17.5, 44.4], way: -1, ball: [13.2, 45.6], pass: [24, 30.5], own: [[2.4, 28.5], [12.5, 15], [9, 24.5], [17.5, 39.5], [18.5, 26.5], [25, 20], [26, 36.5], [31, 10], [34, 46], [45, 28]], other: [[69, 27.5], [44, 45], [47, 33.5], [46, 21], [39, 11], [34, 28], [28, 15.5], [24.6, 31.8], [17, 12.5], [12.2, 30.5], [14.4, 46.6]] },
-    p13: { at: [31.6, 43.2], from: [46.5, 40.6], way: -1, ball: [27.6, 45.6], pass: [39.5, 33], own: [[3, 27.5], [21, 13.5], [16.5, 22.5], [17, 32.5], [21.5, 41.5], [28, 28], [33, 20.5], [34.5, 35.5], [40.5, 12], [49, 27]], other: [[70.5, 27.5], [44, 49.5], [55, 34.5], [55, 21.5], [50, 10.5], [45.5, 28], [38, 17], [40.4, 32], [30, 10], [23, 27], [26.4, 46.8]] },
-    p05: { from: [25.5, 17], way: 1, ball: [41.6, 26.6], pass: [32.2, 31.4], own: [[7, 27.5], [22, 22.5], [21.5, 35], [35, 46], [31, 32], [48, 35.5], [50.5, 23.5], [55, 7], [57, 47.5], [61, 29]], other: [[72, 27.5], [59.5, 43.5], [65, 33], [65, 22.5], [60, 11], [54, 29.5], [46, 16], [43.5, 37.5], [40, 10.5], [36.5, 25.8], [41, 47]] }
+    p17: { turn: true, from: [39.6, 2.2], out: 6, way: -1, ball: [25.6, 15], pass: [28.4, 14.5], own: [[2.8, 27.5], [32, 31], [28.3, 25], [22, 37], [22, 21], [15.5, 16], [20, 7.6], [42, 45.5], [53, 28], [48, 18.5]], other: [[72, 27.5], [29, 47], [36.8, 27], [33.4, 20.8], [24, 41.5], [17.5, 23.5], [20.8, 12.4], [29.6, 14.4], [44, 6.6], [56, 35.5], [57, 20]] },
+    u01: { from: [16.4, 46.6], out: 5.5, way: -1, ball: [11.3, 35.2], pass: [8.3, 23.8], own: [[5, 30.6], [17.6, 49.6], [7.5, 21.6], [12.4, 21.8], [15.5, 10.5], [23, 40], [23.5, 31.6], [37, 44.5], [33.5, 15], [45, 28.5]], other: [[70, 27.5], [14.1, 34.2], [17.6, 30], [18.6, 23.6], [28.6, 41.6], [26.6, 50], [36.5, 27.5], [48, 20], [49, 35.5], [41.5, 8.5], [46, 48]] },
+    p13: { at: [25, 50.6], from: [41.5, 50.8], way: -1, ball: [26.4, 47.2], pass: [33.6, 45.8], own: [[2.5, 28.5], [20.4, 37.2], [13, 43.6], [17.8, 19.8], [16, 8], [31, 27], [37, 17.5], [40, 35.5], [42, 7.5], [52, 27.5]], other: [[72, 27.5], [27.7, 44], [32.5, 38.8], [24.6, 34], [13.8, 26.4], [14.4, 22.4], [8.8, 29.5], [13.4, 38.6], [55, 20], [54, 37], [46, 47]] },
+    p05: { turn: true, from: [31.4, 3.2], out: 6, way: 1, ball: [34.7, 17.5], pass: [35.3, 24.8], own: [[2.6, 28], [31.8, 17], [24.5, 11.5], [17.5, 32.5], [23, 41.5], [35.5, 26.4], [52, 7.5], [49, 36], [54, 47.5], [61, 28]], other: [[72, 27.5], [19, 18.5], [15.8, 25.3], [29.6, 8.6], [31.5, 33.5], [38.6, 22.6], [37, 40.5], [62, 20], [63, 36], [55, 13.5], [56.5, 42.5]] }
   };
   function speeds(e) { return F.num(e.vals.cut_in, { dp: 1 }) + ' → ' + val(e.vals.cut_out, 'km/h', 1); }
   function momentsOf(id) {
@@ -73,20 +74,21 @@ window.BioStory = (function () {
     var box = function (x, w, h) { return '<rect x="' + x + '" y="' + (H - h) / 2 + '" width="' + w + '" height="' + h + '"/>'; };
     return '<g class="mm-lines"><rect width="' + W + '" height="' + H + '"/><path d="M' + W / 2 + ' 0V' + H + '"/><circle cx="' + W / 2 + '" cy="' + H / 2 + '" r="7"/>' + box(0, 12, 31) + box(W - 12, 12, 31) + box(0, 4, 15) + box(W - 4, 4, 15) + box(-1.5, 1.5, 6) + box(W, 1.5, 6) + '</g>';
   }
-  function badge(m, i, on) { var p = spotOf(m); return '<g class="mm-me' + (on ? ' on' : '') + '" data-moment="' + i + '"><circle class="hit" cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="4.5"/><circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="2.5"/><text x="' + n1(p[0]) + '" y="' + n1(p[1]) + '">' + (i + 1) + '</text></g>'; }
+  function badge(m, i, on, turn) { var p = spotOf(m); return '<g class="mm-me' + (on ? ' on' : '') + '" data-moment="' + i + '"><circle class="hit" cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="4.5"/><circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="2.3"/><text x="' + n1(p[0]) + '" y="' + n1(p[1]) + '"' + (turn ? ' transform="rotate(180 ' + n1(p[0]) + ' ' + n1(p[1]) + ')"' : '') + '>' + (i + 1) + '</text></g>'; }
   function runOf(m, s, p) {                                  // in along the way the player was facing, out along the new line: the same turn as on the Movement pitch
     if (!has(m.e.face)) { var l = Math.hypot(p[0] - s.from[0], p[1] - s.from[1]), u = [(p[0] - s.from[0]) / l, (p[1] - s.from[1]) / l], q = [p[0] + u[0] * 3.1, p[1] + u[1] * 3.1]; return 'M' + s.from.map(n1).join(' ') + 'L' + p.map(n1).join(' ') + 'M' + n1(q[0] - u[1] * 2) + ' ' + n1(q[1] + u[0] * 2) + 'L' + n1(q[0] + u[1] * 2) + ' ' + n1(q[1] - u[0] * 2); }
-    var a = m.e.face * Math.PI / 180, b = a + (m.e.dir === 'L' ? -1 : 1) * m.e.angle * Math.PI / 180, e = [p[0] + 8 * Math.cos(b), p[1] + 8 * Math.sin(b)], tip = function (t) { return n1(e[0] - 1.9 * Math.cos(b + t)) + ' ' + n1(e[1] - 1.9 * Math.sin(b + t)); };
+    var a = m.e.face * Math.PI / 180, b = a + (m.e.dir === 'L' ? -1 : 1) * m.e.angle * Math.PI / 180, e = [p[0] + s.out * Math.cos(b), p[1] + s.out * Math.sin(b)], tip = function (t) { return n1(e[0] - 1.9 * Math.cos(b + t)) + ' ' + n1(e[1] - 1.9 * Math.sin(b + t)); };
     return 'M' + s.from.map(n1).join(' ') + 'Q' + n1(p[0] - 4.5 * Math.cos(a)) + ' ' + n1(p[1] - 4.5 * Math.sin(a)) + ' ' + p.map(n1).join(' ') + 'L' + e.map(n1).join(' ') + 'M' + tip(0.6) + 'L' + e.map(n1).join(' ') + 'L' + tip(-0.6);
   }
   function mapOf(id, i) {
     var M = momentsOf(id), m = has(i) ? M[i] : null, s = m && SPOTS[m.p], p = m && spotOf(m), inner = '', key;
     if (m) {
       var dots = function (L, cls) { return L.map(function (d, k) { var t = k ? 2.2 + (k * 7 % 5) * 0.45 : 0, v = ((k * 3 % 5) - 2) * 0.5; return (t ? '<path class="mm-tail ' + cls + '" d="M' + d.join(' ') + 'l' + n1(-s.way * t) + ' ' + n1(v) + '"/>' : '') + '<circle class="mm-dot ' + cls + '" cx="' + d[0] + '" cy="' + d[1] + '" r="1.25"/>'; }).join(''); };
-      inner = '<path class="mm-pass" d="M' + s.pass.join(' ') + 'L' + s.ball.join(' ') + '"/>' + dots(s.other, 'other') + dots(s.own, 'own') + '<path class="mm-run" d="' + runOf(m, s, p) + '"/><circle class="mm-ball" cx="' + s.ball[0] + '" cy="' + s.ball[1] + '" r=".85"/><circle class="mm-ring" cx="' + s.ball[0] + '" cy="' + s.ball[1] + '" r="1.75"/>' + badge(m, i, true);
+      inner = '<path class="mm-pass" d="M' + s.pass.join(' ') + 'L' + s.ball.join(' ') + '"/>' + dots(s.other, 'other') + dots(s.own, 'own') + '<path class="mm-run" d="' + runOf(m, s, p) + '"/><circle class="mm-ball" cx="' + s.ball[0] + '" cy="' + s.ball[1] + '" r=".85"/><circle class="mm-ring" cx="' + s.ball[0] + '" cy="' + s.ball[1] + '" r="1.6"/>' + badge(m, i, true, s.turn);
+      if (s.turn) inner = '<g transform="rotate(180 ' + W / 2 + ' ' + H / 2 + ')">' + inner + '</g>';
       key = [['me', m.who.name], ['own', 'Own team'], ['other', 'Other team'], ['ball', 'Ball']].map(function (k) { return '<span><i class="' + k[0] + '"></i>' + k[1] + '</span>'; }).join('');
     } else { inner = M.map(function (x, k) { return badge(x, k, false); }).join(''); key = '<span>Choose a moment to see the pitch at that time</span>'; }
-    return '<div class="mm-head"><span class="eyebrow">Moment map</span><span class="mm-dir">' + (m ? m.time + ' · ' : '') + 'Own team attacks <i class="ph ph-arrow-right" aria-hidden="true"></i></span></div>' +
+    return '<div class="mm-head"><span class="eyebrow">Moment map</span><span class="mm-dir">' + (m ? m.time + ' · ' : '') + (s && s.turn ? '<i class="ph ph-arrow-left" aria-hidden="true"></i> Own team attacks' : 'Own team attacks <i class="ph ph-arrow-right" aria-hidden="true"></i>') + '</span></div>' +
       '<svg class="mm-svg" viewBox="-3 -2 ' + (W + 6) + ' ' + (H + 4) + '" role="img" aria-label="' + (m ? 'The pitch from above at ' + m.time + ': ' + m.who.name + ', both teams and the ball' : 'Where the ' + M.length + ' key moments happened') + '">' + field() + inner + '</svg><div class="mm-key">' + key + '</div>';
   }
 
