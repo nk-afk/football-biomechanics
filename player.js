@@ -125,7 +125,7 @@
       var d = r.def, v = r.events[st.i], lv = hero.levelOf(r), foot = meta().foot, n = r.normalFor(foot), off = B.has(n) ? Math.round(v - n) : null;
       if (!B.has(v)) return '';
       return '<button class="mrow' + (d.key === st.key ? ' active' : '') + '" type="button" data-key="' + d.key + '"><span class="mr-top"><span class="mr-name">' + d.label + (d.sided ? ', ' + U.legWord(foot) : '') + '</span><span class="mr-val">' + val(v, d.unit, d.dp) + '</span></span>' +
-        U.rangeBar(v, r.rangeFor(foot), r.events, lv) + '<span class="mr-foot"><span>' + (off === null ? 'Session average ' + val(r.valueFor(foot), d.unit, d.dp) : U.normWord(pl) + ' ' + U.norm(n, d.unit, d.dp)) + '</span><span' + (lv === 'outside' ? ' class="mr-out"' : '') + '>' + (off === null ? 'No history yet' : off ? signed(off, d.unit, 0) + (pl.rtp ? ' vs before' : ' vs usual') : 'Same') + '</span></span></button>';
+        U.rangeBar(v, r.rangeFor(foot), r.events, lv) + '<span class="mr-foot"><span>' + (off === null ? 'Session average ' + val(r.valueFor(foot), d.unit, d.dp) : U.normWord(pl) + ' ' + U.norm(n, d.unit, d.dp)) + '</span><span' + (lv === 'outside' ? ' class="mr-out"' : '') + '>' + (off === null ? 'No history' : off ? signed(off, d.unit, 0) + (pl.rtp ? ' vs before' : ' vs usual') : 'Same') + '</span></span></button>';
     }).join('') || '<p class="row-sub">Too far from the sideline camera for joint angles. Not measured, not zero.</p>';
   }
   function markRow() { [].forEach.call(momRows.querySelectorAll('[data-key]'), function (b) { b.classList.toggle('active', b.dataset.key === hero.state.key); }); }
