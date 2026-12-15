@@ -3,7 +3,7 @@
    ----------------------------------------------------------------------------
    .video(id)    every drill: the design-system player over its pictures (stillvideo.js, stills.js). A drill in STORY
                  also gets its timeline and key moments
-   .mount(host)  starts the player after .video() is on the page
+   .mount(host)  starts the player after .video() is on the page. It opens on the first moment, so the picture, the map, the list and the timeline agree from the start
    .setup(id)    how it was set up                                                        (STORY only)
    .effort(id)   live play against stoppages, and the squad against a match               (STORY only)
    .change(id)   every player's average knee inward in this drill: how far it is from their own normal, with the
@@ -27,6 +27,16 @@ window.BioStory = (function () {
       ]
     }
   };
+  /* Where everyone was at each key moment, for the moment map: metres on the 75 x 55 m pitch of the drill, own team attacking right, its left side at the top.
+     The workbook has no positions, so these are placed by hand to fit the moment. The chosen player's own spot is NOT here: it comes from data.js, so it is
+     the same spot as on the Movement pitch. own / other: goalkeeper first · ball: where it is · pass: where it came from · way: which way play is moving.
+     Real tracking would replace this table, one entry per moment */
+  var SPOTS = {
+    p17: { from: [51, 2.4], way: -1, ball: [28.2, 5.3], pass: [43.5, 24], own: [[3, 27.5], [20, 11], [15.5, 21.5], [16, 33], [21, 43.5], [28.5, 27], [35, 19], [37, 35.5], [45.5, 44], [51, 27.5]], other: [[71, 27.5], [56, 45], [57, 33.5], [56, 21.5], [53, 11], [47, 31], [43, 23.2], [41, 38.5], [29.6, 6], [22.5, 27.5], [28, 46]] },
+    u01: { from: [17.5, 44.4], way: -1, ball: [13.2, 45.6], pass: [24, 30.5], own: [[2.4, 28.5], [12.5, 15], [9, 24.5], [17.5, 39.5], [18.5, 26.5], [25, 20], [26, 36.5], [31, 10], [34, 46], [45, 28]], other: [[69, 27.5], [44, 45], [47, 33.5], [46, 21], [39, 11], [34, 28], [28, 15.5], [24.6, 31.8], [17, 12.5], [12.2, 30.5], [14.4, 46.6]] },
+    p13: { at: [31.6, 43.2], from: [46.5, 40.6], way: -1, ball: [27.6, 45.6], pass: [39.5, 33], own: [[3, 27.5], [21, 13.5], [16.5, 22.5], [17, 32.5], [21.5, 41.5], [28, 28], [33, 20.5], [34.5, 35.5], [40.5, 12], [49, 27]], other: [[70.5, 27.5], [44, 49.5], [55, 34.5], [55, 21.5], [50, 10.5], [45.5, 28], [38, 17], [40.4, 32], [30, 10], [23, 27], [26.4, 46.8]] },
+    p05: { from: [25.5, 17], way: 1, ball: [41.6, 26.6], pass: [32.2, 31.4], own: [[7, 27.5], [22, 22.5], [21.5, 35], [35, 46], [31, 32], [48, 35.5], [50.5, 23.5], [55, 7], [57, 47.5], [61, 29]], other: [[72, 27.5], [59.5, 43.5], [65, 33], [65, 22.5], [60, 11], [54, 29.5], [46, 16], [43.5, 37.5], [40, 10.5], [36.5, 25.8], [41, 47]] }
+  };
   function speeds(e) { return F.num(e.vals.cut_in, { dp: 1 }) + ' → ' + val(e.vals.cut_out, 'km/h', 1); }
   function momentsOf(id) {
     return STORY[id].moments.map(function (m) {
@@ -47,10 +57,37 @@ window.BioStory = (function () {
     for (k = 0; k < s.blocks; k++) blocks += '<span class="st-block"><em>' + F.clock(k * len * 60) + '</em></span>';
     return '<div class="card span-8 story-video" data-story="' + id + '">' + player(id, { still: true }) +
       '<div class="st-line"><div class="st-blocks">' + blocks + '</div>' + M.map(function (m, i) {
-        return '<button class="st-mark" type="button" data-moment="' + i + '" style="left:' + pos(m.at) + '" data-tip="' + m.time + ' · ' + m.who.name + ' · ' + m.title + '" aria-label="' + m.time + ', ' + m.who.name + ', ' + m.title + '"></button>'; }).join('') + '<span class="st-end">' + F.clock(d.min * 60) + '</span></div>' +
+        return '<button class="st-mark' + (i && m.at - M[i - 1].at < d.min * 0.03 ? ' up' : '') + '" type="button" data-moment="' + i + '" style="left:' + pos(m.at) + '" data-tip="' + m.time + ' · ' + m.who.name + ' · ' + m.title + '" aria-label="' + m.time + ', ' + m.who.name + ', ' + m.title + '">' + (i + 1) + '</button>'; }).join('') + '<span class="st-end">' + F.clock(d.min * 60) + '</span></div>' +
       '<div class="st-cap"></div></div>' +
-      '<div class="card span-4 stack"><span class="eyebrow">Key moments</span><div class="st-list">' + M.map(function (m, i) {
-        return '<button class="st-row" type="button" data-moment="' + i + '" aria-pressed="false"><img src="' + m.image + '" alt="" loading="lazy"><span class="st-body"><span class="row-title">' + m.title + '</span><span class="row-sub">' + F.join(m.time, m.who.name, m.who.pos) + '</span></span></button>'; }).join('') + '</div></div>';
+      '<div class="card span-4 st-side"><div class="mm" aria-live="polite"></div><div class="st-list"><span class="eyebrow">Key moments</span>' + M.map(function (m, i) {
+        return '<button class="st-row" type="button" data-moment="' + i + '" aria-pressed="false"><span class="st-no">' + (i + 1) + '</span><span class="st-body"><span class="row-title">' + m.title + '</span><span class="row-sub">' + F.join(m.time, m.who.name, m.who.pos) + '</span></span></button>'; }).join('') + '</div></div>';
+  }
+
+  /* ---- the moment map: the pitch of the drill from above, at the chosen moment. Own team light, the other team grey, the chosen player blue with the
+     moment's number; the blue line is the run into the cut and out of it (a stop ends in a bar), the thin tails show where everyone came from.
+     With no moment chosen it shows where all of them happened ---- */
+  var W = 75, H = 55;
+  function spotOf(m) { var s = SPOTS[m.p], a = [15, 6.5]; return s.at || [m.e.x - a[0], m.e.y - a[1]]; }                  // data.js counts metres on a full pitch; this drill's pitch starts at 15, 6.5
+  function n1(v) { return v.toFixed(1); }
+  function field() {
+    var box = function (x, w, h) { return '<rect x="' + x + '" y="' + (H - h) / 2 + '" width="' + w + '" height="' + h + '"/>'; };
+    return '<g class="mm-lines"><rect width="' + W + '" height="' + H + '"/><path d="M' + W / 2 + ' 0V' + H + '"/><circle cx="' + W / 2 + '" cy="' + H / 2 + '" r="7"/>' + box(0, 12, 31) + box(W - 12, 12, 31) + box(0, 4, 15) + box(W - 4, 4, 15) + box(-1.5, 1.5, 6) + box(W, 1.5, 6) + '</g>';
+  }
+  function badge(m, i, on) { var p = spotOf(m); return '<g class="mm-me' + (on ? ' on' : '') + '" data-moment="' + i + '"><circle class="hit" cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="4.5"/><circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="2.5"/><text x="' + n1(p[0]) + '" y="' + n1(p[1]) + '">' + (i + 1) + '</text></g>'; }
+  function runOf(m, s, p) {                                  // in along the way the player was facing, out along the new line: the same turn as on the Movement pitch
+    if (!has(m.e.face)) { var l = Math.hypot(p[0] - s.from[0], p[1] - s.from[1]), u = [(p[0] - s.from[0]) / l, (p[1] - s.from[1]) / l], q = [p[0] + u[0] * 3.1, p[1] + u[1] * 3.1]; return 'M' + s.from.map(n1).join(' ') + 'L' + p.map(n1).join(' ') + 'M' + n1(q[0] - u[1] * 2) + ' ' + n1(q[1] + u[0] * 2) + 'L' + n1(q[0] + u[1] * 2) + ' ' + n1(q[1] - u[0] * 2); }
+    var a = m.e.face * Math.PI / 180, b = a + (m.e.dir === 'L' ? -1 : 1) * m.e.angle * Math.PI / 180, e = [p[0] + 8 * Math.cos(b), p[1] + 8 * Math.sin(b)], tip = function (t) { return n1(e[0] - 1.9 * Math.cos(b + t)) + ' ' + n1(e[1] - 1.9 * Math.sin(b + t)); };
+    return 'M' + s.from.map(n1).join(' ') + 'Q' + n1(p[0] - 4.5 * Math.cos(a)) + ' ' + n1(p[1] - 4.5 * Math.sin(a)) + ' ' + p.map(n1).join(' ') + 'L' + e.map(n1).join(' ') + 'M' + tip(0.6) + 'L' + e.map(n1).join(' ') + 'L' + tip(-0.6);
+  }
+  function mapOf(id, i) {
+    var M = momentsOf(id), m = has(i) ? M[i] : null, s = m && SPOTS[m.p], p = m && spotOf(m), inner = '', key;
+    if (m) {
+      var dots = function (L, cls) { return L.map(function (d, k) { var t = k ? 2.2 + (k * 7 % 5) * 0.45 : 0, v = ((k * 3 % 5) - 2) * 0.5; return (t ? '<path class="mm-tail ' + cls + '" d="M' + d.join(' ') + 'l' + n1(-s.way * t) + ' ' + n1(v) + '"/>' : '') + '<circle class="mm-dot ' + cls + '" cx="' + d[0] + '" cy="' + d[1] + '" r="1.25"/>'; }).join(''); };
+      inner = '<path class="mm-pass" d="M' + s.pass.join(' ') + 'L' + s.ball.join(' ') + '"/>' + dots(s.other, 'other') + dots(s.own, 'own') + '<path class="mm-run" d="' + runOf(m, s, p) + '"/><circle class="mm-ball" cx="' + s.ball[0] + '" cy="' + s.ball[1] + '" r=".85"/><circle class="mm-ring" cx="' + s.ball[0] + '" cy="' + s.ball[1] + '" r="1.75"/>' + badge(m, i, true);
+      key = [['me', m.who.name], ['own', 'Own team'], ['other', 'Other team'], ['ball', 'Ball']].map(function (k) { return '<span><i class="' + k[0] + '"></i>' + k[1] + '</span>'; }).join('');
+    } else { inner = M.map(function (x, k) { return badge(x, k, false); }).join(''); key = '<span>Choose a moment to see the pitch at that time</span>'; }
+    return '<div class="mm-head"><span class="eyebrow">Moment map</span><span class="mm-dir">' + (m ? m.time + ' · ' : '') + 'Own team attacks <i class="ph ph-arrow-right" aria-hidden="true"></i></span></div>' +
+      '<svg class="mm-svg" viewBox="-3 -2 ' + (W + 6) + ' ' + (H + 4) + '" role="img" aria-label="' + (m ? 'The pitch from above at ' + m.time + ': ' + m.who.name + ', both teams and the ball' : 'Where the ' + M.length + ' key moments happened') + '">' + field() + inner + '</svg><div class="mm-key">' + key + '</div>';
   }
 
   function matchOf(id) {                                     // the squad against its own match reference, per minute
@@ -124,7 +161,7 @@ window.BioStory = (function () {
     function show(i) {
       var box = host.querySelector('[data-story]'); if (!box) return; var id = box.dataset.story, m = i === null ? null : momentsOf(id)[i], img = box.querySelector('.st-still');
       cur = i;
-      if (m) { box.querySelector('video').pause(); img.src = m.image; } img.hidden = !m;
+      if (m) { box.querySelector('video').pause(); img.src = m.image; } img.hidden = !m; host.querySelector('.mm').innerHTML = mapOf(id, i);
       box.querySelector('.st-cap').innerHTML = m
         ? '<div><span class="row-title">' + m.title + '</span><span class="row-sub">' + F.join(m.time, m.who.name, m.line) + '</span></div><div class="cluster"><button class="btn sm" type="button" data-whole>Back to the video</button><a class="btn sm primary" href="' + m.href + '">Open ' + m.who.name + '</a></div>'
         : '';
@@ -136,7 +173,7 @@ window.BioStory = (function () {
       if (b) { var i = +b.dataset.moment; show(cur === i && b.classList.contains('st-row') ? null : i); return; }
       if (e.target.closest('[data-whole]')) show(null);
     });
-    return { reset: function () { show(null); }, show: show, current: function () { return cur; } };
+    return { reset: function () { show(0); }, show: show, current: function () { return cur; } };
   }
   return { has: function (id) { return !!STORY[id]; }, matchOf: matchOf, setup: setup, video: video, mount: mount, effort: effort, change: change, bindKnee: bindKnee, bind: bind };
 })();

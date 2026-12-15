@@ -1242,7 +1242,12 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .st-block{flex:1;height:6px;border-radius:calc(3px * var(--smooth));background:var(--track);position:relative}
 .st-block em,.st-end{position:absolute;top:12px;left:0;font-style:normal;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
 .st-end{left:auto;right:-44px;top:-6px}
-.st-mark{appearance:none;border:0;padding:0;cursor:pointer;position:absolute;top:3px;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:var(--series-blue);box-shadow:0 0 0 2px var(--bg-surface)}
+.st-mark{appearance:none;border:0;padding:0;cursor:pointer;position:absolute;top:3px;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%);background:#4A4A52;box-shadow:0 0 0 2px var(--bg-surface);font:inherit;font-size:var(--text-xs);font-weight:var(--weight-bold);line-height:20px;text-align:center;color:var(--text-strong)}
+.st-mark.active{background:var(--series-blue);color:#fff}
+.st-mark.up{top:-23px}                                                          /* too close to the one before: raised, with a stem down to its minute */
+.st-mark.up::before{content:"";position:absolute;left:50%;top:100%;height:14px;border-left:1.5px solid #4A4A52}
+.st-mark.up.active::before{border-color:var(--series-blue)}
+.st-line:has(.st-mark.up){margin-top:26px}
 .st-mark::after{content:"";position:absolute;inset:-8px -1px}
 .st-mark:hover,.st-mark.active{box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--series-blue)}
 .st-mark:focus-visible,.st-row:focus-visible{outline:none;box-shadow:var(--focus-ring)}
@@ -1255,7 +1260,34 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 .st-row{appearance:none;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;gap:var(--space-3);align-items:center;padding:var(--space-2);border-radius:var(--radius-md)}
 .st-row:hover{background:var(--state-hover)}
 .st-row.active{background:var(--state-selected)}
-.st-row img{flex:none;width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-sm)}
+.st-no{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#4A4A52;font-size:var(--text-xs);font-weight:var(--weight-bold);color:var(--text-strong)}
+.st-row.active .st-no{background:var(--series-blue);color:#fff}
+/* the moment map (.mm-*): the pitch of the drill from above, at the chosen moment */
+.st-side{display:flex;flex-direction:column;gap:var(--space-5)}
+.st-list > .eyebrow{margin:0 0 var(--space-1) var(--space-2)}
+.mm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-3)}
+.mm-dir{display:inline-flex;align-items:center;gap:6px;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums}
+.mm-svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);background:var(--bg-page)}
+.mm-lines{fill:none;stroke:rgba(255,255,255,.28)}
+.mm-lines *{stroke-width:1px;vector-effect:non-scaling-stroke}
+.mm-dot.own,.mm-key i.own{fill:#E4E4E7;background:#E4E4E7}
+.mm-dot.other,.mm-key i.other{fill:#74747E;background:#74747E}
+.mm-tail{fill:none;stroke-width:1.5px;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.4}
+.mm-tail.own{stroke:#E4E4E7}.mm-tail.other{stroke:#74747E}
+.mm-pass{fill:none;stroke:#E4E4E7;stroke-width:1.2px;stroke-dasharray:1.5 4;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.7}
+.mm-ball{fill:#fff}
+.mm-ring{fill:none;stroke:#fff;stroke-width:1.3px;vector-effect:non-scaling-stroke}
+.mm-run{fill:none;stroke:var(--series-blue);stroke-width:2.5px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mm-me{cursor:pointer}
+.mm-me circle{fill:#4A4A52;stroke:var(--bg-page);stroke-width:2px;vector-effect:non-scaling-stroke}
+.mm-me.on circle,.mm-me:hover circle{fill:var(--series-blue)}
+.mm-me .hit,.mm-me.on .hit,.mm-me:hover .hit{fill:transparent;stroke:none}
+.mm-me text{font-size:3.1px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mm-key{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);margin-top:var(--space-3);font-size:var(--text-xs);color:var(--text-soft)}
+.mm-key span{display:inline-flex;align-items:center;gap:7px}
+.mm-key i{width:8px;height:8px;border-radius:50%}
+.mm-key i.me{background:var(--series-blue)}
+.mm-key i.ball{width:5px;height:5px;margin:0 3px;background:#fff;outline:1.3px solid #fff;outline-offset:2px}
 .st-body{min-width:0}
 .st-body .row-sub{margin-top:2px;line-height:var(--leading-snug)}
 
