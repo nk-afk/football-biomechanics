@@ -534,8 +534,8 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .pt-status.out{color:var(--status-review)}.pt-status.rtp{color:var(--status-partial)}.pt-status.good{color:var(--status-plan)}
 .pt .pt-video{color:var(--text-soft)}
 /* Return to play (.rt-*): the stages, a match before the injury, the planted leg, both legs on one scale */
-.rt-say{text-wrap:balance;margin:0 0 var(--space-6);font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
-.rt-say ~ .chart-note,.rt-match .chart-note{margin-bottom:0}
+.rt-stages .steps{margin:0}
+.rt-match .chart-note{margin-bottom:0}
 .rt-match{display:flex;flex-direction:column;justify-content:space-between}
 .rt-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-5)}
 .rt-head .sub-title{margin:0}

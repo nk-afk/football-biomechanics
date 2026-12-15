@@ -645,9 +645,10 @@ window.BioFindings = (function () {
       limits: 'A prompt for the conversation with the medical staff, not a clearance.',
       page: true, body: function () { return nowPart(p, hi, left) + matchBoard(p, cut) + legsPart(p); } };
 
-    /* where the player is: the conclusion, then the stages. The stage is named once, on the line */
+    /* where the player is: the stages. The subtitle names what is still behind; its numbers are right below, so they are not repeated here */
     function nowPart() {
-      return '<section class="page-section"><div class="card"><h2 class="rt-say">Back to cutting as often as in a match, but only ' + hi.pct + '% as often at high intensity, and less off the operated left leg</h2>' + steps(p) + '<p class="chart-note">The medical staff decide when the player moves on.</p></div></section>';
+      var behind = [hi.pct < 90 ? 'high-intensity cuts' : null, changed(p, 'plantL') ? 'the operated left leg' : null].filter(Boolean);
+      return '<section class="page-section"><div class="sec-head"><h2 class="sec-title">Rehab stages</h2>' + (behind.length ? '<span class="soft">Still behind: ' + behind.join(' and ') + '</span>' : '') + '</div><div class="card rt-stages">' + steps(p) + '</div></section>';
     }
     /* what a match asked for before the injury, beside the one thing that is still changed: the leg the player plants on */
     function matchBoard() {
