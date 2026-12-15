@@ -34,8 +34,8 @@
   --red-950:rgb(219 108 110 / .1);   /* its label background: the same red at 10% */
   --green-400:#5AAD79; /* improving: text, dots, lines */
   --green-950:rgb(90 173 121 / .1);  /* its label background: the same green at 10% */
-  --orange-400:#BE8A41;/* return to play: text, dots, lines */
-  --orange-950:rgb(190 138 65 / .1); /* its label background: the same colour at 10% */
+  --orange-400:#BE883B;/* return to play: text, dots, lines */
+  --orange-950:rgb(190 136 59 / .1); /* its label background: the same colour at 10% */
   --bg-box:#1A1A1A;    /* any box that sits on a card. Not for tinted (status) boxes, the chosen item, pitches or pictures */
   --hatch:repeating-linear-gradient(135deg,#646462 0 1.25px,transparent 1.25px 5px);   /* hatched bar, with a 1px outline in --hatch-line */
   --hatch-line:#646462;
