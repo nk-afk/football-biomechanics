@@ -109,7 +109,7 @@
   /* ---- One headline above the tabs: Drills leads with its own number and its drill. ---- */
   function renderFocus(g) {
     var el = document.getElementById('focus'), m = B.movement(pl), o;
-    el.hidden = g !== 'drills' || !pl.gps;
+    el.hidden = g !== 'drills' || !pl.gps || current.id === 'drills';   // All drills has its own highlight
     if (el.hidden) { el.innerHTML = ''; return; }
     o = { n: m.adMin.toFixed(1), unit: 'acc + dec per min', what: 'Hardest drill minute for minute ' + U.drill(m.adMinIn, { long: true, tip: false }) + ' <span class="soft">accelerations and decelerations, session average ' + m.avgAdMin.toFixed(1) + '</span>', icon: 'arrow-right', next: 'Open ' + m.adMinIn.name, attr: 'data-drill="' + m.adMinIn.id + '"' };
     el.innerHTML = '<div class="card fl-list"><a class="fl-row fl-self" href="#" ' + o.attr + '><span class="fl-media"><span class="fl-num"><b>' + o.n + '</b><span>' + o.unit + '</span></span></span><span class="fl-body"><span class="fl-what">' + o.what + '</span><span class="fl-do"><i class="ph ph-' + o.icon + '"></i>' + o.next + '</span></span><i class="ph ph-caret-right chev"></i></a></div>';

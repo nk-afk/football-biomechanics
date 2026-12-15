@@ -723,8 +723,6 @@ a.drill-card{text-decoration:none}
 .drill-card .row-sub{line-height:var(--leading-snug)}
 .rpt .drill-card{background:var(--bg-subtle)}
 .rpt .drill-card:hover{background:var(--state-hover)}
-.drill-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2) var(--space-3);margin-top:auto;font-size:var(--text-xs);color:var(--text-soft)}
-.drill-nums b{display:block;font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text-strong);font-variant-numeric:tabular-nums;line-height:1.2}
 .drill-rows{display:flex;flex-direction:column;gap:var(--space-4)}
 .drill-rows .progress{height:6px;border-radius:calc(3px * var(--smooth))}
 .drill-rows .p-fill{border-radius:calc(3px * var(--smooth));background:var(--series-blue)}
@@ -836,6 +834,7 @@ a.drill-card{text-decoration:none}
 .ld-track{grid-column:1 / -1;grid-row:2;height:8px;border-radius:calc(4px * var(--smooth));background:var(--track);overflow:hidden}
 .ld-track i{display:block;height:100%;min-width:3px;border-radius:calc(4px * var(--smooth));background:var(--text-faint)}
 .ld-bar.top .ld-track i{background:var(--series-blue)}
+.ld-track i[style="width:0.0%"],.ld-track i[style="width:0%"]{min-width:0}     /* zero is an empty track */
 .ld-inline .ld-bars{gap:var(--space-3);margin-top:var(--space-3)}
 .ld-inline .ld-bar{grid-template-columns:150px minmax(0,1fr) 44px;align-items:center;font-size:var(--text-sm)}
 .ld-inline .ld-track{grid-column:2;grid-row:1}
@@ -856,6 +855,31 @@ a.drill-card{text-decoration:none}
 .ld-all td:first-child{white-space:nowrap}
 .ld-all[open]{padding-bottom:var(--space-5)}
 .ld-all .chart-note{margin:var(--space-3) var(--space-6) 0}
+/* NEW COMPONENT: All drills (.dr-*), from the user's own design (15 Dec) — propose for the design system: one highlight, then each drill's aim beside what the player did */
+.dr-page > .dr-note + .page-section{margin-top:var(--group-gap)}
+.dr-note{--dr:var(--text-strong);display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);padding:var(--space-5) var(--space-6)}
+.dr-note.out{--dr:var(--status-review)}
+.dr-note.rtp{--dr:var(--status-partial)}
+.dr-note h2{margin:var(--space-2) 0 var(--space-3);font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:var(--leading-snug);color:var(--text-strong)}
+.dr-note p{margin:0;font-size:var(--text-base);color:var(--text-muted)}
+.dr-note p b{margin-right:var(--space-1);font-size:var(--text-3xl);font-weight:var(--weight-bold);line-height:1;color:var(--dr);font-variant-numeric:tabular-nums}
+.dr-note .btn{flex:none}
+.dr-list{padding:var(--space-3) var(--space-4)}
+.dr-head,.dr-row{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(var(--cols),minmax(0,1fr));column-gap:var(--space-6);padding:var(--space-4) var(--space-2)}
+.dr-head{padding-block:var(--space-2) var(--space-3);font-size:var(--text-xs);color:var(--text-soft)}
+.dr-head b{display:block;font-size:var(--text-base);font-weight:var(--weight-bold);color:var(--text)}
+.dr-row{appearance:none;width:100%;align-items:center;border:0;border-top:1px solid var(--separator);border-radius:0;background:none;font:inherit;text-align:left;color:var(--text);cursor:pointer}
+.dr-row:hover{background:var(--state-hover)}
+.dr-row:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dr-what{display:flex;flex-direction:column;gap:2px;font-size:var(--text-sm);color:var(--text-muted)}
+.dr-what b{font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--text-strong)}
+.dr-n{display:flex;align-items:baseline;gap:var(--space-2);margin-bottom:var(--space-2);font-variant-numeric:tabular-nums}
+.dr-n b{font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:1.1;color:var(--text-strong)}
+.dr-rate{font-size:var(--text-xs);color:var(--text-soft);white-space:nowrap}
+.dr-rate.top{font-weight:var(--weight-semibold);color:var(--text)}
+.dr-cell .ld-track{display:block;height:6px}
+.dr-cell.top .ld-track i{background:var(--series-blue)}
+.dr-folds{display:flex;flex-direction:column;gap:var(--grid-gap)}
 /* NEW COMPONENT: cuts on a football pitch (.rc-field). Field lines as in the design system's .pitch-panel */
 .rc-field{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .rc-field .fchips{gap:6px;margin-bottom:var(--space-1)}
