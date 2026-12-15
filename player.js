@@ -20,7 +20,7 @@
   document.getElementById('sub').textContent = F.join(pl.pos, S.title, B.drillsOf(pl).length + ' of ' + B.drills.length + ' drills', B.movement(pl).min + ' min', pl.gps ? null : 'video only, no GPS');
   var idx = order.indexOf(pl);
   U.setNav();
-  if (pl.rtp) document.getElementById('dNote').textContent = document.getElementById('dNote').textContent.replace('what is usual for the player', 'before the injury');
+  if (pl.rtp) document.getElementById('dNote').textContent = document.getElementById('dNote').textContent.replace('usual', 'before the injury');
   document.getElementById('prevBtn').href = U.playerUrl(order[(idx - 1 + order.length) % order.length].id) + '&g=' + group;
   document.getElementById('nextBtn').href = U.playerUrl(order[(idx + 1) % order.length].id) + '&g=' + group;
   document.getElementById('pos').textContent = (idx + 1) + ' of ' + order.length;

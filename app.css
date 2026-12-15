@@ -406,6 +406,7 @@ a.list-row{color:inherit}
 .rpt-steps b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg-elevated);color:var(--text);font-size:var(--text-eyebrow)}
 .rpt-callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-3)}
 .rpt-call{padding:var(--space-3) var(--space-4);border-left:3px solid var(--border);background:var(--bg-subtle);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.rpt-call.missed{border-left-color:var(--status-review)}
 .rpt-call p{margin:var(--tight-gap) 0 0;font-size:var(--text-sm);color:var(--text-muted);line-height:var(--leading-normal)}
 .rpt-call.coach{border-left-color:var(--status-plan)}
 .rpt-call.limits{border-left-color:var(--status-warning)}

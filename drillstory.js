@@ -110,7 +110,7 @@ window.BioStory = (function () {
         '<div class="lp-foot"><b>' + t.stops + ' coach stops</b><span>Longest coach stop · ' + t.longest + ' s</span></div></div>' +
       '<div class="card span-6 stack lp-beside"><h4 class="po-q">Against a match, per minute</h4>' +
         C.matchRows([{ label: 'Distance', v: pct('distance', 'refMpm') }, { label: 'High-speed running', v: pct('above', 'refHs') }, { label: 'Accelerations + decelerations', v: pct('ad', 'refAd') }]) +
-        '<p class="chart-note">The line is 100%: what the squad does in a match over the same time.</p></div>';
+        '</div>';
   }
 
   /* ---- the squad on one measure: how far each player is from their own normal, on the leg furthest from it.
@@ -145,9 +145,9 @@ window.BioStory = (function () {
           (b.out ? '<b class="kn-num" style="bottom:' + y(b.by) + '%">' + delta(b.by) + '</b>' : '') + '</span><span class="kn-code">' + r.p.code + '</span></button>';
       }).join('');
     return '<div class="card kn"><div class="lp-head"><div><h3 class="po-q">Knee inward at foot plant</h3><span>' + B.DRILL[id].name + ' · Change from what is usual for each player</span></div><span>' + seen.length + ' measured' + (gone.length ? ' · ' + gone.length + ' not measured' : '') + '</span></div>' +
-      '<div class="kn-main"><div><span class="kn-key"><i></i>±' + N + '° measurement-noise band</span><div class="kn-plot">' + plot + '</div><p class="kn-say">0° = usual for that player. ' +
+      '<div class="kn-main"><div><span class="kn-key"><i></i>±' + N + '° measurement-noise band</span><div class="kn-plot">' + plot + '</div><p class="kn-say">' +
         (!out.length ? 'Everyone is inside the shaded band.' : (out.length === 1 ? 'Only ' : '') + names(out) + (out.length === 1 ? ' is' : ' are') + ' beyond the shaded band.') + '</p></div><div id="kneePanel" aria-live="polite">' + kneePanel(id, pick) + '</div></div>' +
-      '<p class="chart-note">Each player is shown on the leg furthest from usual. Usual: their own average from 7 to 4 weeks ago; U01: before the injury.' + (gone.length ? ' ' + gone.map(function (r) { return r.p.code; }).join(', ') + ': not measured.' : '') + ' Select a player to see their figures.</p></div>';
+      '<p class="chart-note">Each player’s leg furthest from usual. Usual: own average, 7 to 4 weeks ago; U01: before the injury.' + (gone.length ? ' ' + gone.map(function (r) { return r.p.code; }).join(', ') + ': not measured.' : '') + '</p></div>';
   }
   function bindKnee(host, drill) {
     host.addEventListener('click', function (ev) {

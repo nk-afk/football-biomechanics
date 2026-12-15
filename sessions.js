@@ -69,13 +69,13 @@
   function physical(L, t) {
     var far = Math.round(avg(L, 'distance')), fast = Math.round(avg(L, 'above')), share = 100 * fast / far, HS = 19.8, MAX = 40, at = function (v) { return (100 * v / MAX).toFixed(1) + '%'; };
     var acts = [['Accelerations + decelerations', avg(L, 'ad'), 0], ['Changes of direction', avg(L, 'cod'), 0], ['High-intensity cuts', avg(L, 'hi'), 1]], top = boardTop(Math.max.apply(null, acts.map(function (a) { return a[1]; })));
-    var card = function (q, sub, body, note) { return '<div class="card span-4 po-card"><div><h4 class="po-q">' + q + '</h4><span class="soft">' + sub + '</span></div>' + body + '<p class="po-note">' + note + '</p></div>'; };
+    var card = function (q, sub, body, note) { return '<div class="card span-4 po-card"><div><h4 class="po-q">' + q + '</h4><span class="soft">' + sub + '</span></div>' + body + (note ? '<p class="po-note">' + note + '</p>' : '') + '</div>'; };
     return '<div class="sec-head"><h3 class="sec-title">Physical output</h3><span class="soft">' + F.join('Squad averages per player', B.DRILL[cur].min + ' min') + '</span></div><div class="grid">' +
       card('How far?', 'Average per player', '<div><div class="po-big">' + F.num(far) + ' <small>m</small></div><span class="po-k">Total distance</span></div><div class="po-far"><span class="po-col" aria-hidden="true"><i style="height:' + share.toFixed(1) + '%"></i></span>' +
-        '<span class="po-of"><b>' + F.num(fast) + ' m</b><span>Above ' + HS + ' km/h</span><span>' + share.toFixed(1) + '% of the total</span></span></div>', 'High-speed distance is part of the total.') +
-      card('How many actions?', 'Average per player', '<div class="po-acts">' + acts.map(function (a) { var w = (100 * a[1] / top).toFixed(1) + '%'; return '<div class="po-act"><span>' + a[0] + '</span><b>' + (a[2] ? n1(a[1]) : Math.round(a[1])) + '</b><span class="po-line" aria-hidden="true"><i style="width:' + w + '"></i></span></div>'; }).join('') + '</div>', 'Same scale for all three: 0–' + top + ' per player.') +
+        '<span class="po-of"><b>' + F.num(fast) + ' m</b><span>Above ' + HS + ' km/h</span><span>' + share.toFixed(1) + '% of the total</span></span></div>') +
+      card('How many actions?', 'Average per player', '<div class="po-acts">' + acts.map(function (a) { var w = (100 * a[1] / top).toFixed(1) + '%'; return '<div class="po-act"><span>' + a[0] + '</span><b>' + (a[2] ? n1(a[1]) : Math.round(a[1])) + '</b><span class="po-line" aria-hidden="true"><i style="width:' + w + '"></i></span></div>'; }).join('') + '</div>') +
       card('How fast?', 'Fastest player', '<div><div class="po-big">' + n1(t.m.topSpeed) + ' <small>km/h</small></div><a class="po-who" href="' + U.playerUrl(t.p.id) + '&g=running&s=load"><b>' + t.p.name + '</b><span>' + t.p.pos + '</span></a></div>' +
-        '<div class="po-speed"><div class="po-axis" aria-hidden="true"><span class="zone" style="left:' + at(HS) + '"></span><span class="now" style="left:' + at(t.m.topSpeed) + '"></span></div><div class="po-ticks" aria-hidden="true">' + [0, 10, 20, 30, 40].map(function (v) { return '<i style="left:' + at(v) + '">' + v + '</i>'; }).join('') + '</div></div>', 'Blue is high-speed running, above ' + HS + ' km/h, as in How far?') + '</div>';
+        '<div class="po-speed"><div class="po-axis" aria-hidden="true"><span class="zone" style="left:' + at(HS) + '"></span><span class="now" style="left:' + at(t.m.topSpeed) + '"></span></div><div class="po-ticks" aria-hidden="true">' + [0, 10, 20, 30, 40].map(function (v) { return '<i style="left:' + at(v) + '">' + v + '</i>'; }).join('') + '</div></div>', 'High speed from ' + HS + ' km/h') + '</div>';
   }
   function averages(L, t) {
     var dist = avg(L, 'distance'), fast = avg(L, 'above');
@@ -84,7 +84,7 @@
     var tail = function (i) { return same ? '' : '<small>most in ' + where[i].name + '</small>'; };
     var row = function (n, label, i) { return '<div class="av-row"><b>' + n + '</b><span>' + label + tail(i) + '</span></div>'; };
     return '<h4 class="sub-title">Squad averages</h4><div class="card av-card"><span class="av-k">Distance' + tail(0) + '</span><div class="av-big">' + F.num(Math.round(dist)) + ' m</div><div class="av-of">' + Math.round(fast) + ' m above 19.8 km/h' + tail(1) + '</div>' +
-      '<div class="av-bar" aria-hidden="true"><span style="width:' + (100 * fast / dist).toFixed(1) + '%"></span></div><span class="av-note">High-speed running is included in distance</span><div class="av-rows">' +
+      '<div class="av-bar" aria-hidden="true"><span style="width:' + (100 * fast / dist).toFixed(1) + '%"></span></div><div class="av-rows">' +
       row(Math.round(avg(L, 'ad')), 'Accelerations + decelerations', 2) + row(Math.round(avg(L, 'cod')), 'Changes of direction', 3) + row(n1(avg(L, 'hi')), 'High-intensity cuts', 4) + '</div>' +
       (same ? '<span class="av-most">' + where[0].name + ' added the most to every one of these</span>' : '') + '</div>' +
       '<div class="card av-card av-peak"><span class="av-k">Session peak speed</span><div class="av-mid">' + val(t.m.topSpeed, 'km/h', 1) + '</div><span class="av-note">' + F.join(t.p.name, t.m.topSpeedIn && t.m.topSpeedIn.name) + '</span></div>';
@@ -221,7 +221,7 @@
     var top = m.unit === '%' ? 100 : boardTop(Math.max.apply(null, V.map(function (r) { return Math.max(Math.abs(r.v), r.n || 0); })) || 1), at = function (v) { return (100 * Math.abs(v) / top).toFixed(1) + '%'; };
     var text = function (r) { return (m.minus ? '−' : '') + (m.signed ? U.signed(r.v, m.unit, 0) : val(r.v, m.unit, m.dp)) + (r.leg ? ' ' + U.legWord(r.leg) : ''); };
     select($('measPick'), m.id, M.map(function (x) { return [x.id, x.name]; })); $('boardTitle').textContent = m.name; $('boardSub').textContent = m.sub;
-    $('boardScale').textContent = 'Same scale on all three boards · 0–' + F.num(top, { dp: top % 1 ? 1 : 0 }) + (m.unit ? (m.unit === '°' || m.unit === '%' ? '' : ' ') + m.unit : '') + (V.some(function (r) { return has(r.n); }) ? ' · the mark is what is usual for the player' : '');
+    $('boardScale').textContent = 'Same scale · 0–' + F.num(top, { dp: top % 1 ? 1 : 0 }) + (m.unit ? (m.unit === '°' || m.unit === '%' ? '' : ' ') + m.unit : '') + (V.some(function (r) { return has(r.n); }) ? ' · mark: usual' : '');
     $('boardGrid').innerHTML = Object.keys(B.roles).map(function (k) {
       var G = R.filter(function (r) { return r.p.role === k; }).sort(function (a, b) { return (has(b.v) ? Math.abs(b.v) : -1) - (has(a.v) ? Math.abs(a.v) : -1) || a.p.code.localeCompare(b.p.code); });
       return '<div class="card span-4 pb"><div class="pb-head"><span class="row-title">' + B.roles[k] + 's</span><span class="soft">' + G.length + (G.length === 1 ? ' player' : ' players') + '</span></div>' + G.map(function (r) {
@@ -242,7 +242,7 @@
   function renderSquad() {
     renderTable(); renderBoards(); var b = view === 'boards';
     $('boards').hidden = !b; $('measPick').hidden = !b; $('tableBox').hidden = b;
-    $('squadNote').textContent = (cur === 'all' ? 'Whole session' : B.DRILL[cur].name) + ' · select a player to open';
+    $('squadNote').textContent = cur === 'all' ? 'Whole session' : B.DRILL[cur].name;
     select($('viewPick'), view, [['boards', 'Position boards'], ['table', 'Full table']]);
   }
 
@@ -272,8 +272,8 @@
     }).join('') + '<tr class="squad-foot"><td>' + (role === 'all' ? 'Squad' : B.roles[role]) + ' median</td>' + C.map(function (c) {
       var md = function (f) { return B.median(L.map(f)); }; return '<td class="num">' + (c.pair ? U.pair(md(function (r) { return qOf(r, c.q).l; }), md(function (r) { return qOf(r, c.q).r; })) : c.q === 'run_step' ? U.signed(md(c.get), '', 0).trim() : c.text ? c.text(md(c.get)) : n0(md(c.get))) + '</td>'; }).join('') + (all ? '<td class="vt-act"></td>' : '') + '</tr>';
     var bio = show === 'biomech';
-    $('heatKey').hidden = !bio; $('barKey').hidden = bio;
-    $('tableNote').textContent = (all ? 'Use the arrow on a row to see each drill' + (bio ? '' : '; the drill with the most is in bold') + '. ' : bio ? 'Averages in ' + B.DRILL[cur].name + '. Key action: ' + B.DRILL[cur].key.toLowerCase() + '. ' : '') + (bio ? 'A dash means too far from the camera to measure, never zero.' : 'Missing values stay as dashes.');
+    $('heatKey').hidden = !bio;
+    $('tableNote').textContent = bio ? 'A dash means not measured: too far from the camera.' : ''; $('tableNote').hidden = !bio;
     $('showSeg').innerHTML = [['load', 'Load'], ['movement', 'Movement'], ['biomech', 'Biomechanics']].map(function (c) { return '<button class="tab' + (show === c[0] ? ' active' : '') + '" type="button" data-show="' + c[0] + '" aria-pressed="' + (show === c[0]) + '">' + c[1] + '</button>'; }).join('');
     $('roleChips').innerHTML = [['all', 'All', B.players.length]].concat(Object.keys(B.roles).map(function (k) { return [k, B.roles[k] + 's', B.players.filter(function (p) { return p.role === k; }).length]; })).map(function (c) { return '<button class="fchip' + (role === c[0] ? ' active' : '') + '" type="button" data-role="' + c[0] + '" aria-pressed="' + (role === c[0]) + '">' + c[1] + ' · ' + c[2] + '</button>'; }).join('');
   }
