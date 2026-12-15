@@ -41,6 +41,7 @@
   --hatch-line:#646462;
   --control-h:44px;    /* search, dropdowns, arrows: as tall as a tab group, so a row of controls is one height */
   --header-h:44px;
+  --group-gap:48px;    /* between sections: the last card to the next heading. Heading to its cards and card to card stay 16 */
   --card-pad:20px;     /* the inset of every card. Lists and tables get there with their row padding; pictures keep 12px */
 }
 /* The logo, as on the Meridian website: the name set in Anton. Only the logo uses this font; everything else is Urbanist.
@@ -509,7 +510,7 @@ svg.rc-wagon{max-width:300px;margin:0 auto}
 .watch-row.stacked .row-sub{line-height:var(--leading-snug)}
 
 /* Profile view (player page) + Players table */
-.view-bar{margin:calc(-1 * var(--space-2)) 0 var(--header-gap)}
+.view-bar{margin:calc(-1 * var(--space-2)) 0 var(--space-4)}
 /* player page: the player's name is level with the logo, previous / next and search beside it */
 /* Players (.pk-*: one player against their own usual · .pt-*: the squad in one table) */
 .pk{--pk:var(--status-review);display:flex;flex-direction:column;padding:var(--space-5);text-decoration:none;color:inherit}
@@ -924,7 +925,7 @@ a.drill-card{text-decoration:none}
 /* NEW COMPONENT: All drills (.dr-*), from the user's own design (15 Dec) — propose for the design system: one highlight, then each drill's aim beside what the player did */
 .dr-notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:var(--grid-gap)}
 .dr-notes.one{grid-template-columns:minmax(0,1fr)}
-.dr-notes + .page-section{margin-top:var(--group-gap)}
+:is(.dr-notes,.dl-head) + .page-section{margin-top:var(--group-gap)}
 .dr-notes + .rpt{margin-top:var(--grid-gap)}
 .dr-note{--dr:var(--text-strong);display:flex;flex-direction:column;align-items:flex-start}
 .dr-note.out{--dr:var(--status-review)}
@@ -996,7 +997,7 @@ a.drill-card{text-decoration:none}
 .bm-reps .sub-title{margin:0}
 .bm-reps .chart-head{margin-bottom:var(--space-3)}
 .bm-reps .chart-note{margin:var(--space-2) 0 0}
-#viewSession{margin-top:var(--group-gap)}
+#viewSession{margin-top:var(--space-4)}     /* the second row belongs to the tab chosen above it: 16, as above the group and under the row */
 #bmTop + .page-section{margin-top:var(--grid-gap)}
 #bmTop[hidden] + .page-section{margin-top:0}
 .page-section[hidden] + #detail{margin-top:0}
@@ -1015,12 +1016,12 @@ a.drill-card{text-decoration:none}
 .bm-folds{display:flex;flex-direction:column;gap:var(--grid-gap)}
 .ld-all > :is(.rpt-clips,.rpt-callouts){margin:0 var(--card-pad)}
 /* the setup strip (.ds-*): the session on one line, then format, area and key actions */
-.ds{padding:var(--space-3) var(--space-5)}
+.ds{padding:var(--space-5)}
 .ds-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)}
 .ds-top p,.dl-head .ds p{margin:0;font-size:var(--text-sm);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .ds-top p b{font-weight:var(--weight-bold);color:var(--text-strong)}
-.ds-line{position:relative;height:28px;margin:var(--space-2) 0 var(--space-3)}
-.ds-line:last-child{margin-bottom:var(--space-1)}
+.ds-line{position:relative;height:28px;margin:var(--space-3) 0 var(--space-5)}
+.ds-line:last-child{margin-bottom:0}
 .dr-page > .ds{margin-bottom:var(--grid-gap)}
 .ds-line::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--track)}
 .ds-seg{appearance:none;position:absolute;top:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:var(--space-2);height:28px;padding:0 var(--space-2);overflow:hidden;border:0;border-radius:calc(6px * var(--smooth));background:var(--bg-elevated);font:inherit;font-size:var(--text-sm);white-space:nowrap;color:var(--text-muted);font-variant-numeric:tabular-nums}
@@ -1034,14 +1035,14 @@ button.ds-seg:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .ds-seg.off{background:var(--bg-surface);box-shadow:inset 0 0 0 1px var(--separator)}
 .ds-seg.off,.ds-seg.off b{color:var(--text-faint)}
 .ds-gap{position:absolute;top:0;display:flex;align-items:center;justify-content:center;height:28px;font-size:var(--text-xs);color:var(--text-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ds-row{display:grid;grid-template-columns:1.15fr 1fr 1.15fr;padding-top:var(--space-3);border-top:1px solid var(--separator)}
+.ds-row{display:grid;grid-template-columns:1.15fr 1fr 1.15fr;padding-top:var(--space-5);border-top:1px solid var(--separator)}
 .ds-gap i{padding:0 5px;font-style:normal;background:var(--bg-surface)}
-.ds-row > div{display:flex;align-items:center;gap:var(--space-4);min-width:0}
+.ds-row > div{display:flex;align-items:flex-start;gap:var(--space-4);min-width:0}     /* the three labels on one line */
 .ds-row > div + div{padding-left:var(--space-5);border-left:1px solid var(--separator)}
 .ds-row > div:first-child{justify-content:space-between;padding-right:var(--space-5)}
 .ds-txt{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--text-xs);color:var(--text-soft)}
 .ds-txt > b{font-size:var(--text-md);font-weight:var(--weight-bold);line-height:1.3;color:var(--text-strong)}
-.ds-blocks{display:flex;gap:3px;flex:none}
+.ds-blocks{display:flex;gap:3px;flex:none;align-self:center}
 .ds-blocks i{display:grid;place-items:center;width:30px;height:24px;border-radius:calc(4px * var(--smooth));background:var(--bg-elevated);font-style:normal;font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text);font-variant-numeric:tabular-nums}
 .ds-pitch{flex:none;width:80px;height:52px;fill:none;stroke:rgba(255,255,255,.35)}
 .ds-pitch *{stroke-width:1px;vector-effect:non-scaling-stroke}
@@ -1245,7 +1246,7 @@ td.mr-out,.kpi-num.mr-out{color:var(--status-review)}
 /* NEW COMPONENT: physical output as three questions (.po-*) — propose for the design system ---
    How far, how many actions, how fast. Neutral marks; blue is only high-speed running, so the part of the distance
    and the part of the speed line read as the same thing. */
-.po{display:block;margin:var(--space-6) 0}
+.po{display:block;margin:var(--group-gap) 0 0}
 .po[hidden]{display:none}
 .po-card{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-5)}
 .po-q{margin:0 0 2px;font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--text-strong)}

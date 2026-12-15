@@ -99,7 +99,7 @@ window.BioUI = (function () {
       return (x === on ? '<span class="ds-seg on" aria-current="true" ' + at + '>' + txt + '</span>' : mine.indexOf(x) > -1 ? '<button class="ds-seg" type="button" data-drill="' + x.id + '" aria-label="Open ' + x.name + ', minute ' + x.start + ' to ' + end(x) + '" ' + at + '>' + txt + '</button>' : '<span class="ds-seg off" data-tip="Did not take part" ' + at + '>' + txt + '</span>') +
         (nx ? '<span class="ds-gap" style="left:' + pc(end(x)) + ';width:' + pc(nx.start - end(x)) + '"><i>' + (nx.start - end(x)) + ' min</i></span>' : '');
     }).join('');
-    return '<div class="ds-top"><span class="eyebrow">The session, ' + all + ' min</span><p>' + said + '</p></div><div class="ds-line">' + line + '</div>';
+    return '<div class="ds-top"><span class="eyebrow">The session, ' + all + ' min</span>' + (said ? '<p>' + said + '</p>' : '') + '</div><div class="ds-line">' + line + '</div>';
   }
   /* the same line as a card of its own, before any drill is chosen */
   function sessionCard(mine, said) {                                    // said: other words on the right, when everyone took part

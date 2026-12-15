@@ -328,11 +328,9 @@ window.BioFindings = (function () {
   /* The setup strip of a drill. First the whole session on one line, the same on every drill: only the highlight moves, and the others open on a click.
      The gaps are the minutes between drills: "break", since what was done in them is not recorded. Then how the drill was run, to scale, and its key actions */
   function setupOf(p, d) {
-    var mine = B.drillsOf(p), D = B.drills, k = D.indexOf(d), end = function (x) { return x.start + x.min; }, P = d.plan;
-    var gap = function (a, b) { return a && b && mine.indexOf(a) > -1 && mine.indexOf(b) > -1 ? b.start - end(a) : 0; }, before = gap(D[k - 1], d), after = gap(d, D[k + 1]);
-    var said = ['<b>Minute ' + d.start + ' to ' + end(d) + '</b>', d.min + ' min in this drill', before ? before + ' min break before' : null, after ? after + ' min break after' : null].filter(Boolean).join(' · ');
+    var mine = B.drillsOf(p), P = d.plan;                  // no words beside the line: its minutes and breaks are on it already
     var L = 105, H = 68, w = P.size ? P.size[0] : L / 2, h = P.size ? P.size[1] : H, box = '<rect class="ds-area" x="' + (P.size ? (L - w) / 2 : L / 2) + '" y="' + (H - h) / 2 + '" width="' + w + '" height="' + h + '"/>';
-    return '<div class="card ds">' + U.sessionLine(mine, d, said) + '<div class="ds-row">' +
+    return '<div class="card ds">' + U.sessionLine(mine, d) + '<div class="ds-row">' +
       '<div><div class="ds-txt"><span class="eyebrow">Format</span><b>' + P.what + '</b>' + (P.sub || P.blocks ? '<span>' + [P.blocks ? P.blocks[0] + ' blocks of ' + P.blocks[1] + ' min' : null, P.rest ? P.rest + ' min rest' : null, P.sub].filter(Boolean).join(', ') + '</span>' : '') + '</div>' + (P.blocks ? '<div class="ds-blocks" aria-hidden="true">' + new Array(P.blocks[0] + 1).join('<i>' + P.blocks[1] + '</i>') + '</div>' : '') + '</div>' +
       '<div><svg class="ds-pitch" viewBox="-1 -1 107 70" aria-hidden="true"><rect width="' + L + '" height="' + H + '"/><path d="M52.5 0V68"/><circle cx="52.5" cy="34" r="9.15"/>' + box + '</svg><div class="ds-txt"><span class="eyebrow">Area</span><b>' + (P.size ? d.area : 'Half the pitch') + '</b><span>To scale on a full pitch</span></div></div>' +
       '<div><div class="ds-txt"><span class="eyebrow">Key actions</span><span class="ds-acts">' + P.act.map(function (a) { return '<span><i class="ph ' + a[0] + '" aria-hidden="true"></i>' + a[1] + '</span>'; }).join('') + '</span></div></div></div></div>';
