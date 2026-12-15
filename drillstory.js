@@ -23,20 +23,20 @@ window.BioStory = (function () {
         { p: 'p17', area: 'cut', key: 'cut_in_knee', title: 'One cut on the left leg, knee 26° inward', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } },
         { p: 'u01', area: 'cut', key: 'cut_in_knee', title: 'Sharp cut on the way back from injury', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn, right foot planted'; } },
         { p: 'p13', area: 'decel', key: 'dec_peak', title: 'Hardest stop of the session', text: function (e) { return '23.7 → 6.1 km/h in 0.96 s · −' + val(e.vals.dec_peak, 'm/s²', 1); } },
-        { p: 'p05', area: 'cut', key: 'cut_out', title: 'High-intensity cut, quick out of it', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } }
+        { p: 'p03', area: 'cut', key: 'cut_out', title: 'High-intensity cut, quick out of it', text: function (e) { return speeds(e) + ' · ' + e.angle + '° turn'; } }
       ]
     }
   };
   /* Where everyone was at each key moment, for the moment map: metres on the 75 x 55 m pitch of the drill, own team attacking right, its left side at the top.
      The workbook has no positions. The PICTURE of the moment decides: everyone in it was placed against its pitch lines (own team = red bibs), and those it
      does not show stand where they normally would, outside the frame. The goal in it is always the own goal: on its left (u01, p13) the map lies like the
-     picture; on its right (p17, p05) the map is drawn turned half round (turn), so the goal is on the same side in both. A new picture needs a new entry here, and the same spot in MOMENTS (data.js), which the
+     picture; on its right (p17, p03) the map is drawn turned half round (turn), so the goal is on the same side in both. A new picture needs a new entry here, and the same spot in MOMENTS (data.js), which the
      Movement pitch reads too. own / other: goalkeeper first, then who is in the picture, then who is not · ball · pass: where it came from · way: which way play is moving */
   var SPOTS = {
     p17: { turn: true, from: [39.6, 2.2], out: 6, way: -1, ball: [25.6, 15], pass: [28.4, 14.5], own: [[2.8, 27.5], [32, 31], [28.3, 25], [22, 37], [22, 21], [15.5, 16], [20, 7.6], [42, 45.5], [53, 28], [48, 18.5]], other: [[72, 27.5], [29, 47], [36.8, 27], [33.4, 20.8], [24, 41.5], [17.5, 23.5], [20.8, 12.4], [29.6, 14.4], [44, 6.6], [56, 35.5], [57, 20]] },
     u01: { from: [16.4, 46.6], out: 5.5, way: -1, ball: [11.3, 35.2], pass: [8.3, 23.8], own: [[5, 30.6], [17.6, 49.6], [7.5, 21.6], [12.4, 21.8], [15.5, 10.5], [23, 40], [23.5, 31.6], [37, 44.5], [33.5, 15], [45, 28.5]], other: [[70, 27.5], [14.1, 34.2], [17.6, 30], [18.6, 23.6], [28.6, 41.6], [26.6, 50], [36.5, 27.5], [48, 20], [49, 35.5], [41.5, 8.5], [46, 48]] },
     p13: { at: [25, 50.6], from: [41.5, 50.8], way: -1, ball: [26.4, 47.2], pass: [33.6, 45.8], own: [[2.5, 28.5], [20.4, 37.2], [13, 43.6], [17.8, 19.8], [16, 8], [31, 27], [37, 17.5], [40, 35.5], [42, 7.5], [52, 27.5]], other: [[72, 27.5], [27.7, 44], [32.5, 38.8], [24.6, 34], [13.8, 26.4], [14.4, 22.4], [8.8, 29.5], [13.4, 38.6], [55, 20], [54, 37], [46, 47]] },
-    p05: { turn: true, from: [31.4, 3.2], out: 6, way: 1, ball: [34.7, 17.5], pass: [35.3, 24.8], own: [[2.6, 28], [31.8, 17], [24.5, 11.5], [17.5, 32.5], [23, 41.5], [35.5, 26.4], [52, 7.5], [49, 36], [54, 47.5], [61, 28]], other: [[72, 27.5], [19, 18.5], [15.8, 25.3], [29.6, 8.6], [31.5, 33.5], [38.6, 22.6], [37, 40.5], [62, 20], [63, 36], [55, 13.5], [56.5, 42.5]] }
+    p03: { turn: true, from: [31.4, 3.2], out: 6, way: 1, ball: [34.7, 17.5], pass: [35.3, 24.8], own: [[2.6, 28], [31.8, 17], [24.5, 11.5], [17.5, 32.5], [23, 41.5], [35.5, 26.4], [52, 7.5], [49, 36], [54, 47.5], [61, 28]], other: [[72, 27.5], [19, 18.5], [15.8, 25.3], [29.6, 8.6], [31.5, 33.5], [38.6, 22.6], [37, 40.5], [62, 20], [63, 36], [55, 13.5], [56.5, 42.5]] }
   };
   function speeds(e) { return F.num(e.vals.cut_in, { dp: 1 }) + ' → ' + val(e.vals.cut_out, 'km/h', 1); }
   function momentsOf(id) {

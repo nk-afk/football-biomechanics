@@ -119,7 +119,7 @@ window.BIO = (function () {
     { id: 'prev', group: 'Gym', label: 'Prevention work done', where: 'Gym', unit: '%', dp: 0, keys: ['prev'], open: 'gym', good: 1 },
     { id: 'nord', group: 'Gym', label: 'Nordic curl: break angle', where: 'Gym', unit: '°', dp: 0, keys: ['nord'], open: 'gym', good: -1 },
     /* an upper-body programme (Player 3) */
-    { id: 'prT', group: 'Gym', label: 'Shoulder press: top set', where: 'Gym', unit: 'kg', dp: 1, keys: ['prT'], open: 'gym', ex: 'Seated dumbbell shoulder press' },
+    { id: 'prT', group: 'Gym', label: 'Shoulder press: top set', where: 'Gym', unit: 'kg', dp: 1, keys: ['prT'], open: 'gym', good: 1, share: 0.1, ex: 'Seated dumbbell shoulder press' },
     { id: 'prR', group: 'Gym', label: 'Shoulder press: range of motion', where: 'Gym', unit: '°', dp: 0, keys: ['prR'], open: 'gym', ex: 'Seated dumbbell shoulder press' },
     { id: 'pa', group: 'Gym', label: 'Shoulder press: arm height', where: 'Gym', unit: '°', dp: 0, keys: ['paL', 'paR'], open: 'gym', ex: 'Seated dumbbell shoulder press' },
     { id: 'rsw', group: 'Gym', label: 'Lateral raise: trunk sway', where: 'Gym', unit: '°', dp: 0, keys: ['rsw'], open: 'gym', ex: 'Cable lateral raise' }
@@ -222,7 +222,7 @@ window.BIO = (function () {
   var MOMENTS = {
     'P17|cut|D3': [{ at: 4.59, what: 'Recovery run', foot: 'L', cin: 19.9, cout: 16.7, angle: 81, inward: 26, star: true, pic: 'd3-buildup', x: 51.6, y: 17.5, face: 114 },
                   { at: 11.77, what: 'Recovery run', foot: 'R', angle: 81 }],                // the cut to compare it with: the same turn, off the other leg
-    'P05|cut|D3': [{ at: 20.91, what: 'Build-up support', foot: 'L', cin: 22.3, cout: 17.3, angle: 51, hi: true, star: true, pic: 'd3-support', x: 55, y: 19.5, face: 45 }],
+    'P03|cut|D3': [{ at: 20.91, what: 'Build-up support', foot: 'L', cin: 22.3, cout: 17.3, angle: 51, hi: true, star: true, pic: 'd3-support', x: 55, y: 19.5, face: 45 }],
     'U01|cut|D3': [{ at: 8.54, what: 'Recovery run', foot: 'R', cin: 14.4, cout: 5.4, angle: 150, star: true, pic: 'd3-recovery', x: 23.4, y: 43.7, face: 221 }],
     'P13|decel|D3': [{ at: 8.82, what: 'Recovery run', star: true, pic: 'd3-stop' }]
   };
