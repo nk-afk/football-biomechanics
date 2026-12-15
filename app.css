@@ -1178,13 +1178,14 @@ a.icon-btn{text-decoration:none}
 .ot-key{margin-left:auto;font-size:var(--text-sm);color:var(--text-soft);white-space:nowrap}
 .ot-key b{margin-right:8px;font-weight:var(--weight-medium);color:var(--text-muted)}
 .ot-card{display:flex;flex-direction:column}
+.ot-card,.ot-lead{outline:none;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .6s var(--ease)}
+:is(.ot-card,.ot-lead).seen{box-shadow:inset 0 0 0 1px var(--pill-border);transition:none}     /* just opened from its row on All: this is the one */
 .ot-head .row-title,.ot-head .row-sub{display:block}
 .ot-head .row-title,.ot-say .row-title{font-size:var(--text-lg)}
 .ot-head .row-sub{margin-top:var(--space-1)}
 .ot-now{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4);margin:var(--space-4) 0 var(--space-6)}
 .ot-now b{font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:1.1;color:var(--text-strong);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ot-now > span{font-size:var(--text-base);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ot-go{margin-top:var(--space-5);font-size:var(--text-sm)}
 .tr-plot:is(.card,.big){margin:0 24px 0 48px}
 .tr-plot.card{height:120px;padding:0;border:0;border-radius:0;background:none;overflow:visible}
 .tr-plot:is(.card,.big) .tr-y{left:auto;right:100%;margin:0 12px 0 0;white-space:nowrap}
@@ -1196,7 +1197,6 @@ a.icon-btn{text-decoration:none}
 .ot-big{margin:var(--space-4) 0 var(--space-2);font-size:var(--text-2xl);font-weight:var(--weight-bold);line-height:1.15;color:var(--text-strong);font-variant-numeric:tabular-nums}
 .ot-usual{font-size:var(--text-base);color:var(--text-muted)}
 .ot-move{margin:var(--space-5) 0 var(--space-1);font-size:var(--text-lg);font-weight:var(--weight-bold)}
-.ot-say .ot-go{margin-top:auto;padding-top:var(--space-5)}
 .tr-plot.big{height:210px;margin-top:var(--space-6)}
 .tr-x.big{position:relative;display:block;height:16px;margin:var(--space-3) 24px 0 48px}
 .tr-x.big span{position:absolute;transform:translateX(-50%);white-space:nowrap}

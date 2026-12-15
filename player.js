@@ -177,7 +177,10 @@
   momRows.addEventListener('click', function (e) { var b = e.target.closest('[data-key]'); if (b) hero.select(b.dataset.key); });
   tabs.addEventListener('click', function (e) {
     var t = e.target.closest('[data-section], [data-time]'); if (!t) return; var pinned = barsPinned(), kind = t.dataset.time;
-    if (kind) shown.time = kind; openSection(kind ? 'time' : t.dataset.section, heroOn()); if (pinned) toTabs();
+    if (kind) shown.time = kind; openSection(kind ? 'time' : t.dataset.section, heroOn());
+    if (kind === 'all' && seenFrom) {                          // back from a large graph: to the row it was opened from
+      window.scrollTo({ top: seenFrom.y, behavior: 'instant' }); var row = sectionEl.querySelector('[data-see="' + seenFrom.id + '"]'); seenFrom = null; if (row) { row.focus({ preventScroll: true }); return; }
+    } else if (pinned) toTabs();
     if (kind) tabs.querySelector('[data-time="' + kind + '"]').focus({ preventScroll: true });
   });
   spanEl.addEventListener('click', function (e) { var b = e.target.closest('[data-span]'); if (!b) return; shown.span = +b.dataset.span; renderSection(); spanEl.querySelector('[data-span="' + shown.span + '"]').focus({ preventScroll: true }); });
@@ -214,6 +217,13 @@
     e.preventDefault(); openSection('drill-' + d.dataset.drill); setView('session', true); toTabs(true); return true;
   }
   sectionEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('tr[data-drill], tr[data-ex], .trend-card')) { e.preventDefault(); e.target.click(); } });
+  var seenFrom = null;
+  function openGraph(e) {                                  // Over time, All: a slim row opens its own large graph, in its category
+    var r = e.target.closest('[data-see]'); if (!r) return false; var id = r.dataset.see;
+    seenFrom = { y: window.scrollY, id: id }; shown.time = r.dataset.kind; openSection('time', heroOn());
+    var g = sectionEl.querySelector('[data-measure="' + id + '"]'); if (!g) { toTabs(); return true; }
+    g.scrollIntoView({ behavior: 'instant', block: 'center' }); g.focus({ preventScroll: true }); g.classList.add('seen'); setTimeout(function () { g.classList.remove('seen'); }, 1600); return true;
+  }
   function openOther(e) {                                  // a trend card or link opens the section behind it, on its own tab
     var o = e.target.closest('[data-open]'); if (!o || !sec(o.dataset.open)) return false;
     /* it opens on the same measure: the same angle and leg, the same exercise, the same part of the page */
@@ -226,7 +236,7 @@
   sectionEl.addEventListener('click', function (e) {
     var mo = e.target.closest('[data-mom]');                  // a moment in the list or on the timeline: the large picture changes
     if (mo) { shown.mom = mo.dataset.mom; var inList = !!mo.closest('.dl-list'), box = document.getElementById('dlMoments'); box.innerHTML = Fd.momentsOf(pl, B.DRILL[current.id.slice(6)], shown); box.querySelector((inList ? '.dl-list' : '.dl-line') + ' [data-mom="' + shown.mom + '"]').focus({ preventScroll: true }); return; }
-    if (watchFrom(e) || openDrill(e) || openOther(e)) return;
+    if (watchFrom(e) || openDrill(e) || openGraph(e) || openOther(e)) return;
     var pf = e.target.closest('[data-pitch]'), mark = e.target.closest('.rf-cut');
     if (pf) {                                                 // the drill filter above the pitch; the chosen cut moves into the drill shown
       var d1 = B.DRILL[pf.dataset.pitch], was = B.eventsOf(pl, 'cut')[shown.cut] || Fd.cutRep(pl), rep1 = d1 && was.drill !== d1 ? Fd.cutRep(pl, d1) || B.eventsOf(pl, 'cut').filter(function (x) { return x.drill === d1; })[0] : was;

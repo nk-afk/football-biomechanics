@@ -572,22 +572,22 @@ window.BioFindings = (function () {
   /* what the dashed line is, once at the top of the charts: a first-time reader does not know the word "usual" */
   function usualKey(p) { return '<span class="ot-key">' + DASH + (p.rtp ? '<b>Dashed line = before injury</b>the player’s own level back then' : '<b>Dashed line = usual</b>the player’s own average, 7 to 4 weeks ago') + '</span>'; }
   function usualLine(p, t, long) { var u = usualText(p, t, long); if (long) u = u.replace('Left ', 'left ').replace(' / Right ', ', right '); return u ? DASH + U.normWord(p) + ' ' + u : p.rtp ? 'Not measured before the injury' : 'No history'; }
-  function otGo(t) { return '<span class="link ot-go">Open in ' + t.group + '<i class="ph ph-arrow-right" aria-hidden="true"></i></span>'; }
+  /* a large graph is the end of the path (the user, 15 Dec): no link, no hover. Only the slim rows on All lead somewhere: to their own large graph */
   function otCard(p, t, span, cols) {
     var c = B.changesOf(p).filter(function (x) { return x.t === t; })[0];
-    return '<div class="card span-' + cols + ' trend-card ot-card" role="button" tabindex="0" ' + behind(p, t) + ' aria-label="' + t.label + ', open in ' + t.group + '"><div class="ot-head"><span class="row-title">' + t.label + '</span><span class="row-sub">' + usualLine(p, t) + '</span></div>' +
-      '<div class="ot-now"><b>' + nowText(p, t) + '</b>' + (c ? '<span class="' + tone(p, c) + '">' + moveText(c, t) + '</span>' : '') + '</div>' + C.trend({ p: p, t: t, span: span, plot: 'card' }) + otGo(t) + '</div>';
+    return '<div class="card span-' + cols + ' ot-card" data-measure="' + t.id + '" tabindex="-1" role="group" aria-label="' + t.label + '"><div class="ot-head"><span class="row-title">' + t.label + '</span><span class="row-sub">' + usualLine(p, t) + '</span></div>' +
+      '<div class="ot-now"><b>' + nowText(p, t) + '</b>' + (c ? '<span class="' + tone(p, c) + '">' + moveText(c, t) + '</span>' : '') + '</div>' + C.trend({ p: p, t: t, span: span, plot: 'card' }) + '</div>';
   }
   function otLead(p, t, span) {
     var c = B.changesOf(p).filter(function (x) { return x.t === t; })[0], run = streak(p, c);
-    return '<div class="card span-12 trend-card ot-lead" role="button" tabindex="0" ' + behind(p, t) + ' aria-label="' + t.label + ', open in ' + t.group + '"><div class="ot-say"><span class="row-title">' + t.label + '</span><b class="ot-big">' + nowText(p, t, true) + '</b><span class="ot-usual">' + usualLine(p, t, true) + '</span>' +
-      '<b class="ot-move ' + tone(p, c) + '">' + moveText(c, t) + '</b>' + (run ? '<span class="row-sub">' + run + '</span>' : '') + otGo(t) + '</div><div class="ot-chart">' + C.trend({ p: p, t: t, span: span, plot: 'big' }) + '</div></div>';
+    return '<div class="card span-12 ot-lead" data-measure="' + t.id + '" tabindex="-1" role="group" aria-label="' + t.label + '"><div class="ot-say"><span class="row-title">' + t.label + '</span><b class="ot-big">' + nowText(p, t, true) + '</b><span class="ot-usual">' + usualLine(p, t, true) + '</span>' +
+      '<b class="ot-move ' + tone(p, c) + '">' + moveText(c, t) + '</b>' + (run ? '<span class="row-sub">' + run + '</span>' : '') + '</div><div class="ot-chart">' + C.trend({ p: p, t: t, span: span, plot: 'big' }) + '</div></div>';
   }
   /* equal cards, two in a row; an odd number ends with three in a row, so no row has a hole */
   function otCards(p, L, span) { var odd = L.length % 2 && L.length > 2; return '<div class="grid">' + L.map(function (t, i) { return otCard(p, t, span, odd && i >= L.length - 3 ? 4 : 6); }).join('') + '</div>'; }
   function otRows(p, g, L, span) {
     return '<div class="card ot-list"><div class="ot-row head"><b>' + g + ' · ' + L.length + '</b><span>Last ' + span + ' weeks</span><span>This week</span><span>' + DASH + U.normWord(p) + '</span></div>' + L.map(function (t) {
-      return '<button class="ot-row" type="button" ' + behind(p, t) + '><span>' + t.label + '</span>' + C.trend({ p: p, t: t, span: span, plot: 'mini' }) + '<b>' + nowText(p, t) + '</b><span class="soft">' + (usualText(p, t) || F.MISSING) + '</span></button>'; }).join('') + '</div>';
+      return '<button class="ot-row" type="button" data-see="' + t.id + '" data-kind="' + t.group + '"><span>' + t.label + '</span>' + C.trend({ p: p, t: t, span: span, plot: 'mini' }) + '<b>' + nowText(p, t) + '</b><span class="soft">' + (usualText(p, t) || F.MISSING) + '</span></button>'; }).join('') + '</div>';
   }
   function time(p) {
     var ch = B.changesOf(p), T = B.TRACK.filter(function (t) { return t.keys.some(function (k) { return has(B.nowOf(p, k)); }); }), moved = [];
